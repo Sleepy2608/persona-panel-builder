@@ -2,7 +2,16 @@
 
 This reference defines the read-only, multi-platform workflow for gathering authentic user reviews, discussions, complaints, and sentiment to ground survey personas.
 
-## 1. Core Principles
+## 1. Two-Layer Collection Architecture
+
+1. **Layer 1 - Standalone Fetcher (`scripts/fetch_social_pulse.py`)**:
+   - Works out-of-the-box on any machine with Python 3 stdlib (no extra CLI or API key required).
+   - Queries Reddit public `.json` search + thread comments, YouTube public search + caption transcripts, and localized Google News RSS (`--lang`, `--country`), writing draft `evidence-brief.json` and `research-result.md`.
+2. **Layer 2 - Web & Browser Fallback**:
+   - Use `search_web` (with `site:` filters) and the `browser` subagent for platforms that require JS rendering or are not covered by Layer 1 (`facebook`, `threads`, `instagram`, `twitter`/`X`, regional forums).
+   - If the host environment happens to have a pre-installed external social-reading CLI on PATH, it may be used as an optional accelerator, but never assume it is present.
+
+## 2. Core Principles
 
 - **Read-only always**: Never post, comment, like, vote, send messages, or modify any account state.
 - **Public-first**: Start with standard web search (`search_web` with `site:` filters) for broad statistics, articles, and public threads. Escalate to platform-specific CLI/browser readers only when full post bodies, comment threads, or video transcripts are missing.
