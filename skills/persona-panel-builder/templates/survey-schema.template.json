@@ -1,0 +1,55 @@
+{
+  "survey_id": "example-survey-001",
+  "title": "Sample Consumer Product Feedback Survey",
+  "description": "Survey evaluating user adoption, pricing sensitivity, and perceived trust.",
+  "source_url": "https://docs.google.com/forms/d/e/EXAMPLE/viewform",
+  "language": "en",
+  "target_region": "Global",
+  "sections": [
+    {
+      "section_id": "D",
+      "title": "Demographics",
+      "questions": [
+        {
+          "question_id": "D1",
+          "entry_id": "entry.100001",
+          "text": "Age group",
+          "type": "radio",
+          "required": true,
+          "polarity": "neutral",
+          "options": ["18-25", "26-35", "36-45", "46-55", "Over 55"]
+        }
+      ]
+    },
+    {
+      "section_id": "Q",
+      "title": "Product Experience",
+      "questions": [
+        {
+          "question_id": "Q1",
+          "entry_id": "entry.200001",
+          "text": "The service pricing feels fair for the value provided.",
+          "type": "scale",
+          "required": true,
+          "polarity": "positive",
+          "scale_min": 1,
+          "scale_max": 5,
+          "scale_labels": {
+            "1": "Strongly Disagree",
+            "5": "Strongly Agree"
+          },
+          "options": ["1", "2", "3", "4", "5"]
+        },
+        {
+          "question_id": "Q2",
+          "entry_id": "entry.200002",
+          "text": "What is your biggest frustration or suggestion for improvement?",
+          "type": "paragraph",
+          "required": false,
+          "polarity": "neutral",
+          "options": []
+        }
+      ]
+    }
+  ]
+}
