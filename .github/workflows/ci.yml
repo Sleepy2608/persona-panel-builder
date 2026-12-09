@@ -2,9 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main, "feat/**", "fix/**", "docs/**", "ci/**"]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate-skill:
@@ -17,6 +23,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Install optional Excel export dependency
+        run: python -m pip install --upgrade pip openpyxl
 
       - name: Compile Python helper scripts
         run: |
@@ -34,12 +43,12 @@ jobs:
               print('Valid JSON:', p)
           "
 
-      - name: Validate SKILL.md frontmatter and relative links
+      - name: Validate SKILL.md frontmatter, links, and formatting rules
         run: |
           python -c "
           import pathlib, re
           skill_dir = pathlib.Path('skills/persona-panel-builder')
-          text = (skill_dir / 'SKILL.md').read_text(encoding='utf-8')
+          text = (skill_dir / 'SKILL.md').read_text(encoding='utf-8').replace('\r\n', '\n')
           assert text.startswith('---\n'), 'Missing YAML frontmatter'
           fm = text.split('---\n', 2)[1]
           assert re.search(r'^name:\s*persona-panel-builder\s*$', fm, re.M), 'name must match directory'
@@ -47,11 +56,52 @@ jobs:
           for rel in re.findall(r'\]\(\./([^)]+)\)', text):
               target = skill_dir / rel
               assert target.exists(), f'Broken link in SKILL.md: {rel}'
-          print('SKILL.md frontmatter and links validated.')
+          bad = [
+              str(f) for f in skill_dir.rglob('*')
+              if f.is_file() and ('\u2014' in f.read_text(encoding='utf-8', errors='ignore') or '\u2013' in f.read_text(encoding='utf-8', errors='ignore'))
+          ]
+          assert not bad, f'Disallowed em/en-dash characters found in: {bad}'
+          print('SKILL.md frontmatter, links, and formatting validated.')
           "
 
-      - name: Smoke-test CLI help and template validation
+      - name: End-to-end script pipeline smoke test (including .xlsx)
         run: |
-          python skills/persona-panel-builder/scripts/parse_google_form.py --help > /dev/null
-          python skills/persona-panel-builder/scripts/validate_panel.py --panel skills/persona-panel-builder/templates/persona-panel.template.json --expected-count 2
-          python skills/persona-panel-builder/scripts/export_results.py --help > /dev/null
+          python -c "
+          import json, pathlib, subprocess, tempfile
+          skill_dir = pathlib.Path('skills/persona-panel-builder')
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp_path = pathlib.Path(tmp)
+              html_file = tmp_path / 'form.html'
+              payload = [None, ['Intro', [[1, 'Pricing is fair', None, 5, [[101, [['1'], ['2'], ['3'], ['4'], ['5']], 1, ['Low', 'High']]]], [2, 'Comments', None, 1, [[102, None, 0]]]], None, None, None, None, None, None, 'CI Smoke Survey']]
+              html_file.write_text(f'<script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(payload)};</script>', encoding='utf-8')
+              schema_file = tmp_path / 'survey-schema.json'
+              subprocess.run(['python', str(skill_dir / 'scripts/parse_google_form.py'), '--html-file', str(html_file), '--output', str(schema_file)], check=True)
+              panel_file = skill_dir / 'templates/persona-panel.template.json'
+              resp_file = tmp_path / 'responses.json'
+              resp_file.write_text(json.dumps({'responses': [{'persona_id': 'p001', 'answers': {'Q1': 4, 'Q2': 'Good'}}, {'persona_id': 'p002', 'answers': {'Q1': 2, 'Q2': 'Too pricey'}}]}), encoding='utf-8')
+              subprocess.run(['python', str(skill_dir / 'scripts/validate_panel.py'), '--panel', str(panel_file), '--expected-count', '2', '--responses', str(resp_file), '--schema', str(schema_file)], check=True)
+              out_dir = tmp_path / 'out'
+              subprocess.run(['python', str(skill_dir / 'scripts/export_results.py'), '--schema', str(schema_file), '--panel', str(panel_file), '--responses', str(resp_file), '--out-dir', str(out_dir), '--xlsx'], check=True)
+              for f in ['responses.csv', 'responses.json', 'survey-output.xlsx']:
+                  assert (out_dir / f).exists(), f'Missing output: {f}'
+          print('End-to-end CI smoke test passed.')
+          "
+
+  package-skill-release:
+    needs: validate-skill
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package skill archive
+        run: |
+          mkdir -p dist
+          tar -czf dist/persona-panel-builder-${GITHUB_REF_NAME}.tar.gz -C skills persona-panel-builder
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: persona-panel-builder-bundle
+          path: dist/*.tar.gz
