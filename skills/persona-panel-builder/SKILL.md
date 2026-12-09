@@ -46,7 +46,11 @@ Gather or infer these inputs from the user request:
 2. Read [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md) before querying platforms.
 3. Run broad web search first for market context and statistics, then query major discussion platforms (`reddit`, `youtube`, `twitter`/`X`, `facebook`, `google`, `web`, `instagram`, `threads`).
 4. **Country & Language Fallback**: If global platforms yield sparse results or the survey targets a specific country/locality, infer the language and country from the survey text and search local platforms/forums (for example: Facebook Groups, Threads, VOZ, TinhTe for Vietnam; Xiaohongshu, Bilibili, Zhihu for China; Naver, Kakao for South Korea).
-5. Save two outputs:
+5. **Insufficient / No-Data Decision Gate**: If both global and local searches return no usable real-world data or insufficient evidence to ground the survey, **do not silently fabricate personas or auto-fill the form**. Stop and ask the user to choose one of three options:
+   - **Option A (Weighted Random %)**: Fill or generate answers using percentage weights across options specified by the user (or even distribution).
+   - **Option B (Random Personas)**: Generate `N` diverse synthetic personas without web grounding and synthesize responses from them.
+   - **Option C (Stop)**: Abort the run and return only the search summary gathered so far.
+6. Save two outputs:
    - `evidence-brief.json`: Structured user segments, observed sentiment ratios, recurring themes, and source URLs.
    - `research-result.md`: Human-readable synthesis of findings, regional insights, cited links, and a **Recommended Follow-up Interview Questions** section built from the strongest objections of critical users.
 
@@ -91,9 +95,10 @@ python scripts/export_results.py \
 
 #### Mode B: Live Form Filling (Explicit User Request Only)
 1. Read [ethics-and-limits.md](./references/ethics-and-limits.md) before touching any live form.
-2. Confirm exact submission count `N`, target URL, and whether to stop before the final Submit button for manual user review.
-3. Delegate form entry to the browser subagent, using one clean tab/session per persona.
-4. **Hard Stop Rules**: Immediately stop and hand over to the user if any CAPTCHA, anti-bot verification, or mandatory login wall ("1 response per person") appears. Never attempt to bypass gates.
+2. **Fulfill Requested Form Filling**: When the user explicitly asks to fill out the form/survey after research grounding (or after selecting a Phase 2 fallback option), **do not refuse or substitute a dry-run**. Execute the form-filling workflow unless a technical hard stop occurs.
+3. Confirm exact submission count `N`, target URL, and whether to stop before the final Submit button for manual user review.
+4. Delegate form entry to the browser subagent, using one clean tab/session per persona.
+5. **Hard Stop Rules**: Immediately stop and hand over to the user if any CAPTCHA, anti-bot verification, or mandatory login wall ("1 response per person") appears. Never attempt to bypass gates.
 
 ### Phase 6: Verification, Wording Audit & Traceability
 
