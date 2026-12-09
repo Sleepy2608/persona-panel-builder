@@ -30,6 +30,7 @@ jobs:
       - name: Compile Python helper scripts
         run: |
           python -m py_compile \
+            skills/persona-panel-builder/scripts/fetch_social_pulse.py \
             skills/persona-panel-builder/scripts/parse_google_form.py \
             skills/persona-panel-builder/scripts/validate_panel.py \
             skills/persona-panel-builder/scripts/export_results.py
@@ -75,6 +76,7 @@ jobs:
               payload = [None, ['Intro', [[1, 'Pricing is fair', None, 5, [[101, [['1'], ['2'], ['3'], ['4'], ['5']], 1, ['Low', 'High']]]], [2, 'Comments', None, 1, [[102, None, 0]]]], None, None, None, None, None, None, 'CI Smoke Survey']]
               html_file.write_text(f'<script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(payload)};</script>', encoding='utf-8')
               schema_file = tmp_path / 'survey-schema.json'
+              subprocess.run(['python', str(skill_dir / 'scripts/fetch_social_pulse.py'), '--help'], check=True)
               subprocess.run(['python', str(skill_dir / 'scripts/parse_google_form.py'), '--html-file', str(html_file), '--output', str(schema_file)], check=True)
               panel_file = skill_dir / 'templates/persona-panel.template.json'
               resp_file = tmp_path / 'responses.json'
