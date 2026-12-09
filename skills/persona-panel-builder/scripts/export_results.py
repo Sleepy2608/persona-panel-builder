@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""Export grounded personas, survey responses, summary stats, and optional Excel workbooks."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+DISCLOSURE_TEXT = (
+    "Synthetic Data Disclosure: These records represent AI-simulated personas grounded in "
+    "public web discussions. Use for survey pre-testing, UX prototyping, and exploratory "
+    "concept validation; do not present as human-collected clinical or IRB-certified data."
+)
+
+
+def load_json(path: Path) -> Any:
+    """Load JSON file as UTF-8."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def compute_soft_scale_distribution(values: list[int], scale_min: int = 1, scale_max: int = 5, sigma: float = 0.6) -> dict[str, float]:
+    """Compute smoothed expected probability distribution across scale points for small N."""
+    if not values:
+        return {}
+    totals = {k: 0.0 for k in range(scale_min, scale_max + 1)}
+    for val in values:
+        weights = {k: math.exp(-((k - val) ** 2) / (2 * sigma * sigma)) for k in range(scale_min, scale_max + 1)}
+        w_sum = sum(weights.values()) or 1.0
+        for k, w in weights.items():
+            totals[k] += w / w_sum
+    n = len(values)
+    return {str(k): round(totals[k] / n, 4) for k in range(scale_min, scale_max + 1)}
+
+
+def build_summary(schema: dict[str, Any], responses: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Aggregate per-question counts, means, and soft confidence distributions."""
+    summary_rows: list[dict[str, Any]] = []
+    for sec in schema.get("sections", []):
+        for q in sec.get("questions", []):
+            qid = str(q.get("question_id"))
+            q_type = str(q.get("type", ""))
+            raw_vals = [r.get("answers", {}).get(qid) for r in responses if qid in r.get("answers", {})]
+
+            row: dict[str, Any] = {
+                "question_id": qid,
+                "section": sec.get("title", ""),
+                "type": q_type,
+                "text": q.get("text", ""),
+                "response_count": len(raw_vals),
+            }
+
+            if q_type == "scale":
+                nums = [int(v) for v in raw_vals if isinstance(v, (int, float)) or (isinstance(v, str) and v.isdigit())]
+                s_min = int(q.get("scale_min", 1))
+                s_max = int(q.get("scale_max", 5))
+                row["mean"] = round(sum(nums) / len(nums), 3) if nums else None
+                row["discrete_counts"] = dict(sorted(Counter(nums).items()))
+                row["soft_distribution"] = compute_soft_scale_distribution(nums, s_min, s_max)
+            elif q_type in {"radio", "dropdown", "checkbox"}:
+                flat: list[str] = []
+                for v in raw_vals:
+                    if isinstance(v, list):
+                        flat.extend(str(item) for item in v)
+                    elif v is not None and v != "":
+                        flat.append(str(v))
+                row["discrete_counts"] = dict(Counter(flat))
+            else:
+                non_empty = [str(v) for v in raw_vals if v is not None and str(v).strip()]
+                row["non_empty_text_count"] = len(non_empty)
+
+            summary_rows.append(row)
+    return summary_rows
+
+
+def write_csv(
+    out_path: Path,
+    schema: dict[str, Any],
+    personas: list[dict[str, Any]],
+    responses: list[dict[str, Any]],
+) -> None:
+    """Write flattened respondent metadata and answers to UTF-8-BOM CSV."""
+    persona_map = {str(p.get("id")): p for p in personas}
+    q_ids = [
+        str(q.get("question_id"))
+        for sec in schema.get("sections", [])
+        for q in sec.get("questions", [])
+    ]
+    headers = [
+        "persona_id",
+        "display_name",
+        "age_band",
+        "gender",
+        "region",
+        "temperament",
+        "segment_label",
+        *q_ids,
+    ]
+    with out_path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=headers)
+        writer.writeheader()
+        for resp in responses:
+            pid = str(resp.get("persona_id", ""))
+            p = persona_map.get(pid, {})
+            ans = resp.get("answers", {})
+            row: dict[str, Any] = {
+                "persona_id": pid,
+                "display_name": p.get("display_name", ""),
+                "age_band": p.get("age_band", ""),
+                "gender": p.get("gender", ""),
+                "region": p.get("region", ""),
+                "temperament": p.get("temperament", ""),
+                "segment_label": p.get("segment_label", ""),
+            }
+            for qid in q_ids:
+                val = ans.get(qid, "")
+                row[qid] = "; ".join(str(x) for x in val) if isinstance(val, list) else val
+            writer.writerow(row)
+
+
+def write_xlsx(
+    out_path: Path,
+    schema: dict[str, Any],
+    personas: list[dict[str, Any]],
+    responses: list[dict[str, Any]],
+    summary_rows: list[dict[str, Any]],
+    evidence: dict[str, Any] | None,
+) -> bool:
+    """Write multi-sheet Excel workbook if openpyxl is installed."""
+    try:
+        import openpyxl  # type: ignore[import-not-found]
+    except ImportError:
+        print(
+            "WARN: openpyxl is not installed; skipped .xlsx export. Install with: pip install openpyxl",
+            file=sys.stderr,
+        )
+        return False
+
+    wb = openpyxl.Workbook()
+
+    # Sheet 1: Research_Findings
+    ws_research = wb.active
+    ws_research.title = "Research_Findings"
+    ws_research.append(["Disclosure", DISCLOSURE_TEXT])
+    ws_research.append([])
+    ws_research.append(["Type", "Label / Title", "Share / Sentiment", "Details / URL"])
+    if evidence:
+        for seg in evidence.get("segments", []):
+            ws_research.append([
+                "Segment",
+                seg.get("label", ""),
+                f"{seg.get('share_pct', '')}% ({seg.get('typical_temperament', '')})",
+                seg.get("core_stance", ""),
+            ])
+        for src in evidence.get("sources", []):
+            ws_research.append([
+                "Source",
+                src.get("title", ""),
+                src.get("platform", ""),
+                src.get("url", ""),
+            ])
+
+    # Sheet 2: Personas
+    ws_personas = wb.create_sheet("Personas")
+    p_headers = [
+        "id", "display_name", "age", "age_band", "gender", "region",
+        "occupation", "income_bracket", "segment_label", "temperament",
+        "domain_context", "behavioral_traits", "answering_guidance",
+    ]
+    ws_personas.append(p_headers)
+    for p in personas:
+        ws_personas.append([p.get(h, "") for h in p_headers])
+
+    # Sheet 3: Survey_Responses
+    ws_resp = wb.create_sheet("Survey_Responses")
+    q_ids = [
+        str(q.get("question_id"))
+        for sec in schema.get("sections", [])
+        for q in sec.get("questions", [])
+    ]
+    ws_resp.append(["persona_id", *q_ids])
+    for r in responses:
+        ans = r.get("answers", {})
+        ws_resp.append([
+            r.get("persona_id", ""),
+            *[
+                "; ".join(str(x) for x in ans.get(qid, ""))
+                if isinstance(ans.get(qid), list)
+                else ans.get(qid, "")
+                for qid in q_ids
+            ],
+        ])
+
+    # Sheet 4: Summary_Stats
+    ws_stats = wb.create_sheet("Summary_Stats")
+    ws_stats.append([
+        "question_id", "section", "type", "response_count",
+        "mean", "discrete_counts", "soft_distribution",
+    ])
+    for s in summary_rows:
+        ws_stats.append([
+            s.get("question_id", ""),
+            s.get("section", ""),
+            s.get("type", ""),
+            s.get("response_count", 0),
+            s.get("mean", ""),
+            json.dumps(s.get("discrete_counts", {}), ensure_ascii=False),
+            json.dumps(s.get("soft_distribution", {}), ensure_ascii=False),
+        ])
+
+    wb.save(out_path)
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Export survey responses to CSV, JSON, summary, and optional Excel.")
+    parser.add_argument("--schema", type=Path, required=True, help="Path to survey-schema.json")
+    parser.add_argument("--panel", type=Path, required=True, help="Path to persona-panel.json")
+    parser.add_argument("--responses", type=Path, required=True, help="Path to responses.json")
+    parser.add_argument("--evidence", type=Path, help="Optional path to evidence-brief.json")
+    parser.add_argument("--out-dir", type=Path, default=Path("outputs"), help="Output directory")
+    parser.add_argument("--xlsx", action="store_true", help="Also generate survey-output.xlsx")
+    args = parser.parse_args()
+
+    try:
+        schema = load_json(args.schema)
+        panel_raw = load_json(args.panel)
+        personas = panel_raw.get("personas", panel_raw) if isinstance(panel_raw, dict) else panel_raw
+        resp_raw = load_json(args.responses)
+        responses = resp_raw.get("responses", resp_raw) if isinstance(resp_raw, dict) else resp_raw
+        evidence = load_json(args.evidence) if args.evidence and args.evidence.exists() else None
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    summary_rows = build_summary(schema, responses)
+
+    csv_path = args.out_dir / "responses.csv"
+    write_csv(csv_path, schema, personas, responses)
+
+    json_path = args.out_dir / "responses.json"
+    json_path.write_text(
+        json.dumps(
+            {
+                "disclosure": DISCLOSURE_TEXT,
+                "survey_id": schema.get("survey_id", ""),
+                "response_count": len(responses),
+                "summary": summary_rows,
+                "responses": responses,
+            },
+            indent=2,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    if args.xlsx:
+        xlsx_path = args.out_dir / "survey-output.xlsx"
+        created = write_xlsx(xlsx_path, schema, personas, responses, summary_rows, evidence)
+        if created:
+            print(f"Exported Excel workbook -> {xlsx_path}")
+
+    print(f"Exported CSV -> {csv_path} and JSON -> {json_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
