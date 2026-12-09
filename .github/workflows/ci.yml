@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-skill:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python helper scripts
+        run: |
+          python -m py_compile \
+            skills/persona-panel-builder/scripts/parse_google_form.py \
+            skills/persona-panel-builder/scripts/validate_panel.py \
+            skills/persona-panel-builder/scripts/export_results.py
+
+      - name: Validate JSON templates
+        run: |
+          python -c "
+          import json, pathlib
+          for p in pathlib.Path('skills/persona-panel-builder/templates').glob('*.json'):
+              json.loads(p.read_text(encoding='utf-8'))
+              print('Valid JSON:', p)
+          "
+
+      - name: Validate SKILL.md frontmatter and relative links
+        run: |
+          python -c "
+          import pathlib, re
+          skill_dir = pathlib.Path('skills/persona-panel-builder')
+          text = (skill_dir / 'SKILL.md').read_text(encoding='utf-8')
+          assert text.startswith('---\n'), 'Missing YAML frontmatter'
+          fm = text.split('---\n', 2)[1]
+          assert re.search(r'^name:\s*persona-panel-builder\s*$', fm, re.M), 'name must match directory'
+          assert re.search(r'^description:', fm, re.M), 'description is required'
+          for rel in re.findall(r'\]\(\./([^)]+)\)', text):
+              target = skill_dir / rel
+              assert target.exists(), f'Broken link in SKILL.md: {rel}'
+          print('SKILL.md frontmatter and links validated.')
+          "
+
+      - name: Smoke-test CLI help and template validation
+        run: |
+          python skills/persona-panel-builder/scripts/parse_google_form.py --help > /dev/null
+          python skills/persona-panel-builder/scripts/validate_panel.py --panel skills/persona-panel-builder/templates/persona-panel.template.json --expected-count 2
+          python skills/persona-panel-builder/scripts/export_results.py --help > /dev/null
