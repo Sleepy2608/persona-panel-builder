@@ -21,6 +21,19 @@ Replace `{topic}`, `{brand}`, `{city_or_country}`, and `{pain_point}` with terms
 - **Local Forums / Facebook**: `"{topic}" "{city_or_country}" (review OR kinh nghiem OR danh gia OR worth)` (adapt keywords to the inferred survey language)
 - **Market & Demographic Stats**: `"{topic}" "{city_or_country}" survey statistics demographics 2024..2026`
 
+### Native-Language Query Rule & Country Routing
+When the survey targets a specific country or non-English audience, **translate the topic and review keywords into the native language** (e.g., `"đánh giá"`, `"レビュー 評判"`, `"후기"`, `"测评"`) and add `site:` filters for the region's dominant discussion hubs via `search_web`:
+
+| Locale (`lang/country`) | Priority Local Platforms (`site:` filters) | Best For |
+| :--- | :--- | :--- |
+| **Vietnam (`vi/VN`)** | `voz.vn`, `tinhte.vn`, `reddit.com` (`r/VietNam`, `r/vozforums`), `threads.net`, `facebook.com`, `vnexpress.net` | Tech, consumer brands, travel, Gen-Z sentiment |
+| **Japan (`ja/JP`)** | `kakaku.com`, `chiebukuro.yahoo.co.jp`, `x.com`, `note.com`, `tabelog.com` | Electronics/auto reviews, Q&A, dining, daily life |
+| **South Korea (`ko/KR`)** | `cafe.naver.com`, `blog.naver.com`, `clien.net`, `ppomppu.co.kr` | Shopping reviews, tech, consumer complaints |
+| **China (`zh/CN`)** | `xiaohongshu.com`, `zhihu.com`, `bilibili.com`, `v2ex.com`, `douban.com` | Lifestyle, beauty, service reviews, tech |
+| **Thailand (`th/TH`)** | `pantip.com`, `wongnai.com` | General consumer forums, F&B, local services |
+| **Indonesia (`id/ID`)** | `kaskus.co.id`, `femaledaily.com`, `reddit.com` | Local community, beauty, consumer services |
+| **US / Europe (`en/de/fr`)** | `reddit.com`, `trustpilot.com`, `g2.com`, `quora.com`, `news.ycombinator.com` | Product reviews, SaaS/B2B, broad public debate |
+
 ## 3. Distilling Findings into `evidence-brief.json`
 
 Translate raw posts into quantified panel assumptions:
