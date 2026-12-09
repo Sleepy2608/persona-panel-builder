@@ -236,6 +236,89 @@ def fetch_youtube_items(query: str, limit: int = 4) -> tuple[list[dict[str, Any]
     return videos, "ok" if videos else "empty"
 
 
+def parse_hn_search_json(raw_json: str, limit: int = 4) -> list[dict[str, Any]]:
+    """Parse Hacker News Algolia search JSON into normalized story records."""
+    data = json.loads(raw_json)
+    items: list[dict[str, Any]] = []
+    for hit in data.get("hits", [])[:limit]:
+        obj_id = str(hit.get("objectID", "")).strip()
+        title = str(hit.get("title") or hit.get("story_title") or "").strip()
+        story_url = str(hit.get("url") or f"https://news.ycombinator.com/item?id={obj_id}").strip()
+        text = strip_html_text(str(hit.get("story_text") or ""), max_chars=800)
+        if title:
+            items.append({
+                "platform": "hackernews",
+                "title": title,
+                "url": story_url,
+                "hn_url": f"https://news.ycombinator.com/item?id={obj_id}" if obj_id else "",
+                "score": int(hit.get("points", 0) or 0),
+                "num_comments": int(hit.get("num_comments", 0) or 0),
+                "text": text,
+                "comments": [],
+            })
+    return items
+
+
+def fetch_hn_items(query: str, limit: int = 4) -> tuple[list[dict[str, Any]], str]:
+    """Query Hacker News Algolia public JSON API."""
+    url = (
+        "https://hn.algolia.com/api/v1/search?"
+        f"query={urllib.parse.quote(query)}&tags=story&hitsPerPage={limit}"
+    )
+    try:
+        raw = fetch_url_text(url, accept="application/json")
+        items = parse_hn_search_json(raw, limit=limit)
+        return items, "ok" if items else "empty"
+    except urllib.error.HTTPError as exc:
+        return [], "rate_limited" if exc.code == 429 else f"http_{exc.code}"
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return [], "error"
+
+
+def extract_title_from_html(raw_html: str) -> str:
+    """Extract the HTML <title> text safely."""
+    match = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.IGNORECASE | re.DOTALL)
+    return html_lib.unescape(re.sub(r"\s+", " ", match.group(1)).strip()) if match else ""
+
+
+def fetch_direct_url(url: str) -> tuple[dict[str, Any] | None, str]:
+    """Read a public web page or Reddit thread URL directly into a normalized item."""
+    parsed = urllib.parse.urlparse(url)
+    if parsed.netloc.endswith("reddit.com") and "/comments/" in parsed.path:
+        json_url = url.rstrip("/") + ".json?limit=15&sort=top"
+        try:
+            raw = fetch_url_text(json_url, accept="application/json")
+            payload = json.loads(raw)
+            post_data = payload[0]["data"]["children"][0]["data"]
+            return {
+                "platform": "reddit",
+                "title": str(post_data.get("title", "")).strip(),
+                "url": url,
+                "text": str(post_data.get("selftext", "")).strip()[:1200],
+                "comments": parse_reddit_comments_json(raw, max_comments=8),
+            }, "ok"
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, KeyError, IndexError):
+            return None, "error"
+
+    try:
+        raw_html = fetch_url_text(url)
+        title = extract_title_from_html(raw_html) or url
+        body_text = strip_html_text(raw_html, max_chars=1500)
+        if not body_text:
+            return None, "empty"
+        return {
+            "platform": "web_page",
+            "title": title,
+            "url": url,
+            "text": body_text,
+            "comments": [],
+        }, "ok"
+    except urllib.error.HTTPError as exc:
+        return None, "rate_limited" if exc.code == 429 else "blocked" if exc.code in {401, 403} else f"http_{exc.code}"
+    except (urllib.error.URLError, TimeoutError):
+        return None, "error"
+
+
 def render_research_markdown(brief: dict[str, Any]) -> str:
     """Render a human-readable research-result.md draft from evidence-brief data."""
     lines: list[str] = [
@@ -280,40 +363,56 @@ def render_research_markdown(brief: dict[str, Any]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch public social & news discussions for survey grounding.")
-    parser.add_argument("query", help="Search query derived from the survey topic.")
+    parser.add_argument("query", nargs="?", default="", help="Search query derived from the survey topic.")
+    parser.add_argument("--url", action="append", default=[], help="Optional public URL to read directly (repeatable).")
     parser.add_argument("--lang", default="en", help="Inferred survey language code (e.g., en, vi, ja, ko).")
     parser.add_argument("--country", default="", help="Optional 2-letter country code (e.g., US, VN, JP).")
     parser.add_argument(
         "--platforms",
         default="reddit,youtube,news",
-        help="Comma-separated platforms to query: reddit,youtube,news",
+        help="Comma-separated platforms to query: reddit,youtube,news,hn",
     )
     parser.add_argument("--limit", type=int, default=4, help="Max items per platform.")
     parser.add_argument("--out-json", type=Path, default=Path("evidence-brief.json"), help="Output JSON path.")
     parser.add_argument("--out-md", type=Path, default=Path("research-result.md"), help="Output Markdown path.")
     args = parser.parse_args()
 
+    if not args.query and not args.url:
+        parser.error("Provide a search query or at least one --url.")
+
     platforms = [p.strip().lower() for p in args.platforms.split(",") if p.strip()]
     all_items: list[dict[str, Any]] = []
     source_status: dict[str, str] = {}
 
-    if "reddit" in platforms:
-        r_items, r_status = fetch_reddit_items(args.query, limit=args.limit)
-        all_items.extend(r_items)
-        source_status["reddit"] = r_status
+    if args.query:
+        if "reddit" in platforms:
+            r_items, r_status = fetch_reddit_items(args.query, limit=args.limit)
+            all_items.extend(r_items)
+            source_status["reddit"] = r_status
 
-    if "youtube" in platforms:
-        y_items, y_status = fetch_youtube_items(args.query, limit=args.limit)
-        all_items.extend(y_items)
-        source_status["youtube"] = y_status
+        if "youtube" in platforms:
+            y_items, y_status = fetch_youtube_items(args.query, limit=args.limit)
+            all_items.extend(y_items)
+            source_status["youtube"] = y_status
 
-    if "news" in platforms or "web" in platforms:
-        n_items, n_status = fetch_news_items(args.query, lang=args.lang, country=args.country or None, limit=args.limit)
-        all_items.extend(n_items)
-        source_status["web_news"] = n_status
+        if "news" in platforms or "web" in platforms:
+            n_items, n_status = fetch_news_items(args.query, lang=args.lang, country=args.country or None, limit=args.limit)
+            all_items.extend(n_items)
+            source_status["web_news"] = n_status
+
+        if "hn" in platforms or "hackernews" in platforms:
+            h_items, h_status = fetch_hn_items(args.query, limit=args.limit)
+            all_items.extend(h_items)
+            source_status["hackernews"] = h_status
+
+    for idx, direct_url in enumerate(args.url, start=1):
+        d_item, d_status = fetch_direct_url(direct_url)
+        source_status[f"url_{idx}"] = d_status
+        if d_item:
+            all_items.append(d_item)
 
     brief: dict[str, Any] = {
-        "query": args.query,
+        "query": args.query or ", ".join(args.url),
         "locale": {
             "lang": args.lang.lower(),
             "country": (args.country or LOCALE_DEFAULTS.get(args.lang.lower(), ("en-US", "US"))[1]).upper(),
