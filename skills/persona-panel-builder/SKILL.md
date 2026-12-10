@@ -44,13 +44,17 @@ Gather or infer these inputs from the user request:
 
 1. Derive 3 to 5 focused research angles from the survey title and questions (user pain points, pricing sensitivity, trust/safety concerns, competitor switching reasons, local habits).
 2. Read [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md) before querying platforms.
-3. Run broad web search first for market context and statistics, then query major discussion platforms (`reddit`, `youtube`, `twitter`/`X`, `facebook`, `google`, `web`, `instagram`, `threads`).
-4. **Country & Language Fallback**: If global platforms yield sparse results or the survey targets a specific country/locality, infer the language and country from the survey text and search local platforms/forums (for example: Facebook Groups, Threads, VOZ, TinhTe for Vietnam; Xiaohongshu, Bilibili, Zhihu for China; Naver, Kakao for South Korea).
-5. **Insufficient / No-Data Decision Gate**: If both global and local searches return no usable real-world data or insufficient evidence to ground the survey, **do not silently fabricate personas or auto-fill the form**. Stop and ask the user to choose one of three options:
+3. **Tier 1 - Fixed Global Baseline (Always Run First, No Language Inference Needed)**:
+   Run `fetch_social_pulse.py` and `search_web` across the three low-friction global sources first (`web`/`google`, `reddit`, and `youtube`) to gather baseline reviews, discussions, and statistics:
+   ```bash
+   python scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --platforms reddit,youtube,news --out-json evidence-brief.json --out-md research-result.md
+   ```
+4. **Tier 2 - Locale-Aware Social Expansion**: Infer the target language and country from the survey text, currency, or place names, then expand to social and regional platforms via `search_web` (with `site:` filters) and the browser subagent (`facebook`, `threads`, `instagram`, `twitter`/`X`, or regional forums such as VOZ/TinhTe for Vietnam, Xiaohongshu/Bilibili/Zhihu for China, Naver/Kakao for South Korea) whenever Tier 1 needs deeper local context or lacks sufficient responses.
+5. **Insufficient / No-Data Decision Gate**: If both Tier 1 and Tier 2 searches return no usable real-world data or insufficient evidence to ground the survey, **do not silently fabricate personas or auto-fill the form**. Stop and ask the user to choose one of three options:
    - **Option A (Weighted Random %)**: Fill or generate answers using percentage weights across options specified by the user (or even distribution).
    - **Option B (Random Personas)**: Generate `N` diverse synthetic personas without web grounding and synthesize responses from them.
    - **Option C (Stop)**: Abort the run and return only the search summary gathered so far.
-6. Save two outputs:
+7. Enrich and finalize the two outputs:
    - `evidence-brief.json`: Structured user segments, observed sentiment ratios, recurring themes, and source URLs.
    - `research-result.md`: Human-readable synthesis of findings, regional insights, cited links, and a **Recommended Follow-up Interview Questions** section built from the strongest objections of critical users.
 

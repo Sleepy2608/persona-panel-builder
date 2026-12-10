@@ -20,6 +20,7 @@ persona-panel-builder/
     └── persona-panel-builder/
         ├── SKILL.md
         ├── scripts/
+        │   ├── fetch_social_pulse.py
         │   ├── parse_google_form.py
         │   ├── validate_panel.py
         │   └── export_results.py
@@ -49,10 +50,13 @@ Copy `skills/persona-panel-builder/` into your project's `.agents/skills/` direc
 # 1. Extract questions from a public Google Form
 python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
 
-# 2. Validate generated persona panel diversity & response variance
+# 2. Fetch public social reviews & news into evidence-brief.json + research-result.md
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang en --country US
+
+# 3. Validate generated persona panel diversity & response variance
 python skills/persona-panel-builder/scripts/validate_panel.py --panel persona-panel.json --expected-count 10
 
-# 3. Export CSV, JSON, and optional Excel workbook (requires openpyxl for .xlsx)
+# 4. Export CSV, JSON, and optional Excel workbook (requires openpyxl for .xlsx)
 python skills/persona-panel-builder/scripts/export_results.py \
   --schema survey-schema.json \
   --panel persona-panel.json \

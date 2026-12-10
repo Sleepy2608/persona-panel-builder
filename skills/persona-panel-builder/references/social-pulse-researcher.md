@@ -2,7 +2,16 @@
 
 This reference defines the read-only, multi-platform workflow for gathering authentic user reviews, discussions, complaints, and sentiment to ground survey personas.
 
-## 1. Core Principles
+## 1. Two-Layer Collection Architecture
+
+1. **Layer 1 - Standalone Fetcher (`scripts/fetch_social_pulse.py`)**:
+   - Works out-of-the-box on any machine with Python 3 stdlib (no extra CLI or API key required).
+   - Queries Reddit public `.json` search + thread comments, YouTube public search + caption transcripts, Hacker News (`--platforms reddit,youtube,news,hn`), localized Google News RSS (`--lang`, `--country`), and direct public URLs (`--url`) for blogs/forums, writing draft `evidence-brief.json` and `research-result.md`.
+2. **Layer 2 - Web & Browser Fallback**:
+   - Use `search_web` (with `site:` filters) and the `browser` subagent for platforms that require JS rendering or are not covered by Layer 1 (`facebook`, `threads`, `instagram`, `twitter`/`X`, regional forums).
+   - If the host environment happens to have a pre-installed external social-reading CLI on PATH, it may be used as an optional accelerator, but never assume it is present.
+
+## 2. Core Principles
 
 - **Read-only always**: Never post, comment, like, vote, send messages, or modify any account state.
 - **Public-first**: Start with standard web search (`search_web` with `site:` filters) for broad statistics, articles, and public threads. Escalate to platform-specific CLI/browser readers only when full post bodies, comment threads, or video transcripts are missing.
@@ -11,27 +20,25 @@ This reference defines the read-only, multi-platform workflow for gathering auth
 
 ---
 
-## 2. Target Platforms & Channel Routing
+## 3. Two-Tier Platform Routing
 
-### Primary Global Platforms
-Query these platforms first for product reviews, consumer sentiment, and real-world objections:
+### Tier 1: Fixed Global Baseline (Always Query First)
+Run these three sources first on every survey without waiting for language/country inference. They are publicly accessible, rarely require login, and cover both global and local discussions:
 
 | Platform | Best Used For | Search Focus |
 | :--- | :--- | :--- |
-| **Reddit** | Unfiltered user complaints, comparisons, niche communities | Subreddit threads, comment consensus, recurring pain points |
+| **Google / Web** | News reports, review blogs, Trustpilot/forum pages, Wikipedia & official stats | Market reports, demographic benchmarks, review aggregators |
+| **Reddit** | Unfiltered user complaints, comparisons, country & niche subreddits | Subreddit threads, comment consensus, recurring pain points |
 | **YouTube** | Product/service reviews, vlogs, comment-section reactions | Video transcripts/summaries + viewer comments |
-| **X (Twitter)** | Real-time reactions, price/policy backlash, viral threads | Public threads, reply sentiment, feature complaints |
-| **Facebook** | Community groups, local service reviews, family/consumer feedback | Public group discussions and review posts |
-| **Google / Web** | News reports, review blogs, Trustpilot/forum pages, official stats | Market reports, demographic benchmarks, review aggregators |
-| **Instagram / Threads** | Lifestyle sentiment, Gen-Z/young-adult reactions, short-form opinions | Public captions, comment themes, brand perception |
 
-### Country & Language Inference Fallback
-When global English sources lack local context or the survey targets a specific country/region:
+### Tier 2: Locale-Aware Social Expansion (Triggered by Survey Context or Thin Tier 1)
+When Tier 1 needs richer local sentiment or the survey targets a specific country/region:
 1. **Infer target locale** from:
    - Survey language (e.g., Vietnamese, Japanese, Korean, Mandarin, Thai, Indonesian).
    - Currency or income brackets (e.g., `VND`, `JPY`, `KRW`, `RMB`).
    - Place names, local brands, or cultural references in the questions or user prompt.
-2. **Expand to regional platforms**:
+2. **Query social & regional platforms** (`search_web` + `browser` fallback):
+   - **Global Social**: `facebook` (public groups/reviews), `threads`, `instagram`, `twitter`/`X`.
    - **Vietnam**: Facebook public groups, Threads, TikTok comments, VOZ, TinhTe, local review blogs/news.
    - **China**: Xiaohongshu, Bilibili, Zhihu, V2EX.
    - **South Korea**: Naver Cafe/Blog, Kakao communities, Korean YouTube reviews.
