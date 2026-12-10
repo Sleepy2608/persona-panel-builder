@@ -6,7 +6,7 @@ This reference defines the read-only, multi-platform workflow for gathering auth
 
 1. **Layer 1 - Standalone Fetcher (`scripts/fetch_social_pulse.py`)**:
    - Works out-of-the-box on any machine with Python 3 stdlib (no extra CLI or API key required).
-   - Queries Reddit public `.json` search + thread comments, YouTube public search + caption transcripts, Hacker News (`--platforms reddit,youtube,news,hn`), localized Google News RSS (`--lang`, `--country`), and direct public URLs (`--url`) for blogs/forums, writing draft `evidence-brief.json` and `research-result.md`.
+   - Queries Reddit public `.json` search + thread comments, YouTube public search + caption transcripts, Hacker News (`--platforms reddit,youtube,news,hn`), localized Google News RSS (`--lang`, `--country`), and direct public URLs (`--url`, plus `--extract-tables` for Wikipedia/census HTML tables), writing draft `evidence-brief.json` and `research-result.md`.
 2. **Layer 2 - Web & Browser Fallback**:
    - Use `search_web` (with `site:` filters) and the `browser` subagent for platforms that require JS rendering or are not covered by Layer 1 (`facebook`, `threads`, `instagram`, `twitter`/`X`, regional forums).
    - If the host environment happens to have a pre-installed external social-reading CLI on PATH, it may be used as an optional accelerator, but never assume it is present.

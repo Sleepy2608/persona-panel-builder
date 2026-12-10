@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -281,7 +282,88 @@ def extract_title_from_html(raw_html: str) -> str:
     return html_lib.unescape(re.sub(r"\s+", " ", match.group(1)).strip()) if match else ""
 
 
-def fetch_direct_url(url: str) -> tuple[dict[str, Any] | None, str]:
+class _HTMLTableParser(HTMLParser):
+    """Lightweight stdlib parser for extracting data tables from HTML pages."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.tables: list[list[list[str]]] = []
+        self._table_depth = 0
+        self._in_row = False
+        self._in_cell = False
+        self._current_table: list[list[str]] = []
+        self._current_row: list[str] = []
+        self._current_cell: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t == "table":
+            self._table_depth += 1
+            if self._table_depth == 1:
+                self._current_table = []
+        elif self._table_depth == 1:
+            if t == "tr":
+                self._in_row = True
+                self._current_row = []
+            elif t in {"th", "td"} and self._in_row:
+                self._in_cell = True
+                self._current_cell = []
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "table":
+            if self._table_depth == 1 and self._current_table:
+                self.tables.append(self._current_table)
+                self._current_table = []
+            self._table_depth = max(0, self._table_depth - 1)
+        elif self._table_depth == 1:
+            if t in {"th", "td"} and self._in_cell:
+                cell_text = re.sub(r"\s+", " ", "".join(self._current_cell)).strip()
+                self._current_row.append(html_lib.unescape(cell_text))
+                self._in_cell = False
+                self._current_cell = []
+            elif t == "tr" and self._in_row:
+                if any(c for c in self._current_row):
+                    self._current_table.append(self._current_row)
+                self._in_row = False
+                self._current_row = []
+
+    def handle_data(self, data: str) -> None:
+        if self._table_depth == 1 and self._in_cell:
+            self._current_cell.append(data)
+
+
+def extract_tables_from_html(raw_html: str, max_tables: int = 10) -> list[dict[str, Any]]:
+    """Extract non-trivial HTML tables into structured header/row objects."""
+    parser = _HTMLTableParser()
+    parser.feed(raw_html)
+    results: list[dict[str, Any]] = []
+    for raw_rows in parser.tables:
+        if len(raw_rows) < 2:
+            continue
+        headers = raw_rows[0]
+        if len(headers) < 2:
+            continue
+        data_rows = raw_rows[1:]
+        structured_rows: list[dict[str, str]] = []
+        for row in data_rows:
+            if len(row) == len(headers):
+                structured_rows.append(dict(zip(headers, row)))
+            else:
+                padded = row + [""] * max(0, len(headers) - len(row))
+                structured_rows.append(dict(zip(headers, padded[:len(headers)])))
+        results.append({
+            "table_index": len(results) + 1,
+            "headers": headers,
+            "row_count": len(structured_rows),
+            "rows": structured_rows,
+        })
+        if len(results) >= max_tables:
+            break
+    return results
+
+
+def fetch_direct_url(url: str, extract_tables: bool = False) -> tuple[dict[str, Any] | None, str]:
     """Read a public web page or Reddit thread URL directly into a normalized item."""
     parsed = urllib.parse.urlparse(url)
     if parsed.netloc.endswith("reddit.com") and "/comments/" in parsed.path:
@@ -304,15 +386,19 @@ def fetch_direct_url(url: str) -> tuple[dict[str, Any] | None, str]:
         raw_html = fetch_url_text(url)
         title = extract_title_from_html(raw_html) or url
         body_text = strip_html_text(raw_html, max_chars=1500)
-        if not body_text:
+        tables = extract_tables_from_html(raw_html) if extract_tables else []
+        if not body_text and not tables:
             return None, "empty"
-        return {
+        item: dict[str, Any] = {
             "platform": "web_page",
             "title": title,
             "url": url,
             "text": body_text,
             "comments": [],
-        }, "ok"
+        }
+        if extract_tables:
+            item["tables"] = tables
+        return item, "ok"
     except urllib.error.HTTPError as exc:
         return None, "rate_limited" if exc.code == 429 else "blocked" if exc.code in {401, 403} else f"http_{exc.code}"
     except (urllib.error.URLError, TimeoutError):
@@ -346,6 +432,8 @@ def render_research_markdown(brief: dict[str, Any]) -> str:
                 lines.append(f"- **Summary / Excerpt:** {item['text']}")
             for c_idx, comment in enumerate(item.get("comments", []), start=1):
                 lines.append(f"  - Comment {c_idx}: {comment}")
+            for tbl in item.get("tables", []):
+                lines.append(f"  - Extracted Table #{tbl.get('table_index')} ({tbl.get('row_count', 0)} rows): headers={', '.join(tbl.get('headers', []))}")
             lines.append("")
 
     lines.extend([
@@ -373,6 +461,7 @@ def main() -> int:
         help="Comma-separated platforms to query: reddit,youtube,news,hn",
     )
     parser.add_argument("--limit", type=int, default=4, help="Max items per platform.")
+    parser.add_argument("--extract-tables", action="store_true", help="Extract structured HTML tables from --url pages.")
     parser.add_argument("--out-json", type=Path, default=Path("evidence-brief.json"), help="Output JSON path.")
     parser.add_argument("--out-md", type=Path, default=Path("research-result.md"), help="Output Markdown path.")
     args = parser.parse_args()
@@ -406,7 +495,7 @@ def main() -> int:
             source_status["hackernews"] = h_status
 
     for idx, direct_url in enumerate(args.url, start=1):
-        d_item, d_status = fetch_direct_url(direct_url)
+        d_item, d_status = fetch_direct_url(direct_url, extract_tables=args.extract_tables)
         source_status[f"url_{idx}"] = d_status
         if d_item:
             all_items.append(d_item)
