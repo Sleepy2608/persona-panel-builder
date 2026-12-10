@@ -67,9 +67,20 @@ jobs:
 
       - name: End-to-end script pipeline smoke test (including .xlsx)
         run: |
-          python -c "
-          import json, pathlib, subprocess, tempfile
+          python - <<'EOF'
+          import importlib.util
+          import json
+          import pathlib
+          import subprocess
+          import tempfile
+
           skill_dir = pathlib.Path('skills/persona-panel-builder')
+          spec = importlib.util.spec_from_file_location('fetch_social_pulse', skill_dir / 'scripts/fetch_social_pulse.py')
+          fetcher = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(fetcher)
+          tables = fetcher.extract_tables_from_html('<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>')
+          assert len(tables) == 1 and tables[0]['row_count'] == 1, 'Table extraction smoke check failed'
+
           with tempfile.TemporaryDirectory() as tmp:
               tmp_path = pathlib.Path(tmp)
               html_file = tmp_path / 'form.html'
@@ -77,7 +88,6 @@ jobs:
               html_file.write_text(f'<script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(payload)};</script>', encoding='utf-8')
               schema_file = tmp_path / 'survey-schema.json'
               subprocess.run(['python', str(skill_dir / 'scripts/fetch_social_pulse.py'), '--help'], check=True)
-              subprocess.run(['python', '-c', "import importlib.util, pathlib; sp=importlib.util.spec_from_file_location('f', pathlib.Path('skills/persona-panel-builder/scripts/fetch_social_pulse.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); t=m.extract_tables_from_html('<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>'); assert len(t)==1 and t[0]['row_count']==1"], check=True)
               subprocess.run(['python', str(skill_dir / 'scripts/parse_google_form.py'), '--html-file', str(html_file), '--output', str(schema_file)], check=True)
               panel_file = skill_dir / 'templates/persona-panel.template.json'
               resp_file = tmp_path / 'responses.json'
@@ -88,7 +98,7 @@ jobs:
               for f in ['responses.csv', 'responses.json', 'survey-output.xlsx']:
                   assert (out_dir / f).exists(), f'Missing output: {f}'
           print('End-to-end CI smoke test passed.')
-          "
+          EOF
 
   package-skill-release:
     needs: validate-skill
