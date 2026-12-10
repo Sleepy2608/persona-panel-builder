@@ -15,9 +15,13 @@
 
 ## 2. Live Form Filling Safeguards (Mode B)
 
-Live submission via the browser subagent is **disabled by default** and runs only when explicitly requested by the user:
-1. **Fulfill Valid Requests**: When the user explicitly asks to fill a public survey/form after gathering evidence (or confirming a no-data fallback option), proceed with the browser subagent rather than refusing the task.
-2. **Explicit Confirmation**: Confirm target URL, respondent count `N`, and whether the browser should pause before the final Submit button for manual review.
-3. **CAPTCHA & Anti-Bot Hard Stop**: If any CAPTCHA, Turnstile, "Verify you are human", or rate-limit challenge appears, **stop immediately** and notify the user. Never attempt to solve, wait out, or bypass anti-bot gates.
-4. **Login Wall Hard Stop**: If a form requires Google Sign-in or restricts submissions to "1 response per person", **stop immediately** and do not attempt multi-account or session workarounds.
-5. **Pacing**: Space live submissions responsibly; never flood a third-party endpoint.
+Live submission via the browser subagent runs once the user explicitly requests live form filling and confirms all survey parameters:
+1. **User-Aligned Grounded Execution**: Because panel responses are grounded in real researched data (or a user-selected fallback), fulfill the user's confirmed form-filling request directly rather than refusing or substituting a dry-run.
+2. **Sequential 1-by-1 Tab Lifecycle & Auto-Submit**: After user confirmation, process strictly one respondent at a time (`1..N`): open a fresh tab to the survey URL, fill Persona `i`'s answers, click **Submit ("Gui" / "Submit")** automatically (unless the user requested a pre-submit pause), confirm submission, and **close the tab** before opening a new tab for Persona `i + 1`.
+3. **Incognito / Session Isolation**: When a Google Form saves per-Gmail or browser-session history, use an incognito or isolated clean browser context so previous submission history is not retained across personas.
+4. **Strict Email & Gmail Rules**:
+   - **Never Use Third-Party Emails**: Strictly prohibited from harvesting, guessing, or reusing real Gmail/email addresses belonging to other people online.
+   - **Email Text Field (No OAuth Required)**: Ask the user whether to use `N` secondary emails they provide, or auto-generate non-real synthetic Gmail strings from each persona's name (e.g., `nguyenlehuytam{suffix}@gmail.com` where `{suffix}` is birth year, date/month, or a random number).
+   - **Mandatory Google OAuth Sign-In**: If the form enforces Google Account login ("1 response per person"), ask the user for `N` authorized secondary accounts and pause on the login screen for the user to sign in manually. Never ask for passwords or attempt session-bypass workarounds.
+5. **CAPTCHA & Anti-Bot Hard Stop**: If any CAPTCHA, Turnstile, "Verify you are human", or rate-limit challenge appears, **stop immediately** on the active tab and notify the user. Never attempt to solve, wait out, or bypass anti-bot gates.
+6. **Pacing**: Space sequential submissions responsibly; never flood an endpoint with parallel tabs.

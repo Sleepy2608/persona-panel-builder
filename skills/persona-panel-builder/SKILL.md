@@ -19,26 +19,44 @@ Create realistic, evidence-backed respondent panels and survey datasets grounded
 
 ## Inputs to Confirm
 
-Gather or infer these inputs from the user request:
-- **Survey source**: A public Google Form URL, another survey URL, or a pasted list of questions/sections.
-- **Sample size (`N`)**: Number of respondent personas to generate (default: `10` if unspecified).
-- **Target market / language**: Region, demographic focus, or language (inferred from survey text, currency, or place names if omitted).
+Gather or infer these inputs from the user request (or run Phase 1.5 Interactive Brainstorm after scanning the form if unspecified):
+- **Survey source**: A public Google Form URL (`/viewform`), another survey URL, or a pasted list of questions/sections.
+- **Sample size (`N`)**: Number of respondent personas to generate/submit (ask in Phase 1.5 if unspecified; default `10` only when the user asks to proceed with defaults).
+- **Temperament & target audience**: Desired attitude mix (positive, critical, neutral, or full spectrum) and demographic focus (age, occupation, gender, location).
+- **Email handling (when form requires email)**: User-provided `N` secondary emails, or user-approved synthetic persona-name emails (`fullname{suffix}@gmail.com`) for plain email text fields.
 - **Delivery mode**:
-  - **Dataset Export (default)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `survey-output.xlsx` (Excel workbook).
-  - **Live Form Filling (only when explicitly requested)**: Fill a web form via the browser subagent under strict safety rules.
+  - **Dataset Export (default when live filling is not requested)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `survey-output.xlsx` (Excel workbook).
+  - **Live Form Filling (Mode B)**: Automatically fill and submit the web form sequentially (`1..N`) via the browser subagent once the user confirms all parameters.
 
 ---
 
-## 6-Phase Workflow
+## Workflow
 
-### Phase 1: Survey Ingestion & Schema Extraction
+### Phase 1: Full Survey Scan & Schema Extraction
 
-1. If the user provides a public Google Form URL, extract the structure using:
+Always scan **every question across all sections/pages** of the form before running web research or generating personas:
+
+1. If the user provides a public Google Form URL, extract the complete structure first using:
    ```bash
    python scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
    ```
-2. If `parse_google_form.py` reports a private, multi-page, or JS-only form (or if the survey is on another platform such as Typeform or Microsoft Forms), inspect the form read-only with the browser subagent and map it to [survey-schema.template.json](./templates/survey-schema.template.json).
-3. If the user pastes questions directly in chat, normalize them into `survey-schema.json` with `question_id`, `section`, `text`, `type`, `required`, `polarity`, and `options`.
+2. If `parse_google_form.py` reports a private, multi-page, or JS-only form (or if the survey is on another platform such as Typeform or Microsoft Forms), inspect the entire form read-only across all sections with the browser subagent and map every question to [survey-schema.template.json](./templates/survey-schema.template.json).
+3. If the user pastes questions directly in chat, normalize all of them into `survey-schema.json` with `question_id`, `section`, `text`, `type`, `required`, `polarity`, and `options`.
+4. Check during the scan whether the form includes a required Email field, records per-account history, or requires Google Sign-in.
+
+### Phase 1.5: Interactive Parameter Brainstorm (`/grill-me` Style)
+
+After completing the full question scan in Phase 1, if the user has not yet specified respondent count, temperament focus, or target demographics, brainstorm concisely with the user (using `/grill-me`-style structured interview prompts or `ask_question`) before starting Phase 2:
+
+1. **Respondent Count (`N`)**: Ask how many respondents need to fill out the survey.
+2. **Personality / Temperament Focus**: Ask whether the panel should lean positive (`agreeable`), critical (`demanding`), neutral/moderate (`neutral_pragmatic`), or represent the full real-world spectrum found online.
+3. **Target Customer Profile**: Ask who the primary respondents are (age bands, occupations, gender split, geographic region, usage frequency).
+4. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
+   - If the form has a required **Email text input** (without mandatory Google OAuth login), ask whether the user wants to:
+     - Supply `N` secondary Gmail addresses of their own, OR
+     - Have the agent auto-generate synthetic, non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam{suffix}@gmail.com`, where `{suffix}` is birth year, birth date/month, or a random number).
+   - If the form enforces **Google Account Sign-in**, inform the user that `N` secondary Gmail accounts will be needed (and never harvest or reuse third-party emails from the web).
+5. Wait for the user's confirmation of these parameters before proceeding.
 
 ### Phase 2: Real-World Grounding (`search_web` + `social-pulse-researcher`)
 
@@ -54,7 +72,7 @@ Gather or infer these inputs from the user request:
    - **Option A (Weighted Random %)**: Fill or generate answers using percentage weights across options specified by the user (or even distribution).
    - **Option B (Random Personas)**: Generate `N` diverse synthetic personas without web grounding and synthesize responses from them.
    - **Option C (Stop)**: Abort the run and return only the search summary gathered so far.
-7. Enrich and finalize the two outputs:
+6. Enrich and finalize the two outputs:
    - `evidence-brief.json`: Structured user segments, observed sentiment ratios, recurring themes, and source URLs.
    - `research-result.md`: Human-readable synthesis of findings, regional insights, cited links, and a **Recommended Follow-up Interview Questions** section built from the strongest objections of critical users.
 
@@ -97,12 +115,19 @@ python scripts/export_results.py \
 - Omit `--xlsx` if the user does not need an Excel workbook.
 - When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (discrete counts, averages, and **Soft Confidence / Expected Scale Distribution** for small-`N` smoothing).
 
-#### Mode B: Live Form Filling (Explicit User Request Only)
+#### Mode B: Sequential Live Form Filling & Auto-Submit
 1. Read [ethics-and-limits.md](./references/ethics-and-limits.md) before touching any live form.
-2. **Fulfill Requested Form Filling**: When the user explicitly asks to fill out the form/survey after research grounding (or after selecting a Phase 2 fallback option), **do not refuse or substitute a dry-run**. Execute the form-filling workflow unless a technical hard stop occurs.
-3. Confirm exact submission count `N`, target URL, and whether to stop before the final Submit button for manual user review.
-4. Delegate form entry to the browser subagent, using one clean tab/session per persona.
-5. **Hard Stop Rules**: Immediately stop and hand over to the user if any CAPTCHA, anti-bot verification, or mandatory login wall ("1 response per person") appears. Never attempt to bypass gates.
+2. **User-Aligned Execution**: Because personas and responses are grounded in real researched data (or an explicitly confirmed fallback), execute the user's requested form-filling workflow directly once all parameters are confirmed. Do not refuse or substitute a dry-run unless a technical hard stop occurs.
+3. **Sequential 1-by-1 Tab Lifecycle (`1..N`)**: Once the user confirms `N`, target URL, and persona settings, launch the browser subagent and process **strictly one persona at a time**:
+   - **Persona 1**: Open a fresh browser tab to the survey URL -> fill every question across all pages for Persona 1 -> click **Submit ("Gui" / "Submit")** automatically (unless the user explicitly asked to pause before Submit) -> verify submission confirmation -> **close the tab**.
+   - **Persona 2**: Open a new fresh tab to the same survey URL -> fill for Persona 2 -> click **Submit** -> verify confirmation -> **close the tab**.
+   - **Persona `3..N`**: Repeat the exact `open tab -> fill -> click Submit -> close tab` loop sequentially until all `N` personas are submitted.
+4. **Incognito / Clean Session Isolation**: If the Google Form records per-Gmail or browser-session submission history, run each submission in an **incognito / isolated clean browser session** so prior answers or cached form state are never carried over.
+5. **Strict Email & Gmail Rules**:
+   - **Never Use Third-Party Emails**: Never scrape, look up, or reuse real Gmail/email addresses belonging to other users on the internet.
+   - **Plain Required Email Field**: Use either the `N` secondary emails provided by the user, or (when confirmed by the user) auto-generated non-real Gmail strings derived from each persona's ASCII-normalized name plus a suffix such as birth year, date/month, or random digits (e.g., `nguyenlehuytam1999@gmail.com`).
+   - **Mandatory Google Account Login**: If the form forces Google OAuth Sign-in ("1 response per person"), ask the user to provide/use `N` secondary Gmail accounts and pause on the active tab when login is required so the user can sign in themselves. Never ask for passwords.
+6. **Hard Stop Rules**: Immediately stop on the active tab and notify the user if any CAPTCHA or anti-bot verification challenge appears. Never attempt to bypass anti-bot gates.
 
 ### Phase 6: Verification, Wording Audit & Traceability
 
