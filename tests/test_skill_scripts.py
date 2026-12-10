@@ -1,0 +1,286 @@
+"""Unit tests for persona-panel-builder helper scripts."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "skills"
+    / "persona-panel-builder"
+    / "scripts"
+)
+
+
+def load_module(name: str, filename: str):
+    """Load a script module from skills/persona-panel-builder/scripts."""
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS_DIR / filename)
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+parse_google_form = load_module("parse_google_form", "parse_google_form.py")
+validate_panel = load_module("validate_panel", "validate_panel.py")
+export_results = load_module("export_results", "export_results.py")
+fetch_social_pulse = load_module("fetch_social_pulse", "fetch_social_pulse.py")
+
+
+class TestParseGoogleForm(unittest.TestCase):
+    """Tests for Google Form HTML extraction and schema normalization."""
+
+    def test_extract_and_parse_payload(self) -> None:
+        mock_payload = [
+            None,
+            [
+                "Survey intro text",
+                [
+                    [1, "Age group", None, 2, [[101, [["18-25"], ["26-35"]], 1]]],
+                    [2, "Section Two", None, 8, None],
+                    [3, "Pricing is fair", None, 5, [[102, [["1"], ["2"], ["3"], ["4"], ["5"]], 1, ["Low", "High"]]]],
+                    [4, "Any comments?", None, 1, [[103, None, 0]]],
+                ],
+                None, None, None, None, None, None,
+                "Mock Product Survey",
+            ],
+        ]
+        html = f"<html><script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(mock_payload)};</script></html>"
+        payload = parse_google_form.extract_fb_public_load_data(html)
+        schema = parse_google_form.parse_form_payload(payload, source_url="https://example.com/form")
+
+        self.assertEqual(schema["title"], "Mock Product Survey")
+        self.assertEqual(len(schema["sections"]), 2)
+        self.assertEqual(schema["sections"][0]["questions"][0]["type"], "radio")
+        scale_q = schema["sections"][1]["questions"][0]
+        self.assertEqual(scale_q["type"], "scale")
+        self.assertEqual(scale_q["scale_min"], 1)
+        self.assertEqual(scale_q["scale_max"], 5)
+        self.assertEqual(scale_q["scale_labels"], {"1": "Low", "5": "High"})
+
+    def test_missing_payload_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            parse_google_form.extract_fb_public_load_data("<html><body>Login required</body></html>")
+
+
+class TestValidatePanel(unittest.TestCase):
+    """Tests for persona panel validation, X vs X-1 variance, and wording audit."""
+
+    def _sample_personas(self) -> list[dict]:
+        return [
+            {
+                "id": "p001",
+                "display_name": "Alex",
+                "age": 27,
+                "age_band": "26-35",
+                "gender": "Female",
+                "temperament": "agreeable",
+                "domain_context": "Daily user",
+                "behavioral_traits": "Values speed and simple UI",
+                "answering_guidance": "Score usability high",
+                "grounding_refs": ["https://reddit.com/r/test/1"],
+            },
+            {
+                "id": "p002",
+                "display_name": "Marcus",
+                "age": 40,
+                "age_band": "36-45",
+                "gender": "Male",
+                "temperament": "demanding",
+                "domain_context": "Power user hit billing bug",
+                "behavioral_traits": "Strict on pricing and support",
+                "answering_guidance": "Score pricing low",
+                "grounding_refs": ["https://reddit.com/r/test/2"],
+            },
+        ]
+
+    def test_valid_panel_passes(self) -> None:
+        errors, warnings = validate_panel.validate_panel(self._sample_personas(), expected_count=2)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_adjacent_identical_likert_warns_and_wording_audit_flags(self) -> None:
+        schema = {
+            "sections": [
+                {
+                    "section_id": "Q",
+                    "title": "Main",
+                    "questions": [
+                        {"question_id": "Q1", "type": "scale", "required": True},
+                    ],
+                }
+            ]
+        }
+        responses = [
+            {"persona_id": "p001", "answers": {"Q1": 4}},
+            {"persona_id": "p002", "answers": {"Q1": 4}},
+        ]
+        errors, warnings = validate_panel.validate_responses(self._sample_personas(), responses, schema)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("X vs X-1" in w for w in warnings))
+        self.assertTrue(any("Wording audit" in w for w in warnings))
+
+
+class TestExportResults(unittest.TestCase):
+    """Tests for CSV, JSON, soft distribution, and optional Excel export."""
+
+    def test_export_csv_json_and_optional_xlsx(self) -> None:
+        schema = {
+            "survey_id": "test-001",
+            "sections": [
+                {
+                    "section_id": "Q",
+                    "title": "Experience",
+                    "questions": [
+                        {"question_id": "Q1", "type": "scale", "scale_min": 1, "scale_max": 5, "text": "Fair price"},
+                        {"question_id": "Q2", "type": "paragraph", "text": "Feedback"},
+                    ],
+                }
+            ],
+        }
+        personas = [
+            {
+                "id": "p001",
+                "display_name": "Alex",
+                "age": 28,
+                "age_band": "26-35",
+                "gender": "Female",
+                "region": "Austin",
+                "temperament": "agreeable",
+                "segment_label": "Regular",
+            }
+        ]
+        responses = [{"persona_id": "p001", "answers": {"Q1": 4, "Q2": "Works well overall."}}]
+        evidence = {"segments": [{"label": "Regular", "share_pct": 100, "typical_temperament": "agreeable", "core_stance": "Likes UX"}], "sources": []}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            summary = export_results.build_summary(schema, responses)
+            self.assertIn("4", summary[0]["soft_distribution"])
+            export_results.write_csv(out_dir / "responses.csv", schema, personas, responses)
+            self.assertTrue((out_dir / "responses.csv").exists())
+
+            xlsx_ok = export_results.write_xlsx(
+                out_dir / "survey-output.xlsx",
+                schema,
+                personas,
+                responses,
+                summary,
+                evidence,
+            )
+            if xlsx_ok:
+                self.assertTrue((out_dir / "survey-output.xlsx").exists())
+
+
+class TestFetchSocialPulse(unittest.TestCase):
+    """Offline parser and Markdown rendering tests for fetch_social_pulse.py."""
+
+    def test_parse_reddit_search_and_comments(self) -> None:
+        raw_search = json.dumps({
+            "data": {
+                "children": [
+                    {
+                        "data": {
+                            "title": "Honest review after 6 months",
+                            "permalink": "/r/test/comments/abc/honest_review/",
+                            "author": "user1",
+                            "score": 42,
+                            "num_comments": 10,
+                            "selftext": "Good product but pricey.",
+                        }
+                    }
+                ]
+            }
+        })
+        posts = fetch_social_pulse.parse_reddit_search_json(raw_search, limit=3)
+        self.assertEqual(len(posts), 1)
+        self.assertEqual(posts[0]["url"], "https://www.reddit.com/r/test/comments/abc/honest_review/")
+
+        raw_comments = json.dumps([
+            {},
+            {
+                "data": {
+                    "children": [
+                        {"kind": "t1", "data": {"body": "[deleted]"}},
+                        {"kind": "t1", "data": {"body": "Support was slow for me."}},
+                    ]
+                }
+            },
+        ])
+        comments = fetch_social_pulse.parse_reddit_comments_json(raw_comments, max_comments=3)
+        self.assertEqual(comments, ["Support was slow for me."])
+
+    def test_parse_google_news_rss_and_youtube_parsers(self) -> None:
+        rss_xml = (
+            "<rss><channel><item>"
+            "<title>Survey Topic Review</title>"
+            "<link>https://example.com/news</link>"
+            "<pubDate>Mon, 01 Dec 2026 00:00:00 GMT</pubDate>"
+            "<description>&lt;p&gt;Consumers complain about fees.&lt;/p&gt;</description>"
+            "</item></channel></rss>"
+        )
+        news = fetch_social_pulse.parse_google_news_rss(rss_xml, limit=2)
+        self.assertEqual(len(news), 1)
+        self.assertEqual(news[0]["text"], "Consumers complain about fees.")
+
+        yt_html = '<script>var ytInitialData = {"contents":{"videoRenderer":{"videoId":"vid123","title":{"runs":[{"text":"Coffee App Review"}]}}}};</script>'
+        videos = fetch_social_pulse.parse_youtube_search_html(yt_html, limit=2)
+        self.assertEqual(len(videos), 1)
+        self.assertEqual(videos[0]["url"], "https://www.youtube.com/watch?v=vid123")
+
+        cap_xml = "<transcript><text start='0'>Too expensive</text><text start='2'>but fast.</text></transcript>"
+        self.assertEqual(fetch_social_pulse.parse_youtube_transcript_xml(cap_xml), "Too expensive but fast.")
+
+    def test_render_research_markdown(self) -> None:
+        md = fetch_social_pulse.render_research_markdown({
+            "query": "coffee app",
+            "locale": {"lang": "en", "country": "US"},
+            "source_status": {"reddit": "ok"},
+            "items": [{"title": "Thread 1", "url": "https://reddit.com/1", "platform": "reddit", "text": "Great UI", "comments": ["Nice!"]}],
+        })
+        self.assertIn("## Recommended Follow-up Interview Questions", md)
+        self.assertIn("Thread 1", md)
+
+    def test_parse_hn_and_html_title_extraction(self) -> None:
+        raw_hn = json.dumps({
+            "hits": [
+                {
+                    "objectID": "999",
+                    "title": "Ask HN: Survey fatigue?",
+                    "url": "",
+                    "points": 55,
+                    "num_comments": 12,
+                    "story_text": "<p>Users dislike long forms.</p>",
+                }
+            ]
+        })
+        stories = fetch_social_pulse.parse_hn_search_json(raw_hn, limit=2)
+        self.assertEqual(len(stories), 1)
+        self.assertEqual(stories[0]["url"], "https://news.ycombinator.com/item?id=999")
+        self.assertEqual(stories[0]["text"], "Users dislike long forms.")
+
+        html = "<html><head><title>Review Blog &amp; Forum</title></head><body><script>x=1</script><p>Great app.</p></body></html>"
+        self.assertEqual(fetch_social_pulse.extract_title_from_html(html), "Review Blog & Forum")
+        self.assertEqual(fetch_social_pulse.strip_html_text(html), "Review Blog & Forum Great app.")
+
+    def test_extract_tables_from_html(self) -> None:
+        html = (
+            "<table><tr><th>Region</th><th>Share</th></tr>"
+            "<tr><td>North</td><td>45%</td></tr>"
+            "<tr><td>South</td><td>55%</td></tr></table>"
+        )
+        tables = fetch_social_pulse.extract_tables_from_html(html)
+        self.assertEqual(len(tables), 1)
+        self.assertEqual(tables[0]["headers"], ["Region", "Share"])
+        self.assertEqual(tables[0]["row_count"], 2)
+        self.assertEqual(tables[0]["rows"][0], {"Region": "North", "Share": "45%"})
+
+
+if __name__ == "__main__":
+    unittest.main()

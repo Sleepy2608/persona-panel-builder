@@ -16,6 +16,8 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── tests/
+│   └── test_skill_scripts.py
 └── skills/
     └── persona-panel-builder/
         ├── SKILL.md
@@ -38,7 +40,7 @@ persona-panel-builder/
 
 ### Via Skills CLI
 ```bash
-npx skills add <your-github-username>/persona-panel-builder
+npx skills add Sleepy2608/persona-panel-builder
 ```
 
 ### Manual Setup (Antigravity / Cursor / Claude Code)
@@ -53,6 +55,9 @@ python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --
 # 2. Fetch public social reviews & news into evidence-brief.json + research-result.md
 python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang en --country US
 
+#    Or extract structured HTML tables (e.g., Wikipedia/census stats) from a public URL
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py --url "<PUBLIC_STATS_URL>" --extract-tables
+
 # 3. Validate generated persona panel diversity & response variance
 python skills/persona-panel-builder/scripts/validate_panel.py --panel persona-panel.json --expected-count 10
 
@@ -64,6 +69,12 @@ python skills/persona-panel-builder/scripts/export_results.py \
   --evidence evidence-brief.json \
   --out-dir ./outputs \
   --xlsx
+```
+
+## Running Tests
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ## Ethical Use & Disclosure
