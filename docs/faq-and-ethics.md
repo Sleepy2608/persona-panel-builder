@@ -20,6 +20,15 @@
   2. Generate `N` un-grounded random personas, or
   3. Stop the run.
 
+### How does Mode B submit `N` responses without mixing tabs or browser history?
+- Mode B runs **strictly 1 persona at a time**: for Persona 1 it opens a fresh tab to the survey URL, fills every question, clicks **Submit**, waits for confirmation, and **closes the tab** before opening a new tab for Persona 2 (repeating through Persona `N`).
+- If the Google Form tracks per-Gmail or session history, the browser subagent uses an **incognito / isolated clean session** so earlier responses are not retained.
+
+### What if my Google Form requires an email address or Gmail account?
+- **Never Third-Party Emails**: The agent never scrapes or reuses real people's email addresses from the internet.
+- **Required Email Text Field (No Google OAuth)**: The agent asks whether you want to supply `N` secondary emails of your own, OR auto-generate synthetic non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam1999@gmail.com` using birth year, date/month, or random digits).
+- **Mandatory Google Account Login ("1 response per person")**: The agent asks you for `N` secondary Gmail accounts and pauses at the sign-in prompt so you can log in manually (it never asks for passwords).
+
 ---
 
 ## 2. Synthetic Data Disclosure & Ethical Boundaries
@@ -27,4 +36,4 @@
 - **Intended Use**: Questionnaire pre-testing, wording bias detection, UX prototyping, and exploratory consumer research.
 - **Disclosure**: Always label exported files (`research-result.md`, `responses.csv`, `responses.json`, `survey-output.xlsx`) as **Synthetic / AI-Simulated Respondents Grounded in Public Web Research**.
 - **Prohibited Misrepresentation**: Do not submit synthetic responses as human-collected data in formal academic theses, peer-reviewed studies, clinical trials, or IRB-regulated submissions.
-- **Live Form Filling**: Only runs when explicitly requested by the user and stops immediately if a CAPTCHA, anti-bot gate, or mandatory login wall appears.
+- **Live Form Filling**: Runs sequentially (`1..N`, auto-submitting and closing each tab before opening the next) once confirmed by the user, uses incognito isolation when history is tracked, never uses third-party real emails, and stops immediately if a CAPTCHA or anti-bot gate appears.
