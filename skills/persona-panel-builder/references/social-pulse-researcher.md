@@ -20,27 +20,25 @@ This reference defines the read-only, multi-platform workflow for gathering auth
 
 ---
 
-## 2. Target Platforms & Channel Routing
+## 3. Two-Tier Platform Routing
 
-### Primary Global Platforms
-Query these platforms first for product reviews, consumer sentiment, and real-world objections:
+### Tier 1: Fixed Global Baseline (Always Query First)
+Run these three sources first on every survey without waiting for language/country inference. They are publicly accessible, rarely require login, and cover both global and local discussions:
 
 | Platform | Best Used For | Search Focus |
 | :--- | :--- | :--- |
-| **Reddit** | Unfiltered user complaints, comparisons, niche communities | Subreddit threads, comment consensus, recurring pain points |
+| **Google / Web** | News reports, review blogs, Trustpilot/forum pages, Wikipedia & official stats | Market reports, demographic benchmarks, review aggregators |
+| **Reddit** | Unfiltered user complaints, comparisons, country & niche subreddits | Subreddit threads, comment consensus, recurring pain points |
 | **YouTube** | Product/service reviews, vlogs, comment-section reactions | Video transcripts/summaries + viewer comments |
-| **X (Twitter)** | Real-time reactions, price/policy backlash, viral threads | Public threads, reply sentiment, feature complaints |
-| **Facebook** | Community groups, local service reviews, family/consumer feedback | Public group discussions and review posts |
-| **Google / Web** | News reports, review blogs, Trustpilot/forum pages, official stats | Market reports, demographic benchmarks, review aggregators |
-| **Instagram / Threads** | Lifestyle sentiment, Gen-Z/young-adult reactions, short-form opinions | Public captions, comment themes, brand perception |
 
-### Country & Language Inference Fallback
-When global English sources lack local context or the survey targets a specific country/region:
+### Tier 2: Locale-Aware Social Expansion (Triggered by Survey Context or Thin Tier 1)
+When Tier 1 needs richer local sentiment or the survey targets a specific country/region:
 1. **Infer target locale** from:
    - Survey language (e.g., Vietnamese, Japanese, Korean, Mandarin, Thai, Indonesian).
    - Currency or income brackets (e.g., `VND`, `JPY`, `KRW`, `RMB`).
    - Place names, local brands, or cultural references in the questions or user prompt.
-2. **Expand to regional platforms**:
+2. **Query social & regional platforms** (`search_web` + `browser` fallback):
+   - **Global Social**: `facebook` (public groups/reviews), `threads`, `instagram`, `twitter`/`X`.
    - **Vietnam**: Facebook public groups, Threads, TikTok comments, VOZ, TinhTe, local review blogs/news.
    - **China**: Xiaohongshu, Bilibili, Zhihu, V2EX.
    - **South Korea**: Naver Cafe/Blog, Kakao communities, Korean YouTube reviews.
