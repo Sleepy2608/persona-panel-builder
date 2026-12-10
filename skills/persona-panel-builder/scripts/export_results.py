@@ -165,6 +165,13 @@ def write_xlsx(
                 src.get("url", ""),
             ])
 
+    def _excel_cell(val: Any) -> Any:
+        if isinstance(val, list):
+            return "; ".join(str(x) for x in val)
+        if isinstance(val, dict):
+            return json.dumps(val, ensure_ascii=False)
+        return val
+
     # Sheet 2: Personas
     ws_personas = wb.create_sheet("Personas")
     p_headers = [
@@ -174,7 +181,7 @@ def write_xlsx(
     ]
     ws_personas.append(p_headers)
     for p in personas:
-        ws_personas.append([p.get(h, "") for h in p_headers])
+        ws_personas.append([_excel_cell(p.get(h, "")) for h in p_headers])
 
     # Sheet 3: Survey_Responses
     ws_resp = wb.create_sheet("Survey_Responses")
@@ -188,12 +195,7 @@ def write_xlsx(
         ans = r.get("answers", {})
         ws_resp.append([
             r.get("persona_id", ""),
-            *[
-                "; ".join(str(x) for x in ans.get(qid, ""))
-                if isinstance(ans.get(qid), list)
-                else ans.get(qid, "")
-                for qid in q_ids
-            ],
+            *[_excel_cell(ans.get(qid, "")) for qid in q_ids],
         ])
 
     # Sheet 4: Summary_Stats
