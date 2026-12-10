@@ -77,6 +77,10 @@ python skills/persona-panel-builder/scripts/export_results.py \
 python -m unittest discover -s tests -v
 ```
 
+## Documentation
+
+See [docs/README.md](./docs/README.md) for full installation options, user guide, architecture overview, CLI reference, and troubleshooting.
+
 ## Ethical Use & Disclosure
 
 This skill produces **synthetic, web-grounded respondent panels** intended for questionnaire pre-testing, UX prototyping, and exploratory product validation. Always label exported outputs as synthetic respondents, never bypass CAPTCHA or login walls, and do not submit synthetic data as human-collected evidence in formal academic, clinical, or IRB-regulated studies.
