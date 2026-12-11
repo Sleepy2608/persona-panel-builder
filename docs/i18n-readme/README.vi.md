@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**Xây dựng hồ sơ người trả lời khảo sát dựa trên thảo luận công khai thực tế, tổng hợp dữ liệu khảo sát không lặp lại và xuất CSV, JSON, Excel hoặc hồ sơ persona.**
+Xây dựng hồ sơ người trả lời khảo sát dựa trên thảo luận công khai thực tế, tổng hợp dữ liệu khảo sát không lặp lại và xuất CSV, JSON, Excel hoặc hồ sơ persona.
 
-**Hoạt động với Antigravity, Cursor và Claude Code (`SKILL.md`), hỗ trợ tùy chọn tự động điền Google Form lần lượt qua trình duyệt.**
+Hoạt động với Antigravity, Cursor và Claude Code (`SKILL.md`), hỗ trợ tùy chọn tự động điền Google Form lần lượt qua trình duyệt.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## Tính năng chính
+## Skill này làm gì?
 
-Biến đường link khảo sát hoặc danh sách câu hỏi thành bộ câu trả lời thực tế có dẫn chứng chỉ trong vài phút:
-
-- **Đọc trọn vẹn biểu mẫu**: Quét hết mọi trang, phần và câu hỏi dạng bảng của Google Form trước khi tạo câu trả lời.
-- **Tìm dữ liệu thật trên mạng**: Thu thập đánh giá, phàn nàn và sắc thái người dùng từ Reddit, YouTube, tin tức và nền tảng bản địa theo đúng ngôn ngữ, kèm link nguồn đối chiếu.
-- **Tạo persona đa dạng, cân bằng**: Xây dựng nhiều hồ sơ người trả lời với tính cách và thói quen khác nhau, tránh lặp lại cùng một mức điểm.
-- **Xuất file dùng ngay**: Lưu câu trả lời và nguồn nghiên cứu ra CSV, JSON, Excel nhiều sheet, hồ sơ persona dễ đọc (`.md`, `.txt`, `.docx`, `.pdf`) và báo cáo so sánh A/B.
-- **Tùy chọn điền form trực tiếp**: Tự động điền và gửi Google Form công khai lần lượt từng người trên trình duyệt, có log chạy tiếp và dừng khi gặp CAPTCHA hoặc màn hình đăng nhập.
+- Quét hết mọi trang, phần và câu hỏi dạng bảng của Google Form trước khi tạo câu trả lời.
+- Thu thập đánh giá, phàn nàn và sắc thái người dùng từ Reddit, YouTube, tin tức và nền tảng bản địa theo đúng ngôn ngữ, kèm link nguồn đối chiếu.
+- Xây dựng nhiều hồ sơ người trả lời với tính cách và thói quen khác nhau để tránh lặp lại cùng một mức điểm.
+- Lưu câu trả lời và nguồn nghiên cứu ra CSV, JSON, Excel nhiều sheet, hồ sơ persona dễ đọc (`.md`, `.txt`, `.docx`, `.pdf`) và báo cáo so sánh A/B.
+- Tự động điền và gửi Google Form công khai lần lượt từng người trên trình duyệt khi được yêu cầu, có log chạy tiếp và dừng khi gặp CAPTCHA hoặc màn hình đăng nhập.
 
 ## Cấu trúc thư mục
 
@@ -80,12 +78,14 @@ Copy thư mục `skills/persona-panel-builder/` vào `.agents/skills/` trong d�
 
 Dán trực tiếp một trong các mẫu sau vào Antigravity, Cursor hoặc Claude Code sau khi cài skill:
 
-- **Nghiên cứu + xuất Excel:**
-  > Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Tìm đánh giá người dùng thật trên mạng, tạo `20` persona có dẫn chứng và xuất `survey-output.xlsx` kèm `personas-profile.md`.
-- **Điền form trực tiếp từng người (Mode B):**
-  > Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Quét toàn bộ câu hỏi trước, xác nhận chân dung đối tượng với tôi, rồi điền và gửi lần lượt từng tab cho `10` persona.
-- **Thử nghiệm giá A/B:**
-  > Dùng `persona-panel-builder` với bộ câu hỏi này để so sánh gói tháng $19 với gói năm $12/tháng trên `15` persona thực tế và xuất `comparison-report.md`.
+Nghiên cứu và xuất Excel:
+> Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Tìm đánh giá người dùng thật trên mạng, tạo `20` persona có dẫn chứng và xuất `survey-output.xlsx` kèm `personas-profile.md`.
+
+Điền form trực tiếp từng người (Mode B):
+> Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Quét toàn bộ câu hỏi trước, xác nhận chân dung đối tượng với tôi, rồi điền và gửi lần lượt từng tab cho `10` persona.
+
+Thử nghiệm giá A/B:
+> Dùng `persona-panel-builder` với bộ câu hỏi này để so sánh gói tháng $19 với gói năm $12/tháng trên `15` persona thực tế và xuất `comparison-report.md`.
 
 ## Nguồn dữ liệu hỗ trợ
 
@@ -104,7 +104,7 @@ Dán trực tiếp một trong các mẫu sau vào Antigravity, Cursor hoặc Cl
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Đánh giá người tiêu dùng tiếng Bồ Đào Nha, Tây Ban Nha, Pháp | Công cụ web/trình duyệt của agent |
 | **Google Forms (Mode B)** | `optional` | Điền và gửi form trực tiếp lần lượt 1-1 có nhật ký chạy tiếp | Trình duyệt Antigravity hoặc Playwright |
 
-> Mặc định, skill sẽ trả lời bằng đúng ngôn ngữ bạn đặt câu hỏi và chỉ tìm kiếm trên nhóm `default` cùng dòng `locale` tương ứng. Việc quét mở rộng sang nhiều nền tảng/ứng dụng khác trong bảng này **chỉ chạy khi bạn yêu cầu rõ ràng**.
+> Mặc định, skill sẽ trả lời bằng đúng ngôn ngữ bạn đặt câu hỏi và chỉ tìm kiếm trên nhóm `default` cùng dòng `locale` tương ứng. Việc quét mở rộng sang nhiều nền tảng/ứng dụng khác trong bảng này chỉ chạy khi bạn yêu cầu rõ ràng.
 
 ## Sử dụng các script hỗ trợ
 
@@ -155,3 +155,7 @@ Toàn bộ hướng dẫn nằm trong [docs/README.md](../README.md) (cài đặ
 ## Đạo đức sử dụng và công bố dữ liệu
 
 Skill này tạo ra tập người trả lời tổng hợp dựa trên thảo luận công khai trên mạng. Hãy dùng cho mục đích kiểm thử trước bộ câu hỏi, thử nghiệm UX và kiểm chứng ý tưởng sản phẩm ban đầu. Luôn ghi rõ file xuất ra là dữ liệu người trả lời tổng hợp, không vượt qua CAPTCHA hay màn hình đăng nhập, và không nộp dữ liệu tổng hợp làm dữ liệu người thật trong nghiên cứu học thuật, lâm sàng hoặc nghiên cứu chịu sự quản lý của hội đồng đạo đức.
+
+## Giấy phép
+
+Dự án này được phát hành theo giấy phép MIT. Xem chi tiết tại [LICENSE](../../LICENSE).

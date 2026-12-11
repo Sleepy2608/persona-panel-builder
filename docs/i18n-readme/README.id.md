@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**Bangun persona responden berdasarkan diskusi publik nyata, sintesis data survei tanpa pengulangan, dan ekspor CSV, JSON, Excel, atau profil persona.**
+Bangun persona responden berdasarkan diskusi publik nyata, sintesis data survei tanpa pengulangan, dan ekspor CSV, JSON, Excel, atau profil persona.
 
-**Berjalan di Antigravity, Cursor, dan Claude Code (`SKILL.md`), dengan opsi pengisian Google Forms berurutan melalui otomatisasi browser.**
+Berjalan di Antigravity, Cursor, dan Claude Code (`SKILL.md`), dengan opsi pengisian Google Forms berurutan melalui otomatisasi browser.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## Kemampuan utama
+## Apa yang dilakukan skill ini?
 
-Ubah tautan survei atau daftar pertanyaan menjadi jawaban realistis berbasis bukti hanya dalam beberapa menit:
-
-- **Pembacaan formulir lengkap**: Memindai setiap halaman, bagian, dan baris grid pada Google Form sebelum membuat jawaban apa pun.
-- **Riset web nyata**: Mengumpulkan ulasan, keluhan, dan opini pengguna dari Reddit, YouTube, berita, serta platform lokal sesuai bahasa target, lengkap dengan tautan sumber.
-- **Persona seimbang dan beragam**: Membangun profil responden dengan sikap dan kebiasaan yang berbeda agar penilaian tidak seragam.
-- **Ekspor siap pakai**: Menyimpan jawaban dan hasil riset ke CSV, JSON, Excel multi-sheet, profil persona yang mudah dibaca (`.md`, `.txt`, `.docx`, `.pdf`), dan laporan perbandingan A/B.
-- **Pengisian formulir langsung opsional**: Mengisi dan mengirim Google Forms publik satu persona per tab di browser, menyimpan log lanjut, serta berhenti saat muncul CAPTCHA atau halaman login.
+- Memindai setiap halaman, bagian, dan baris grid pada Google Form sebelum membuat jawaban apa pun.
+- Mengumpulkan ulasan, keluhan, dan opini pengguna dari Reddit, YouTube, berita, serta platform lokal sesuai bahasa target, lengkap dengan tautan sumber.
+- Membangun profil responden dengan sikap dan kebiasaan yang berbeda agar penilaian tidak seragam.
+- Menyimpan jawaban dan hasil riset ke CSV, JSON, Excel multi-sheet, profil persona yang mudah dibaca (`.md`, `.txt`, `.docx`, `.pdf`), dan laporan perbandingan A/B.
+- Mengisi dan mengirim Google Forms publik satu persona per tab di browser jika diminta, menyimpan log lanjut, serta berhenti saat muncul CAPTCHA atau halaman login.
 
 ## Struktur repositori
 
@@ -80,12 +78,14 @@ Salin folder `skills/persona-panel-builder/` ke folder `.agents/skills/` proyek 
 
 Tempel salah satu contoh berikut ke Antigravity, Cursor, atau Claude Code setelah memasang skill:
 
-- **Riset + ekspor Excel:**
-  > Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Riset ulasan pengguna asli, bangun `20` persona berbasis bukti, dan ekspor `survey-output.xlsx` beserta `personas-profile.md`.
-- **Pengisian formulir langsung berurutan (Mode B):**
-  > Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Pindai semua pertanyaan terlebih dahulu, konfirmasi profil target dengan saya, lalu isi dan kirim untuk `10` persona satu tab demi satu tab.
-- **Uji harga A/B:**
-  > Gunakan `persona-panel-builder` pada daftar pertanyaan survei ini untuk membandingkan Bulanan $19 vs. Tahunan $12/bln pada `15` persona berbasis riset dan buat `comparison-report.md`.
+Riset dan ekspor Excel:
+> Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Riset ulasan pengguna asli, bangun `20` persona berbasis bukti, dan ekspor `survey-output.xlsx` beserta `personas-profile.md`.
+
+Pengisian formulir langsung berurutan (Mode B):
+> Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Pindai semua pertanyaan terlebih dahulu, konfirmasi profil target dengan saya, lalu isi dan kirim untuk `10` persona satu tab demi satu tab.
+
+Uji harga A/B:
+> Gunakan `persona-panel-builder` pada daftar pertanyaan survei ini untuk membandingkan Bulanan $19 vs. Tahunan $12/bln pada `15` persona berbasis riset dan buat `comparison-report.md`.
 
 ## Sumber yang didukung
 
@@ -104,7 +104,7 @@ Tempel salah satu contoh berikut ke Antigravity, Cursor, atau Claude Code setela
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Ulasan konsumen Portugis, Spanyol, dan Prancis | Alat web/browser host |
 | **Google Forms (Mode B)** | `optional` | Pengisian formulir langsung 1-per-1 dengan log lanjut | Antigravity Browser atau Playwright |
 
-> Secara default, skill ini menjawab dalam bahasa pertanyaan Anda dan hanya mencari pada sumber `default` ditambah baris `locale` yang sesuai. Pencarian luas lintas aplikasi lain di tabel ini berjalan **hanya ketika Anda secara eksplisit meminta** pencarian di banyak platform.
+> Secara default, skill ini menjawab dalam bahasa pertanyaan Anda dan hanya mencari pada sumber `default` ditambah baris `locale` yang sesuai. Pencarian luas lintas aplikasi lain di tabel ini berjalan hanya ketika Anda secara eksplisit meminta pencarian di banyak platform.
 
 ## Skrip pembantu
 
@@ -155,3 +155,7 @@ Panduan lengkap tersedia di [docs/README.md](../README.md) (instalasi, penggunaa
 ## Penggunaan etis dan pengungkapan
 
 Skill ini menghasilkan panel responden sintetis yang berakar pada diskusi web publik. Gunakan untuk pra-pengujian kuesioner, pembuatan prototipe UX, dan validasi produk awal. Selalu beri label pada file ekspor sebagai responden sintetis, jangan melewati CAPTCHA atau dinding login, dan jangan menyerahkan data sintetis sebagai jawaban manusia dalam studi akademis, klinis, atau yang diatur komite etik.
+
+## Lisensi
+
+Proyek ini dirilis di bawah lisensi MIT. Lihat [LICENSE](../../LICENSE) untuk detailnya.

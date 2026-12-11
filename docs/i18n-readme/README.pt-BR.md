@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**Crie personas de respondentes baseadas em discussões públicas reais, gere dados de pesquisa sem repetição e exporte CSV, JSON, Excel ou perfis de personas.**
+Crie personas de respondentes baseadas em discussões públicas reais, gere dados de pesquisa sem repetição e exporte CSV, JSON, Excel ou perfis de personas.
 
-**Funciona com Antigravity, Cursor e Claude Code (`SKILL.md`), com preenchimento sequencial opcional do Google Forms via automação de navegador.**
+Funciona com Antigravity, Cursor e Claude Code (`SKILL.md`), com preenchimento sequencial opcional do Google Forms via automação de navegador.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## Principais recursos
+## O que ela faz?
 
-Transforme um link de pesquisa ou lista de perguntas em respostas realistas e embasadas em poucos minutos:
-
-- **Leitura completa do formulário**: Lê todas as páginas, seções e linhas de grade de um Google Form antes de gerar qualquer resposta.
-- **Pesquisa real na web**: Reúne avaliações, reclamações e opiniões reais do Reddit, YouTube, notícias e plataformas locais no idioma desejado, com links de origem anexados.
-- **Personas equilibradas e variadas**: Cria perfis distintos com atitudes e hábitos diferentes, evitando notas repetitivas.
-- **Exportações prontas para uso**: Salva respostas e fontes citadas em CSV, JSON, planilhas Excel com várias abas, perfis legíveis (`.md`, `.txt`, `.docx`, `.pdf`) e relatórios de comparação A/B.
-- **Preenchimento ao vivo opcional**: Preenche e envia Google Forms públicos uma persona por vez no navegador, mantendo registro de retomada e parando em CAPTCHAs ou telas de login.
+- Lê todas as páginas, seções e linhas de grade de um Google Form antes de gerar qualquer resposta.
+- Reúne avaliações, reclamações e opiniões reais do Reddit, YouTube, notícias e plataformas locais no idioma desejado, com links de origem anexados.
+- Cria perfis distintos com atitudes e hábitos diferentes, evitando notas repetitivas.
+- Salva respostas e fontes citadas em CSV, JSON, planilhas Excel com várias abas, perfis legíveis (`.md`, `.txt`, `.docx`, `.pdf`) e relatórios de comparação A/B.
+- Preenche e envia Google Forms públicos uma persona por vez no navegador quando solicitado, mantendo registro de retomada e parando em CAPTCHAs ou telas de login.
 
 ## Estrutura do repositório
 
@@ -80,12 +78,14 @@ Copie `skills/persona-panel-builder/` para a pasta `.agents/skills/` do seu proj
 
 Cole qualquer um destes prompts no Antigravity, Cursor ou Claude Code após instalar a skill:
 
-- **Pesquisa + exportação para Excel:**
-  > Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Pesquise avaliações reais de usuários, crie `20` personas fundamentadas e exporte `survey-output.xlsx` com `personas-profile.md`.
-- **Preenchimento sequencial ao vivo (Mode B):**
-  > Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Leia todas as perguntas primeiro, confirme o perfil-alvo comigo e depois preencha e envie para `10` personas, uma aba de cada vez.
-- **Teste A/B de preços:**
-  > Use `persona-panel-builder` nestas perguntas de pesquisa para comparar Mensal $19 vs. Anual $12/mês em `15` personas fundamentadas e gere `comparison-report.md`.
+Pesquisa e exportação para Excel:
+> Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Pesquise avaliações reais de usuários, crie `20` personas fundamentadas e exporte `survey-output.xlsx` com `personas-profile.md`.
+
+Preenchimento sequencial ao vivo (Mode B):
+> Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Leia todas as perguntas primeiro, confirme o perfil-alvo comigo e depois preencha e envie para `10` personas, uma aba de cada vez.
+
+Teste A/B de preços:
+> Use `persona-panel-builder` nestas perguntas de pesquisa para comparar Mensal $19 vs. Anual $12/mês em `15` personas fundamentadas e gere `comparison-report.md`.
 
 ## Fontes suportadas
 
@@ -104,7 +104,7 @@ Cole qualquer um destes prompts no Antigravity, Cursor ou Claude Code após inst
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Avaliações de consumidores em português, espanhol e francês | Ferramenta web/navegador do host |
 | **Google Forms (Mode B)** | `optional` | Preenchimento sequencial 1 a 1 com log de retomada | Antigravity Browser ou Playwright |
 
-> Por padrão, a skill responde no mesmo idioma da sua pergunta e pesquisa apenas nas fontes `default` mais a linha `locale` correspondente. Varreduras amplas em outros aplicativos desta tabela só rodam **quando você solicitar explicitamente** a busca em várias plataformas.
+> Por padrão, a skill responde no mesmo idioma da sua pergunta e pesquisa apenas nas fontes `default` mais a linha `locale` correspondente. Varreduras amplas em outros aplicativos desta tabela só rodam quando você solicitar explicitamente a busca em várias plataformas.
 
 ## Scripts auxiliares
 
@@ -155,3 +155,7 @@ Os guias completos estão em [docs/README.md](../README.md) (instalação, uso, 
 ## Uso ético e divulgação
 
 Esta skill gera painéis sintéticos de respondentes baseados em discussões públicas na web. Utilize-a para pré-teste de questionários, prototipagem de UX e validação inicial de produtos. Identifique os arquivos exportados como respondentes sintéticos, nunca burle CAPTCHA ou telas de login e não envie dados sintéticos como respostas humanas em estudos acadêmicos, clínicos ou regulados por comitê de ética.
+
+## Licença
+
+Este projeto é distribuído sob a licença MIT. Consulte [LICENSE](../../LICENSE) para mais detalhes.

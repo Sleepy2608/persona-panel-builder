@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**実際の公開ディスカッションに基づいた回答者ペルソナを作成し、重複しないアンケートデータを生成して CSV、JSON、Excel、またはペルソナ資料として出力します。**
+実際の公開ディスカッションに基づいた回答者ペルソナを作成し、重複しないアンケートデータを生成して CSV、JSON、Excel、またはペルソナ資料として出力します。
 
-**Antigravity、Cursor、Claude Code（`SKILL.md`）に対応し、オプションでブラウザ自動化による Google フォームの順次自動入力も行えます。**
+Antigravity、Cursor、Claude Code（`SKILL.md`）に対応し、オプションでブラウザ自動化による Google フォームの順次自動入力も行えます。
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## 主な機能
+## 何ができますか？
 
-アンケートの URL や設問リストから、数分で現実的かつ根拠のある回答データを生成できます:
-
-- **フォーム全体の読み取り**: 回答を生成する前に、Google フォームの全ページ・セクション・グリッド設問の行をすべて確認します。
-- **実際の Web リサーチ**: Reddit、YouTube、ニュース、対象言語のローカルコミュニティから実際のレビューや不満、意見を収集し、出典 URL を添えて整理します。
-- **バランスの取れた多様なペルソナ**: 異なる態度や利用習慣を持つ回答者プロフィールを作成し、評価の偏りや重複を防ぎます。
-- **すぐ使える出力形式**: 回答データと調査結果を CSV、JSON、複数シートの Excel、読みやすいペルソナ資料（`.md`、`.txt`、`.docx`、`.pdf`）、A/B 比較レポートとして保存します。
-- **任意のブラウザ自動入力**: 公開 Google フォームを 1 ペルソナずつブラウザで入力・送信し、再開ログを保持しながら CAPTCHA やログイン画面で自動停止します。
+- 回答を生成する前に、Google フォームの全ページ・セクション・グリッド設問の行をすべて確認します。
+- Reddit、YouTube、ニュース、対象言語のローカルコミュニティから実際のレビューや不満、意見を収集し、出典 URL を添えて整理します。
+- 異なる態度や利用習慣を持つ回答者プロフィールを作成し、評価の偏りや重複を防ぎます。
+- 回答データと調査結果を CSV、JSON、複数シートの Excel、読みやすいペルソナ資料（`.md`、`.txt`、`.docx`、`.pdf`）、A/B 比較レポートとして保存します。
+- 依頼された場合、公開 Google フォームを 1 ペルソナずつブラウザで入力・送信し、再開ログを保持しながら CAPTCHA やログイン画面で自動停止します。
 
 ## リポジトリ構成
 
@@ -80,12 +78,14 @@ npx skills add Sleepy2608/persona-panel-builder
 
 インストール後、以下のプロンプトをそのまま Antigravity、Cursor、Claude Code に貼り付けて実行できます:
 
-- **リサーチ + Excel 出力:**
-  > `<GOOGLE_FORM_URL>` に対して `persona-panel-builder` を使用してください。実際のユーザーレビューを調査し、根拠のある `20` 人のペルソナを作成して `survey-output.xlsx` と `personas-profile.md` を出力してください。
-- **順次ライブ入力（Mode B）:**
-  > `<GOOGLE_FORM_URL>` に対して `persona-panel-builder` を使用してください。まず全設問を読み取り、対象プロファイルを私に確認してから、`10` 人のペルソナ分を 1 タブずつ入力・送信してください。
-- **A/B 価格テスト:**
-  > これらのアンケート設問で `persona-panel-builder` を使い、根拠のある `15` 人のペルソナで月額 $19 と年額 $12/月を比較して `comparison-report.md` を出力してください。
+リサーチと Excel 出力:
+> `<GOOGLE_FORM_URL>` に対して `persona-panel-builder` を使用してください。実際のユーザーレビューを調査し、根拠のある `20` 人のペルソナを作成して `survey-output.xlsx` と `personas-profile.md` を出力してください。
+
+順次ライブ入力（Mode B）:
+> `<GOOGLE_FORM_URL>` に対して `persona-panel-builder` を使用してください。まず全設問を読み取り、対象プロファイルを私に確認してから、`10` 人のペルソナ分を 1 タブずつ入力・送信してください。
+
+A/B 価格テスト:
+> これらのアンケート設問で `persona-panel-builder` を使い、根拠のある `15` 人のペルソナで月額 $19 と年額 $12/月を比較して `comparison-report.md` を出力してください。
 
 ## 対応ソース
 
@@ -104,7 +104,7 @@ npx skills add Sleepy2608/persona-panel-builder
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | ポルトガル語・スペイン語・フランス語の消費者レビュー | ホストの Web/ブラウザツール |
 | **Google Forms (Mode B)** | `optional` | 再開ログ付きの 1 件ずつ順次フォーム入力 | Antigravity ブラウザまたは Playwright |
 
-> デフォルトでは、質問された言語で回答し、`default` ソースと該当する `locale` 行のみを調査します。表内の他プラットフォームへの横断調査は、**複数プラットフォームの検索を明示的に依頼された場合のみ**実行されます。
+> デフォルトでは、質問された言語で回答し、`default` ソースと該当する `locale` 行のみを調査します。表内の他プラットフォームへの横断調査は、複数プラットフォームの検索を明示的に依頼された場合のみ実行されます。
 
 ## ヘルパースクリプトの使い方
 
@@ -155,3 +155,7 @@ Playwright ヘルパーの詳細は [CLI リファレンス](../cli-reference/va
 ## 倫理的利用と開示
 
 このスキルは公開 Web の議論に基づいた合成回答者パネルを生成します。設問の事前テスト、UX プロトタイピング、初期プロダクト検証に使用してください。出力ファイルには必ず合成回答者であることを明記し、CAPTCHA やログイン制限を回避せず、学術研究・臨床試験・倫理審査対象の研究に人間の回答データとして提出しないでください。
+
+## ライセンス
+
+このプロジェクトは MIT ライセンスのもとで公開されています。詳細は [LICENSE](../../LICENSE) を参照してください。

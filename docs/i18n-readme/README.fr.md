@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**Créez des personas de répondants fondés sur de vraies discussions publiques, synthétisez des données d'enquête non répétitives et exportez en CSV, JSON, Excel ou fiches de personas.**
+Créez des personas de répondants fondés sur de vraies discussions publiques, synthétisez des données d'enquête non répétitives et exportez en CSV, JSON, Excel ou fiches de personas.
 
-**Compatible avec Antigravity, Cursor et Claude Code (`SKILL.md`), avec remplissage séquentiel optionnel de Google Forms via automatisation navigateur.**
+Compatible avec Antigravity, Cursor et Claude Code (`SKILL.md`), avec remplissage séquentiel optionnel de Google Forms via automatisation navigateur.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## Capacités clés
+## Que fait cette skill ?
 
-Transformez un lien d'enquête ou une liste de questions en réponses réalistes et documentées en quelques minutes :
-
-- **Lecture complète du formulaire**: Parcourt toutes les pages, sections et lignes de grilles d'un Google Form avant de générer des réponses.
-- **Recherche réelle en ligne**: Recueille des avis, critiques et tendances depuis Reddit, YouTube, l'actualité et les plateformes locales dans la langue visée, avec liens vers les sources.
-- **Personas variés et équilibrés**: Crée des profils de répondants aux attitudes et habitudes distinctes pour éviter les notes répétitives.
-- **Exports prêts à l'emploi**: Enregistre réponses et sources en CSV, JSON, classeurs Excel multi-onglets, fiches lisibles (`.md`, `.txt`, `.docx`, `.pdf`) et rapports comparatifs A/B.
-- **Remplissage en direct optionnel**: Remplit et soumet des Google Forms publics un persona à la fois dans le navigateur, avec journal de reprise et arrêt automatique face aux CAPTCHAs ou écrans de connexion.
+- Parcourt toutes les pages, sections et lignes de grilles d'un Google Form avant de générer des réponses.
+- Recueille des avis, critiques et tendances depuis Reddit, YouTube, l'actualité et les plateformes locales dans la langue visée, avec liens vers les sources.
+- Crée des profils de répondants aux attitudes et habitudes distinctes pour éviter les notes répétitives.
+- Enregistre réponses et sources en CSV, JSON, classeurs Excel multi-onglets, fiches lisibles (`.md`, `.txt`, `.docx`, `.pdf`) et rapports comparatifs A/B.
+- Remplit et soumet des Google Forms publics un persona à la fois dans le navigateur sur demande, avec journal de reprise et arrêt automatique face aux CAPTCHAs ou écrans de connexion.
 
 ## Structure du dépôt
 
@@ -80,12 +78,14 @@ Copiez `skills/persona-panel-builder/` dans le dossier `.agents/skills/` de votr
 
 Collez l'un de ces exemples dans Antigravity, Cursor ou Claude Code après avoir installé la skill :
 
-- **Recherche + export Excel :**
-  > Utilise `persona-panel-builder` sur `<GOOGLE_FORM_URL>`. Recherche de vrais avis utilisateurs, crée `20` personas sourcés et exporte `survey-output.xlsx` avec `personas-profile.md`.
-- **Remplissage séquentiel en direct (Mode B) :**
-  > Utilise `persona-panel-builder` sur `<GOOGLE_FORM_URL>`. Analyse d'abord toutes les questions, confirme le profil cible avec moi, puis remplis et soumets pour `10` personas un onglet à la fois.
-- **Test tarifaire A/B :**
-  > Utilise `persona-panel-builder` sur ces questions d'enquête pour comparer Mensuel $19 contre Annuel $12/mois auprès de `15` personas sourcés et générer `comparison-report.md`.
+Recherche et export Excel :
+> Utilise `persona-panel-builder` sur `<GOOGLE_FORM_URL>`. Recherche de vrais avis utilisateurs, crée `20` personas sourcés et exporte `survey-output.xlsx` avec `personas-profile.md`.
+
+Remplissage séquentiel en direct (Mode B) :
+> Utilise `persona-panel-builder` sur `<GOOGLE_FORM_URL>`. Analyse d'abord toutes les questions, confirme le profil cible avec moi, puis remplis et soumets pour `10` personas un onglet à la fois.
+
+Test tarifaire A/B :
+> Utilise `persona-panel-builder` sur ces questions d'enquête pour comparer Mensuel $19 contre Annuel $12/mois auprès de `15` personas sourcés et générer `comparison-report.md`.
 
 ## Sources prises en charge
 
@@ -104,7 +104,7 @@ Collez l'un de ces exemples dans Antigravity, Cursor ou Claude Code après avoir
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Avis consommateurs en portugais, espagnol et français | Outil web/navigateur hôte |
 | **Google Forms (Mode B)** | `optional` | Remplissage séquentiel 1 par 1 avec journal de reprise | Antigravity Browser ou Playwright |
 
-> Par défaut, la skill répond dans la langue de votre question et limite la recherche aux sources `default` ainsi qu'à la ligne `locale` correspondante. L'exploration étendue aux autres applications de ce tableau ne s'exécute **que lorsque vous demandez explicitement** une recherche multi-plateformes.
+> Par défaut, la skill répond dans la langue de votre question et limite la recherche aux sources `default` ainsi qu'à la ligne `locale` correspondante. L'exploration étendue aux autres applications de ce tableau ne s'exécute que lorsque vous demandez explicitement une recherche multi-plateformes.
 
 ## Scripts utilitaires
 
@@ -155,3 +155,7 @@ Les guides complets se trouvent dans [docs/README.md](../README.md) (installatio
 ## Usage éthique et transparence
 
 Cette skill génère des panels de répondants synthétiques fondés sur des discussions publiques du web. Utilisez-la pour pré-tester un questionnaire, prototyper l'UX ou valider un concept produit. Étiquetez toujours les fichiers exportés comme répondants synthétiques, ne contournez jamais les CAPTCHA ni les écrans de connexion et ne soumettez pas de données synthétiques comme des réponses humaines dans des études académiques, cliniques ou encadrées par un comité d'éthique.
+
+## Licence
+
+Ce projet est distribué sous licence MIT. Consultez [LICENSE](../../LICENSE) pour plus de détails.
