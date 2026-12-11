@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` é uma Agent Skill (`SKILL.md`) que cria personas de respondentes com base em discussões públicas reais, gera respostas de pesquisa e exporta arquivos CSV, JSON, Excel ou perfis de personas. Quando solicitado, também pode preencher formulários públicos do Google Forms uma persona por vez pelo navegador.
+**Crie personas de respondentes baseadas em discussões públicas reais, gere dados de pesquisa sem repetição e exporte CSV, JSON, Excel ou perfis de personas.**
 
-## O que faz
+**Funciona com Antigravity, Cursor e Claude Code (`SKILL.md`), com preenchimento sequencial opcional do Google Forms via automação de navegador.**
 
-- Lê Google Forms públicos com `parse_google_form.py`, preservando todas as seções e o entry ID de cada linha de grade, ou inspeciona formulários web em `survey-schema.json`.
-- Coleta avaliações, reclamações e sentimento reais no Reddit, YouTube, notícias, Hacker News e páginas web (`fetch_social_pulse.py`), expandindo para plataformas regionais conforme o idioma e o país da pesquisa. Gera `evidence-brief.json` e `research-result.md` com perguntas sugeridas para entrevistas de acompanhamento.
-- Calcula cotas inteiras de temperamento e segmento (`plan_panel_quotas.py`), monta personas com `temperament`, `domain_context`, `behavioral_traits` e `answering_guidance`, e calibra respostas com justificativas qualitativas, variação entre seções e diferenciação `X` vs `X-1`.
-- Exporta `responses.csv`, `responses.json`, planilhas Excel com múltiplas abas (`survey-output.xlsx`), perfis legíveis de personas (`.md`, `.txt`, `.docx`, `.pdf`) e relatórios de comparação A/B (`--compare`).
-- Suporta preenchimento ao vivo via ferramentas de navegador conectadas ou `fill_google_form.py` (Playwright opcional). As execuções no navegador mantêm um log durável de confirmação, pulam personas já confirmadas ao retomar e param em envios incertos, CAPTCHA ou telas de login.
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[Instalação](#instalação) • [Prompts rápidos](#prompts-rápidos) • [Fontes suportadas](#fontes-suportadas) • [Documentação](../README.md) • [Exemplos de saída](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## Principais recursos
+
+Transforme um link de pesquisa ou lista de perguntas em respostas realistas e embasadas em poucos minutos:
+
+- **Leitura completa do formulário**: Lê todas as páginas, seções e linhas de grade de um Google Form antes de gerar qualquer resposta.
+- **Pesquisa real na web**: Reúne avaliações, reclamações e opiniões reais do Reddit, YouTube, notícias e plataformas locais no idioma desejado, com links de origem anexados.
+- **Personas equilibradas e variadas**: Cria perfis distintos com atitudes e hábitos diferentes, evitando notas repetitivas.
+- **Exportações prontas para uso**: Salva respostas e fontes citadas em CSV, JSON, planilhas Excel com várias abas, perfis legíveis (`.md`, `.txt`, `.docx`, `.pdf`) e relatórios de comparação A/B.
+- **Preenchimento ao vivo opcional**: Preenche e envia Google Forms públicos uma persona por vez no navegador, mantendo registro de retomada e parando em CAPTCHAs ou telas de login.
 
 ## Estrutura do repositório
 
@@ -63,6 +75,36 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ### Instalação manual
 Copie `skills/persona-panel-builder/` para a pasta `.agents/skills/` do seu projeto ou para o diretório global de skills do agente (compatível com Antigravity, Cursor e Claude Code).
+
+## Prompts rápidos
+
+Cole qualquer um destes prompts no Antigravity, Cursor ou Claude Code após instalar a skill:
+
+- **Pesquisa + exportação para Excel:**
+  > Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Pesquise avaliações reais de usuários, crie `20` personas fundamentadas e exporte `survey-output.xlsx` com `personas-profile.md`.
+- **Preenchimento sequencial ao vivo (Mode B):**
+  > Use `persona-panel-builder` em `<GOOGLE_FORM_URL>`. Leia todas as perguntas primeiro, confirme o perfil-alvo comigo e depois preencha e envie para `10` personas, uma aba de cada vez.
+- **Teste A/B de preços:**
+  > Use `persona-panel-builder` nestas perguntas de pesquisa para comparar Mensal $19 vs. Anual $12/mês em `15` personas fundamentadas e gere `comparison-report.md`.
+
+## Fontes suportadas
+
+| Fonte / Modo | Nível | O que oferece | Requisitos |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Tópicos públicos de busca e principais comentários | Nenhum (Python stdlib) |
+| **YouTube** | `default` | Busca pública de vídeos e transcrições de legendas | Nenhum (Python stdlib) |
+| **Google News RSS** | `default` | Notícias localizadas via `--lang` e `--country` | Nenhum (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Discussões de tecnologia, texto web e tabelas HTML (`--extract-tables`) | Nenhum (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Sentimento social via `search_web` e fallback de navegador | Ferramenta web/navegador do host |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Discussões vietnamitas de tecnologia, consumo e viagens | Ferramenta web/navegador do host |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Avaliações chinesas de estilo de vida, produtos e tecnologia | Ferramenta web/navegador do host |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Avaliações de produtos, perguntas e resenhas japonesas | Ferramenta web/navegador do host |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Fóruns de consumo e avaliações de alimentação da Tailândia e Indonésia | Ferramenta web/navegador do host |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Discussões de tecnologia e consumo em russo e persa | Ferramenta web/navegador do host |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Avaliações de consumidores em português, espanhol e francês | Ferramenta web/navegador do host |
+| **Google Forms (Mode B)** | `optional` | Preenchimento sequencial 1 a 1 com log de retomada | Antigravity Browser ou Playwright |
+
+> Por padrão, a skill responde no mesmo idioma da sua pergunta e pesquisa apenas nas fontes `default` mais a linha `locale` correspondente. Varreduras amplas em outros aplicativos desta tabela só rodam **quando você solicitar explicitamente** a busca em várias plataformas.
 
 ## Scripts auxiliares
 

@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` adalah sebuah Agent Skill (`SKILL.md`) untuk membangun persona responden berdasarkan diskusi publik nyata, menghasilkan jawaban survei, dan mengekspor file CSV, JSON, Excel, atau dokumen profil persona. Jika diminta, skill ini juga dapat mengisi Google Forms publik satu persona demi satu persona melalui browser.
+**Bangun persona responden berdasarkan diskusi publik nyata, sintesis data survei tanpa pengulangan, dan ekspor CSV, JSON, Excel, atau profil persona.**
 
-## Apa yang dilakukan
+**Berjalan di Antigravity, Cursor, dan Claude Code (`SKILL.md`), dengan opsi pengisian Google Forms berurutan melalui otomatisasi browser.**
 
-- Membaca Google Forms publik dengan `parse_google_form.py`, mempertahankan semua bagian dan entry ID setiap baris pertanyaan grid, atau memeriksa web form menjadi `survey-schema.json`.
-- Mengumpulkan ulasan nyata, keluhan, dan sentimen dari Reddit, YouTube, berita, Hacker News, dan halaman web (`fetch_social_pulse.py`), lalu memperluas ke platform regional sesuai bahasa dan negara survei. Menghasilkan `evidence-brief.json` dan `research-result.md` beserta rekomendasi pertanyaan wawancara lanjutan.
-- Menghitung kuota bilangan bulat untuk temperamen dan segmen (`plan_panel_quotas.py`), membangun persona dengan `temperament`, `domain_context`, `behavioral_traits`, dan `answering_guidance`, serta mengkalibrasi jawaban dengan alasan kualitatif, variasi antarbagian, dan diferensiasi `X` vs `X-1`.
-- Mengekspor `responses.csv`, `responses.json`, buku kerja Excel multi-sheet `survey-output.xlsx`, profil persona yang mudah dibaca (`.md`, `.txt`, `.docx`, `.pdf`), dan laporan perbandingan A/B (`--compare`).
-- Mendukung pengisian formulir langsung melalui alat browser terhubung atau `fill_google_form.py` (Playwright opsional). Mode browser menyimpan log konfirmasi yang tahan lama, melewati persona yang sudah terkonfirmasi saat dilanjutkan, dan berhenti jika terjadi pengiriman yang tidak pasti, CAPTCHA, atau dinding login.
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[Instalasi](#instalasi) • [Prompt Cepat](#prompt-cepat) • [Sumber yang Didukung](#sumber-yang-didukung) • [Dokumentasi](../README.md) • [Contoh Keluaran](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## Kemampuan utama
+
+Ubah tautan survei atau daftar pertanyaan menjadi jawaban realistis berbasis bukti hanya dalam beberapa menit:
+
+- **Pembacaan formulir lengkap**: Memindai setiap halaman, bagian, dan baris grid pada Google Form sebelum membuat jawaban apa pun.
+- **Riset web nyata**: Mengumpulkan ulasan, keluhan, dan opini pengguna dari Reddit, YouTube, berita, serta platform lokal sesuai bahasa target, lengkap dengan tautan sumber.
+- **Persona seimbang dan beragam**: Membangun profil responden dengan sikap dan kebiasaan yang berbeda agar penilaian tidak seragam.
+- **Ekspor siap pakai**: Menyimpan jawaban dan hasil riset ke CSV, JSON, Excel multi-sheet, profil persona yang mudah dibaca (`.md`, `.txt`, `.docx`, `.pdf`), dan laporan perbandingan A/B.
+- **Pengisian formulir langsung opsional**: Mengisi dan mengirim Google Forms publik satu persona per tab di browser, menyimpan log lanjut, serta berhenti saat muncul CAPTCHA atau halaman login.
 
 ## Struktur repositori
 
@@ -63,6 +75,36 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ### Pengaturan manual
 Salin folder `skills/persona-panel-builder/` ke folder `.agents/skills/` proyek Anda atau direktori skill global agen (berjalan di Antigravity, Cursor, dan Claude Code).
+
+## Prompt cepat
+
+Tempel salah satu contoh berikut ke Antigravity, Cursor, atau Claude Code setelah memasang skill:
+
+- **Riset + ekspor Excel:**
+  > Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Riset ulasan pengguna asli, bangun `20` persona berbasis bukti, dan ekspor `survey-output.xlsx` beserta `personas-profile.md`.
+- **Pengisian formulir langsung berurutan (Mode B):**
+  > Gunakan `persona-panel-builder` pada `<GOOGLE_FORM_URL>`. Pindai semua pertanyaan terlebih dahulu, konfirmasi profil target dengan saya, lalu isi dan kirim untuk `10` persona satu tab demi satu tab.
+- **Uji harga A/B:**
+  > Gunakan `persona-panel-builder` pada daftar pertanyaan survei ini untuk membandingkan Bulanan $19 vs. Tahunan $12/bln pada `15` persona berbasis riset dan buat `comparison-report.md`.
+
+## Sumber yang didukung
+
+| Sumber / Mode | Tingkat | Apa yang disediakan | Persyaratan |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Utas pencarian publik dan komentar teratas | Tidak ada (Python stdlib) |
+| **YouTube** | `default` | Pencarian video publik dan transkrip teks | Tidak ada (Python stdlib) |
+| **Google News RSS** | `default` | Berita terlokalisasi berdasarkan `--lang` dan `--country` | Tidak ada (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Diskusi teknologi, teks halaman, dan tabel HTML (`--extract-tables`) | Tidak ada (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Sentimen media sosial via `search_web` dan fallback browser | Alat web/browser host |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Diskusi teknologi, konsumen, dan wisata Vietnam | Alat web/browser host |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Ulasan gaya hidup, produk, dan teknologi berbahasa Mandarin | Alat web/browser host |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Peringkat produk, tanya jawab, dan ulasan Jepang | Alat web/browser host |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Forum konsumen dan ulasan F&B Thailand serta Indonesia | Alat web/browser host |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Diskusi teknologi dan konsumen Rusia serta Persia | Alat web/browser host |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Ulasan konsumen Portugis, Spanyol, dan Prancis | Alat web/browser host |
+| **Google Forms (Mode B)** | `optional` | Pengisian formulir langsung 1-per-1 dengan log lanjut | Antigravity Browser atau Playwright |
+
+> Secara default, skill ini menjawab dalam bahasa pertanyaan Anda dan hanya mencari pada sumber `default` ditambah baris `locale` yang sesuai. Pencarian luas lintas aplikasi lain di tabel ini berjalan **hanya ketika Anda secara eksplisit meminta** pencarian di banyak platform.
 
 ## Skrip pembantu
 

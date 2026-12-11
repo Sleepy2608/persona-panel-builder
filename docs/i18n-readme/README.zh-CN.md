@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` 是一个 Agent Skill（`SKILL.md`），用于基于真实公开讨论构建受访者画像（Persona）、生成问卷回答，并导出 CSV、JSON、Excel 或画像文档。在用户要求时，也可以通过浏览器逐一自动填写公开的 Google Forms。
+**基于真实公开讨论构建受访者画像，生成不雷同的问卷数据，并导出 CSV、JSON、Excel 或画像文档。**
 
-## 主要功能
+**兼容 Antigravity、Cursor 与 Claude Code（`SKILL.md`），并支持可选的浏览器逐一自动填写 Google Forms。**
 
-- 使用 `parse_google_form.py` 解析公开的 Google Forms，保留所有分页以及网格题每一行的 entry ID，或将网页表单整理为 `survey-schema.json`。
-- 通过 `fetch_social_pulse.py` 从 Reddit、YouTube、新闻、Hacker News 和网页收集真实评价、吐槽与情感倾向，并按问卷语言和地区扩展至本地社区平台，输出 `evidence-brief.json` 和包含追问建议的 `research-result.md`。
-- 使用 `plan_panel_quotas.py` 计算精确的性格与细分人群整数配额，生成包含 `temperament`、`domain_context`、`behavioral_traits` 和 `answering_guidance` 的画像，并通过定性理由校准、跨章节区分以及相邻受访者 `X` 与 `X-1` 差异化规则避免回答雷同。
-- 导出 `responses.csv`、`responses.json`、多工作表 `survey-output.xlsx`、可读画像文档（`.md`、`.txt`、`.docx`、`.pdf`）以及 A/B 对比报告（`--compare`）。
-- 支持通过已连接的浏览器工具或 `fill_google_form.py`（可选 Playwright）进行在线填表。浏览器模式会持久化保存提交确认日志，断点续跑时自动跳过已确认画像，并在提交状态不明确、出现 CAPTCHA 或登录墙时立即停止。
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[安装方式](#安装方式) • [快捷提示词](#快捷提示词) • [支持的数据源](#支持的数据源) • [文档索引](../README.md) • [示例输出](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## 核心能力
+
+在几分钟内将问卷链接或题目列表转化为有真实依据的受访者回答：
+
+- **完整读取表单**：在生成任何回答前，先扫描 Google Form 的所有分页、章节与网格题每一行。
+- **真实网络调研**：从 Reddit、YouTube、新闻以及目标语言的本地社区收集真实评价、吐槽与态度倾向，并附带来源链接。
+- **均衡且不雷同的画像**：构建性格与使用习惯各异的受访者画像，避免评分千篇一律。
+- **开箱即用的导出**：将回答与调研依据保存为 CSV、JSON、多工作表 Excel 工作簿、可读画像文档（`.md`、`.txt`、`.docx`、`.pdf`）及 A/B 对比报告。
+- **可选在线自动填表**：通过浏览器逐一自动填写并提交公开 Google Form，记录断点日志并在遇到 CAPTCHA 或登录页面时自动停止。
 
 ## 仓库结构
 
@@ -63,6 +75,36 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ### 手动安装
 将 `skills/persona-panel-builder/` 复制到项目的 `.agents/skills/` 目录或全局 Agent Skills 目录（兼容 Antigravity、Cursor 和 Claude Code）。
+
+## 快捷提示词
+
+安装完成后，可直接粘贴以下任意示例到 Antigravity、Cursor 或 Claude Code 中运行：
+
+- **调研 + 导出 Excel：**
+  > 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。检索真实用户评价，构建 `20` 个有据可查的受访者画像，并导出 `survey-output.xlsx` 和 `personas-profile.md`。
+- **逐一在线填表（Mode B）：**
+  > 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。先扫描全部题目并与我确认目标画像，然后逐个标签页为 `10` 个画像自动填写并提交。
+- **A/B 定价测试：**
+  > 使用 `persona-panel-builder` 基于这份问卷，在 `15` 个真实依据画像中对比月付 $19 与年付 $12/月，并生成 `comparison-report.md`。
+
+## 支持的数据源
+
+| 数据源 / 模式 | 层级 | 提供内容 | 依赖要求 |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | 公开搜索帖子与热门评论 | 无额外依赖（Python 标准库） |
+| **YouTube** | `default` | 公开视频搜索与字幕文本 | 无额外依赖（Python 标准库） |
+| **Google News RSS** | `default` | 按 `--lang` 与 `--country` 获取本地新闻 | 无额外依赖（Python 标准库） |
+| **Hacker News & Web URLs** | `default` | 科技讨论、网页正文与 HTML 表格提取（`--extract-tables`） | 无额外依赖（Python 标准库） |
+| **Facebook, Threads, Instagram, X** | `locale` | 通过 `search_web` 与浏览器回退获取社交舆情 | 宿主网页/浏览器工具 |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | 越南科技、消费品与旅行讨论 | 宿主网页/浏览器工具 |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | 中文生活方式、产品测评与技术讨论 | 宿主网页/浏览器工具 |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | 日本产品评分、问答与真实体验评价 | 宿主网页/浏览器工具 |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | 泰国与印尼消费论坛及餐饮服务评价 | 宿主网页/浏览器工具 |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | 俄语与波斯语科技及消费体验讨论 | 宿主网页/浏览器工具 |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | 葡语、西语与法语消费者评价与投诉 | 宿主网页/浏览器工具 |
+| **Google Forms (Mode B)** | `optional` | 逐个标签页自动填表并持久化提交日志 | Antigravity 浏览器或 Playwright |
+
+> 默认情况下，技能会使用你的提问语言回复，并且仅检索 `default` 数据源加上对应语言的 `locale` 行。只有在**你明确要求搜索多个不同平台时**，才会扩展扫描列表中的其他应用。
 
 ## 辅助脚本用法
 

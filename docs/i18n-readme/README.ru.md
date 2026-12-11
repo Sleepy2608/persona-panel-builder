@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` - это Agent Skill (`SKILL.md`), который формирует профили респондентов (персоны) на основе реальных публичных обсуждений, генерирует ответы на опросы и экспортирует файлы CSV, JSON, Excel или описания персон. По запросу пользователя он также может поочередно заполнять публичные формы Google Forms через браузер.
+**Создавайте профили респондентов на основе реальных публичных обсуждений, синтезируйте неповторяющиеся данные опросов и экспортируйте CSV, JSON, Excel или описания персон.**
 
-## Возможности
+**Работает с Antigravity, Cursor и Claude Code (`SKILL.md`), с опциональным последовательным заполнением Google Forms через автоматизацию браузера.**
 
-- Извлекает вопросы из публичных Google Forms с помощью `parse_google_form.py`, сохраняя все разделы и entry ID каждой строки табличных вопросов (grid), либо преобразует веб-формы в `survey-schema.json`.
-- Собирает реальные отзывы, жалобы и тональность с Reddit, YouTube, новостных лент, Hacker News и веб-страниц (`fetch_social_pulse.py`), а затем расширяет поиск на региональные площадки с учетом языка и страны опроса. Создает `evidence-brief.json` и `research-result.md` со списком уточняющих вопросов для интервью.
-- Рассчитывает целочисленные квоты по темпераменту и сегментам (`plan_panel_quotas.py`), формирует персоны с полями `temperament`, `domain_context`, `behavioral_traits` и `answering_guidance`, а также калибрует ответы с помощью качественного обоснования, различий между разделами и правила `X` против `X-1`.
-- Экспортирует `responses.csv`, `responses.json`, многостраничную книгу Excel `survey-output.xlsx`, читаемые профили персон (`.md`, `.txt`, `.docx`, `.pdf`) и отчеты A/B-сравнения (`--compare`).
-- Поддерживает заполнение форм через подключенные инструменты браузера или `fill_google_form.py` (опционально Playwright). Браузерный режим ведет надежный журнал подтверждений, пропускает уже подтвержденные персоны при возобновлении и останавливается при неопределенной отправке, CAPTCHA или требовании входа.
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[Установка](#установка) • [Быстрые промпты](#быстрые-промпты) • [Поддерживаемые источники](#поддерживаемые-источники) • [Документация](../README.md) • [Примеры вывода](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## Ключевые возможности
+
+Превращайте ссылку на опрос или список вопросов в реалистичные, подкрепленные источниками ответы за считанные минуты:
+
+- **Полное чтение формы**: Сканирует все страницы, разделы и строки табличных вопросов Google Form до начала генерации ответов.
+- **Реальный поиск в сети**: Собирает отзывы, жалобы и мнения пользователей из Reddit, YouTube, новостей и локальных площадок на нужном языке со ссылками на источники.
+- **Разнообразные и сбалансированные персоны**: Формирует профили респондентов с разным настроем и привычками, чтобы оценки не повторялись.
+- **Готовый экспорт**: Сохраняет ответы и материалы исследования в CSV, JSON, многостраничный Excel, читаемые профили (`.md`, `.txt`, `.docx`, `.pdf`) и отчеты A/B-сравнения.
+- **Опциональное заполнение в браузере**: По очереди заполняет и отправляет публичные Google Forms в браузере, ведет журнал продолжения и останавливается при CAPTCHA или окне входа.
 
 ## Структура репозитория
 
@@ -64,6 +76,36 @@ npx skills add Sleepy2608/persona-panel-builder
 ### Ручная установка
 Скопируйте `skills/persona-panel-builder/` в папку `.agents/skills/` вашего проекта или в глобальный каталог навыков агента (работает с Antigravity, Cursor и Claude Code).
 
+## Быстрые промпты
+
+Вставьте любой из этих запросов в Antigravity, Cursor или Claude Code после установки навыка:
+
+- **Исследование + экспорт в Excel:**
+  > Используй `persona-panel-builder` для `<GOOGLE_FORM_URL>`. Собери реальные отзывы пользователей, создай `20` обоснованных персон и экспортируй `survey-output.xlsx` вместе с `personas-profile.md`.
+- **Последовательное заполнение формы (Mode B):**
+  > Используй `persona-panel-builder` для `<GOOGLE_FORM_URL>`. Сначала просканируй все вопросы, согласуй со мной целевую аудиторию, а затем заполни и отправь форму для `10` персон по одной вкладке за раз.
+- **A/B-тест цены:**
+  > Используй `persona-panel-builder` для этих вопросов опроса, чтобы сравнить тариф $19/мес против $12/мес при годовой оплате на `15` обоснованных персонах и создать `comparison-report.md`.
+
+## Поддерживаемые источники
+
+| Источник / Режим | Уровень | Что предоставляет | Требования |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Публичный поиск тем и топовые комментарии | Ничего (Python stdlib) |
+| **YouTube** | `default` | Публичный поиск видео и субтитры | Ничего (Python stdlib) |
+| **Google News RSS** | `default` | Локализованные новости по `--lang` и `--country` | Ничего (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Технические обсуждения, текст страниц и HTML-таблицы (`--extract-tables`) | Ничего (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Социальные мнения через `search_web` и браузер | Веб/браузерный инструмент агента |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Вьетнамские обсуждения технологий, товаров и поездок | Веб/браузерный инструмент агента |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Китайские обзоры товаров, образа жизни и технологий | Веб/браузерный инструмент агента |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Японские рейтинги товаров, вопросы-ответы и отзывы | Веб/браузерный инструмент агента |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Потребительские форумы и отзывы Таиланда и Индонезии | Веб/браузерный инструмент агента |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Русскоязычные и персидские обсуждения технологий и сервисов | Веб/браузерный инструмент агента |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Отзывы потребителей на португальском, испанском и французском | Веб/браузерный инструмент агента |
+| **Google Forms (Mode B)** | `optional` | Последовательное заполнение форм 1-за-1 с журналом возобновления | Antigravity Browser или Playwright |
+
+> По умолчанию навык отвечает на языке вашего запроса и ищет только в источниках `default` плюс соответствующей строке `locale`. Широкий поиск по остальным приложениям из таблицы запускается **только по вашему явному запросу**.
+
 ## Использование вспомогательных скриптов
 
 ```bash
@@ -71,7 +113,7 @@ npx skills add Sleepy2608/persona-panel-builder
 python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
 
 # 2. Собрать публичные отзывы и новости в evidence-brief.json + research-result.md
-python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang en --country US
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang ru --country RU
 
 #    Или извлечь структурированные HTML-таблицы (например, из Wikipedia) по публичной ссылке
 python skills/persona-panel-builder/scripts/fetch_social_pulse.py --url "<PUBLIC_STATS_URL>" --extract-tables

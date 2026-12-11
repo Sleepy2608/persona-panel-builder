@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` เป็น Agent Skill (`SKILL.md`) สำหรับสร้างกลุ่มตัวแทนผู้ตอบแบบสอบถาม (Persona) จากบทสนทนาสาธารณะจริงบนอินเทอร์เน็ต สังเคราะห์คำตอบแบบสอบถาม และส่งออกไฟล์ CSV, JSON, Excel หรือเอกสารโปรไฟล์ Persona เมื่อผู้ใช้ร้องขอ ยังสามารถกรอกแบบฟอร์ม Google Forms สาธารณะทีละคนผ่านเบราว์เซอร์ได้ด้วย
+**สร้างกลุ่มตัวแทนผู้ตอบแบบสอบถามจากบทสนทนาสาธารณะจริง สังเคราะห์ข้อมูลแบบสอบถามที่ไม่ซ้ำซาก และส่งออก CSV, JSON, Excel หรือโปรไฟล์ Persona**
+
+**ใช้งานได้กับ Antigravity, Cursor และ Claude Code (`SKILL.md`) พร้อมตัวเลือกกรอก Google Forms ทีละคนผ่านระบบอัตโนมัติของเบราว์เซอร์**
+
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[การติดตั้ง](#การติดตั้ง) • [พรอมต์ด่วน](#พรอมต์ด่วน) • [แหล่งข้อมูลที่รองรับ](#แหล่งข้อมูลที่รองรับ) • [เอกสารประกอบ](../README.md) • [ตัวอย่างผลลัพธ์](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
 
 ## ความสามารถหลัก
 
-- อ่านแบบฟอร์ม Google Forms สาธารณะด้วย `parse_google_form.py` โดยเก็บทุกส่วนและ entry ID ของทุกแถวในคำถามแบบตาราง (grid) หรือตรวจสอบเว็บฟอร์มเพื่อแปลงเป็น `survey-schema.json`
-- รวบรวมรีวิว ข้อร้องเรียน และความรู้สึกของผู้ใช้จริงจาก Reddit, YouTube, ข่าว, Hacker News และหน้าเว็บ (`fetch_social_pulse.py`) จากนั้นขยายไปยังแพลตฟอร์มท้องถิ่นตามภาษาและประเทศของแบบสอบถาม พร้อมส่งออก `evidence-brief.json` และ `research-result.md` ที่มีคำถามสัมภาษณ์เพิ่มเติมแนะนำ
-- คำนวณโควตาจำนวนเต็มตามบุคลิกและกลุ่มเป้าหมาย (`plan_panel_quotas.py`) สร้าง Persona ที่มี `temperament`, `domain_context`, `behavioral_traits` และ `answering_guidance` พร้อมปรับเทียบคำตอบด้วยเหตุผลเชิงคุณภาพ ความแตกต่างระหว่างส่วน และกฎไม่ให้ผู้ตอบติดกัน `X` กับ `X-1` ตอบซ้ำกัน
-- ส่งออก `responses.csv`, `responses.json`, ไฟล์ Excel หลายชีต `survey-output.xlsx`, โปรไฟล์ Persona ที่อ่านง่าย (`.md`, `.txt`, `.docx`, `.pdf`) และรายงานเปรียบเทียบ A/B (`--compare`)
-- รองรับการกรอกฟอร์มจริงผ่านเครื่องมือเบราว์เซอร์ที่เชื่อมต่อหรือ `fill_google_form.py` (Playwright เสริม) โดยเก็บบันทึกยืนยันการส่งแบบถาวร ข้าม Persona ที่ส่งสำเร็จแล้วเมื่อรันต่อ และหยุดทันทีเมื่อพบสถานะไม่แน่นอน CAPTCHA หรือหน้าล็อกอิน
+เปลี่ยนลิงก์แบบสอบถามหรือชุดคำถามให้เป็นคำตอบที่สมจริงและมีแหล่งข้อมูลอ้างอิงภายในไม่กี่นาที:
+
+- **อ่านแบบฟอร์มครบถ้วน**: สแกนทุกหน้า ทุกส่วน และทุกแถวของคำถามแบบตารางใน Google Form ก่อนเริ่มสร้างคำตอบ
+- **ค้นหาข้อมูลจริงบนเว็บ**: รวบรวมรีวิว ข้อร้องเรียน และความคิดเห็นจาก Reddit, YouTube, ข่าว และแพลตฟอร์มท้องถิ่นตามภาษาที่ต้องการ พร้อมแนบลิงก์อ้างอิง
+- **สร้าง Persona ที่สมดุลและหลากหลาย**: สร้างโปรไฟล์ผู้ตอบที่มีมุมมองและพฤติกรรมต่างกัน เพื่อไม่ให้คะแนนซ้ำหรือกระจุกตัว
+- **ไฟล์ส่งออกพร้อมใช้งาน**: บันทึกคำตอบและผลวิจัยเป็น CSV, JSON, Excel หลายชีต, เอกสารโปรไฟล์ Persona (`.md`, `.txt`, `.docx`, `.pdf`) และรายงานเปรียบเทียบ A/B
+- **กรอกฟอร์มจริงแบบเลือกเปิดได้**: กรอกและส่ง Google Form สาธารณะทีละคนผ่านเบราว์เซอร์ พร้อมบันทึกสำหรับรันต่อและหยุดทันทีเมื่อพบ CAPTCHA หรือหน้าล็อกอิน
 
 ## โครงสร้างรีโพซิทอรี
 
@@ -63,6 +75,36 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ### ติดตั้งด้วยตนเอง
 คัดลอกโฟลเดอร์ `skills/persona-panel-builder/` ไปไว้ใน `.agents/skills/` ของโปรเจกต์ หรือโฟลเดอร์ skills ส่วนกลางของ AI Agent (รองรับ Antigravity, Cursor และ Claude Code)
+
+## พรอมต์ด่วน
+
+วางคำสั่งใดคำสั่งหนึ่งด้านล่างลงใน Antigravity, Cursor หรือ Claude Code หลังติดตั้งสกิลแล้ว:
+
+- **ค้นคว้าข้อมูล + ส่งออก Excel:**
+  > ใช้ `persona-panel-builder` กับ `<GOOGLE_FORM_URL>` ค้นหารีวิวจากผู้ใช้จริง สร้าง `20` Persona ที่มีแหล่งอ้างอิง และส่งออก `survey-output.xlsx` พร้อม `personas-profile.md`
+- **กรอกฟอร์มจริงทีละคน (Mode B):**
+  > ใช้ `persona-panel-builder` กับ `<GOOGLE_FORM_URL>` สแกนคำถามทั้งหมดก่อน ยืนยันกลุ่มเป้าหมายกับฉัน แล้วค่อยกรอกและส่งให้ครบ `10` Persona ทีละแท็บ
+- **ทดสอบราคาแบบ A/B:**
+  > ใช้ `persona-panel-builder` กับชุดคำถามนี้เพื่อเปรียบเทียบแพ็กเกจรายเดือน $19 กับรายปี $12/เดือน บน `15` Persona ที่มีข้อมูลจริงรองรับ และสร้าง `comparison-report.md`
+
+## แหล่งข้อมูลที่รองรับ
+
+| แหล่งข้อมูล / โหมด | ระดับ | ข้อมูลที่ได้ | ข้อกำหนด |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | กระทู้สาธารณะและความคิดเห็นยอดนิยม | ไม่ต้องติดตั้งเพิ่ม (Python stdlib) |
+| **YouTube** | `default` | การค้นหาวิดีโอสาธารณะและคำบรรยาย (transcript) | ไม่ต้องติดตั้งเพิ่ม (Python stdlib) |
+| **Google News RSS** | `default` | ข่าวตามภาษาและประเทศผ่าน `--lang` และ `--country` | ไม่ต้องติดตั้งเพิ่ม (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | บทสนทนาเทคโนโลยี ข้อความหน้าเว็บ และตาราง HTML (`--extract-tables`) | ไม่ต้องติดตั้งเพิ่ม (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | ความเห็นโซเชียลผ่าน `search_web` และเบราว์เซอร์สำรอง | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | บทสนทนาเทคโนโลยี สินค้า และการท่องเที่ยวของเวียดนาม | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | รีวิวสินค้า ไลฟ์สไตล์ และเทคโนโลยีภาษาจีน | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | คะแนนสินค้า ถามตอบ และรีวิวภาษาญี่ปุ่น | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | ฟอรัมผู้บริโภคและรีวิวร้านอาหารในไทยและอินโดนีเซีย | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | บทสนทนาเทคโนโลยีและผู้บริโภคภาษารัสเซียและเปอร์เซีย | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | รีวิวผู้บริโภคภาษาโปรตุเกส สเปน และฝรั่งเศส | เครื่องมือเว็บ/เบราว์เซอร์ของโฮสต์ |
+| **Google Forms (Mode B)** | `optional` | กรอกฟอร์มทีละคนแบบต่อเนื่องพร้อมบันทึกสำหรับรันต่อ | Antigravity Browser หรือ Playwright |
+
+> โดยค่าเริ่มต้น สกิลจะตอบกลับด้วยภาษาเดียวกับคำถามของคุณ และค้นหาเฉพาะแหล่ง `default` รวมกับแถว `locale` ที่ตรงกันเท่านั้น การกวาดค้นข้ามแพลตฟอร์มอื่นเพิ่มเติมในตารางนี้จะทำงาน**เฉพาะเมื่อคุณระบุร้องขอโดยตรง**
 
 ## การใช้งานสคริปต์ช่วยเหลือ
 

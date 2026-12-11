@@ -8,19 +8,21 @@
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](./skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](./LICENSE)
 
-[Installation](#installation) • [Helper Scripts](#helper-scripts) • [Documentation](./docs/README.md) • [Demo Outputs](./examples/demo-run/README.md)
+[Installation](#installation) • [Quick Prompts](#quick-prompts) • [Supported Sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo Outputs](./examples/demo-run/README.md)
 
 [🇻🇳 Tiếng Việt](./docs/i18n-readme/README.vi.md) • [🇨🇳 中文](./docs/i18n-readme/README.zh-CN.md) • [🇧🇷 Português (Brasil)](./docs/i18n-readme/README.pt-BR.md) • [🇯🇵 日本語](./docs/i18n-readme/README.ja.md) • [🇷🇺 Русский](./docs/i18n-readme/README.ru.md) • [🇹🇭 ไทย](./docs/i18n-readme/README.th.md) • [🇮🇷 فارسی](./docs/i18n-readme/README.fa.md) • [🇮🇩 Indonesia](./docs/i18n-readme/README.id.md) • [🇪🇸 Español](./docs/i18n-readme/README.es.md) • [🇫🇷 Français](./docs/i18n-readme/README.fr.md)
 
 </div>
 
-## What it does
+## Key capabilities
 
-- Reads public Google Forms with `parse_google_form.py`, keeping all sections and every grid row's entry ID, or inspects web forms into `survey-schema.json`.
-- Gathers real reviews, complaints, and sentiment from Reddit, YouTube, news, Hacker News, and web pages (`fetch_social_pulse.py`), then expands to regional platforms based on the survey's language and country. Outputs `evidence-brief.json` and `research-result.md` with follow-up interview questions.
-- Computes integer temperament and segment quotas (`plan_panel_quotas.py`), builds personas with `temperament`, `domain_context`, `behavioral_traits`, and `answering_guidance`, and calibrates answers with qualitative rationales, cross-section variation, and `X` vs `X-1` differentiation.
-- Exports `responses.csv`, `responses.json`, multi-sheet `survey-output.xlsx`, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports (`--compare`).
-- Supports live form filling through connected browser tools or `fill_google_form.py` (optional Playwright). Browser runs keep a durable confirmation log, skip confirmed personas on resume, and stop on uncertain submissions, CAPTCHA, or login walls.
+Turn a survey link or question list into realistic, evidence-backed responses in minutes:
+
+- **Full form reading**: Scans every page, section, and grid row of a Google Form before generating any answers.
+- **Real online research**: Collects user reviews, complaints, and sentiment from Reddit, YouTube, news, and local platforms in your target language, with source links attached.
+- **Balanced, varied personas**: Builds distinct respondent profiles with varied attitudes and habits, avoiding repetitive ratings.
+- **Ready-to-use exports**: Saves responses and cited research into CSV, JSON, multi-sheet Excel workbooks, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports.
+- **Optional live form filling**: Fills and submits public Google Forms one persona at a time in the browser, keeping a resume log and stopping at CAPTCHAs or login screens.
 
 ## Repository layout
 
@@ -73,6 +75,36 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ### Manual setup
 Copy `skills/persona-panel-builder/` into your project's `.agents/skills/` folder or your global agent skills directory (works with Antigravity, Cursor, and Claude Code).
+
+## Quick prompts
+
+Paste any of these into Antigravity, Cursor, or Claude Code after installing the skill:
+
+- **Research + Excel export:**
+  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Research real user reviews, build `20` grounded personas, and export `survey-output.xlsx` with `personas-profile.md`.
+- **Sequential live form filling (Mode B):**
+  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Scan all questions first, confirm the target profile with me, then fill and submit for `10` personas one tab at a time.
+- **A/B pricing test:**
+  > Use `persona-panel-builder` on these survey questions to compare Monthly $19 vs. Annual $12/mo across `15` grounded personas and output `comparison-report.md`.
+
+## Supported sources
+
+| Source / Mode | Tier | What it provides | Requirements |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Public search threads and top comments | Nothing (Python stdlib) |
+| **YouTube** | `default` | Public video search and caption transcripts | Nothing (Python stdlib) |
+| **Google News RSS** | `default` | Localized news articles by `--lang` and `--country` | Nothing (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Tech discussions, page text, and HTML tables (`--extract-tables`) | Nothing (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Social sentiment via `search_web` and browser fallback | Host web/browser tool |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Vietnamese tech, consumer, and travel discussions | Host web/browser tool |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Chinese lifestyle, product reviews, and tech threads | Host web/browser tool |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Japanese product ratings, Q&A, and user reviews | Host web/browser tool |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Thai and Indonesian consumer forums and F&B reviews | Host web/browser tool |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Russian and Persian tech/consumer discussions | Host web/browser tool |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Portuguese, Spanish, and French consumer reviews | Host web/browser tool |
+| **Google Forms (Mode B)** | `optional` | Sequential 1-by-1 live form filling with resume log | Antigravity Browser or Playwright |
+
+> By default, the skill replies in the language you ask in and runs research on `default` sources plus the matching `locale` row only. Broad cross-platform sweeps across additional apps in this table run **only when you explicitly ask** to search multiple platforms.
 
 ## Helper scripts
 

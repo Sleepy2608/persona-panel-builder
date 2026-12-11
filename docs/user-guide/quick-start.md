@@ -20,8 +20,10 @@ This guide walks through typical ways to use `persona-panel-builder` with your A
 1. **Full Survey Scan First**: All sections and questions of the Google Form are extracted into `survey-schema.json` before any web search or persona generation starts (checking for required Email fields or login rules upfront).
 2. **Interactive Brainstorm (`/grill-me` Style)**: If you have not specified sample size `N`, dominant temperament (positive, critical, neutral, or full spectrum), or target customer demographics (age, occupation, gender, location), the agent interviews you concisely to lock in those parameters before researching.
 3. **Real-World Grounding**:
-   - Tier 1 checks `web`/`google`, `reddit`, and `youtube`.
-   - Tier 2 infers language/country from your survey text and expands to `facebook`, `threads`, `instagram`, `twitter`/`X`, or regional forums.
+   - By default, the agent replies in the language of your question and searches sources matched to that locale (or the survey's target country when explicitly different).
+   - Tier 1 checks `web`/`google`, `reddit`, and `youtube` with the matched `--lang` and `--country` flags.
+   - Tier 2 expands to `facebook`, `threads`, `instagram`, `twitter`/`X`, or regional forums for the matched locale.
+   - Broad cross-platform sweeps across additional apps in the supported list run **only when you explicitly ask** to search multiple platforms.
    - Outputs `evidence-brief.json` and human-readable `research-result.md` (with **Recommended Follow-up Interview Questions**).
 4. **No-Data Decision Gate**: If online searches return insufficient real-world evidence, the agent stops and asks you to choose:
    - **Option A**: Fill using your specified percentage weights.

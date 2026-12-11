@@ -1,16 +1,28 @@
-﻿[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+<div align="center">
 
-# persona-panel-builder
+# Persona Panel Builder
 
-`persona-panel-builder` یک Agent Skill (`SKILL.md`) است که بر اساس گفتگوهای عمومی و واقعی در وب، پرسوناهای پاسخ‌دهنده می‌سازد، پاسخ‌های پرسشنامه تولید می‌کند و خروجی‌های CSV، JSON، Excel یا فایل‌های پروفایل پرسونا صادر می‌کند. در صورت درخواست کاربر، می‌تواند فرم‌های عمومی Google Forms را نیز به‌صورت تک‌به‌تک از طریق مرورگر پر کند.
+**ساخت پرسوناهای پاسخ‌دهنده مبتنی بر گفتگوهای عمومی واقعی، تولید داده‌های پرسشنامه بدون تکرار، و خروجی CSV، JSON، Excel یا فایل‌های پروفایل پرسونا.**
 
-## قابلیت‌های اصلی
+**سازگار با Antigravity، Cursor و Claude Code (`SKILL.md`) با امکان پر کردن ترتیبی اختیاری Google Forms از طریق اتوماسیون مرورگر.**
 
-- فرم‌های عمومی Google Forms را با `parse_google_form.py` می‌خواند و تمام بخش‌ها و شناسه ورودی (`entry_id`) هر ردیف از سوالات جدولی (grid) را حفظ می‌کند، یا فرم‌های وب را به `survey-schema.json` تبدیل می‌کند.
-- نظرات واقعی، شکایت‌ها و گرایش کاربران را از Reddit، YouTube، اخبار، Hacker News و صفحات وب (`fetch_social_pulse.py`) جمع‌آوری می‌کند و بر اساس زبان و کشور پرسشنامه به پلتفرم‌های منطقه‌ای گسترش می‌دهد. فایل‌های `evidence-brief.json` و `research-result.md` همراه با سوالات پیشنهادی مصاحبه پیگیری تولید می‌شود.
-- سهمیه‌های دقیق عددی بر اساس تیپ شخصیتی و بخش‌بندی مخاطبان (`plan_panel_quotas.py`) محاسبه می‌کند، پرسوناها را با فیلدهای `temperament`، `domain_context`، `behavioral_traits` و `answering_guidance` می‌سازد و پاسخ‌ها را با استدلال کیفی، تنوع میان بخش‌ها و قاعده تفاوت بین پاسخ‌دهندگان مجاور `X` و `X-1` تنظیم می‌کند.
-- فایل‌های `responses.csv`، `responses.json`، فایل اکسل چندبرگی `survey-output.xlsx`، پروفایل‌های خوانای پرسونا (`.md`، `.txt`، `.docx`، `.pdf`) و گزارش مقایسه A/B (`--compare`) صادر می‌کند.
-- از پر کردن زنده فرم از طریق ابزارهای متصل مرورگر یا `fill_google_form.py` (با Playwright اختیاری) پشتیبانی می‌کند. در حالت مرورگر گزارش تایید ماندگار ذخیره می‌شود، هنگام ادامه کار پرسوناهای تاییدشده رد می‌شوند و در صورت وضعیت نامطمئن، CAPTCHA یا صفحه ورود متوقف می‌شود.
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[نصب](#نصب) • [پرامپت‌های سریع](#پرامپت‌های-سریع) • [منابع پشتیبانی‌شده](#منابع-پشتیبانی‌شده) • [مستندات](../README.md) • [نمونه خروجی‌ها](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## قابلیت‌های کلیدی
+
+لینک پرسشنامه یا فهرست سوالات را در چند دقیقه به پاسخ‌های واقعی و مستند تبدیل کنید:
+
+- **خواندن کامل فرم**: پیش از تولید هر پاسخی، تمام صفحات، بخش‌ها و ردیف‌های جدولی Google Form را اسکن می‌کند.
+- **پژوهش واقعی در وب**: نظرات، شکایت‌ها و دیدگاه‌های کاربران را از Reddit، YouTube، اخبار و پلتفرم‌های محلی به زبان مورد نظر همراه با لینک منبع جمع‌آوری می‌کند.
+- **پرسوناهای متعادل و متنوع**: پروفایل‌های متفاوتی با نگرش‌ها و عادت‌های گوناگون می‌سازد تا امتیازها تکراری نشوند.
+- **خروجی‌های آماده استفاده**: پاسخ‌ها و نتایج تحقیق را در قالب CSV، JSON، اکسل چندبرگی، فایل‌های خوانای پرسونا (`.md`، `.txt`، `.docx`، `.pdf`) و گزارش مقایسه A/B ذخیره می‌کند.
+- **پر کردن اختیاری فرم زنده**: فرم‌های عمومی Google Forms را به‌صورت تک‌به‌تک در مرورگر پر و ارسال می‌کند، گزارش ادامه کار را نگه می‌دارد و در صورت برخورد با CAPTCHA یا صفحه ورود متوقف می‌شود.
 
 ## ساختار مخزن
 
@@ -64,6 +76,36 @@ npx skills add Sleepy2608/persona-panel-builder
 ### نصب دستی
 پوشه `skills/persona-panel-builder/` را در مسیر `.agents/skills/` پروژه خود یا پوشه سراسری مهارت‌های عامل هوش مصنوعی کپی کنید (سازگار با Antigravity، Cursor و Claude Code).
 
+## پرامپت‌های سریع
+
+پس از نصب مهارت، هر یک از دستورهای زیر را در Antigravity، Cursor یا Claude Code جای‌گذاری کنید:
+
+- **تحقیق + خروجی Excel:**
+  > از `persona-panel-builder` روی `<GOOGLE_FORM_URL>` استفاده کن. نظرات واقعی کاربران را بررسی کن، `20` پرسونای مستند بساز و `survey-output.xlsx` همراه با `personas-profile.md` خروجی بگیر.
+- **پر کردن ترتیبی زنده فرم (Mode B):**
+  > از `persona-panel-builder` روی `<GOOGLE_FORM_URL>` استفاده کن. ابتدا همه سوالات را اسکن کن، مخاطب هدف را با من تایید کن و سپس برای `10` پرسونا به‌صورت یک تب در هر نوبت فرم را پر و ارسال کن.
+- **آزمون قیمت‌گذاری A/B:**
+  > از `persona-panel-builder` روی این سوالات پرسشنامه استفاده کن تا اشتراک ماهانه $19 را با سالانه $12/ماه بین `15` پرسونای مستند مقایسه کند و `comparison-report.md` تولید کند.
+
+## منابع پشتیبانی‌شده
+
+| منبع / حالت | سطح | اطلاعات ارائه‌شده | پیش‌نیاز |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | رشته‌های عمومی جستجو و نظرات برتر | بدون پیش‌نیاز (Python stdlib) |
+| **YouTube** | `default` | جستجوی ویدیوهای عمومی و متن زیرنویس‌ها | بدون پیش‌نیاز (Python stdlib) |
+| **Google News RSS** | `default` | اخبار محلی‌شده با `--lang` و `--country` | بدون پیش‌نیاز (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | بحث‌های فنی، متن صفحات وب و جداول HTML (`--extract-tables`) | بدون پیش‌نیاز (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | گرایش شبکه‌های اجتماعی از طریق `search_web` و مرورگر | ابزار وب/مرورگر میزبان |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | گفتگوهای فناوری، مصرف‌کنندگان و سفر ویتنام | ابزار وب/مرورگر میزبان |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | نقد محصولات، سبک زندگی و فناوری به زبان چینی | ابزار وب/مرورگر میزبان |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | امتیاز محصولات، پرسش‌وپاسخ و نقدهای ژاپنی | ابزار وب/مرورگر میزبان |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | انجمن‌های مصرف‌کنندگان و نقد خدمات در تایلند و اندونزی | ابزار وب/مرورگر میزبان |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | گفتگوهای فناوری و مصرف‌کنندگان روسی و فارسی | ابزار وب/مرورگر میزبان |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | نقد و شکایات مصرف‌کنندگان پرتغالی، اسپانیایی و فرانسوی | ابزار وب/مرورگر میزبان |
+| **Google Forms (Mode B)** | `optional` | پر کردن ترتیبی تک‌به‌تک فرم با گزارش ادامه کار | مرورگر Antigravity یا Playwright |
+
+> به‌طور پیش‌فرض، این مهارت به زبان پرسش شما پاسخ می‌دهد و تنها منابع `default` به‌علاوه ردیف `locale` منطبق را جستجو می‌کند. جستجوی گسترده در سایر برنامه‌های این جدول **فقط زمانی اجرا می‌شود که صریحا درخواست جستجو در چند پلتفرم مختلف را بدهید**.
+
 ## استفاده از اسکریپت‌های کمکی
 
 ```bash
@@ -71,7 +113,7 @@ npx skills add Sleepy2608/persona-panel-builder
 python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
 
 # 2. جمع‌آوری نظرات عمومی و اخبار در evidence-brief.json + research-result.md
-python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang en --country US
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang fa --country IR
 
 #    یا استخراج جداول ساخت‌یافته HTML (مانند ویکی‌پدیا یا آمار) از یک لینک عمومی
 python skills/persona-panel-builder/scripts/fetch_social_pulse.py --url "<PUBLIC_STATS_URL>" --extract-tables
