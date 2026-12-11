@@ -116,7 +116,8 @@ python scripts/export_results.py \
 ```
 - Omit `--xlsx` if the user does not need an Excel workbook.
 - Use `--persona-md` (`personas-profile.md`) and `--persona-txt` (`personas-profile.txt`) to export readable persona personality profiles with grounding references; add `--persona-docx` (requires `python-docx`) or `--persona-pdf` (requires `reportlab`) when requested.
-- When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (discrete counts, averages, and **Soft Confidence / Expected Scale Distribution** for small-`N` smoothing).
+- For A/B concept or pricing tests on the same persona panel, pass `--compare responses-b.json --label-a "Concept A" --label-b "Concept B"` to generate `comparison-report.md` and an `AB_Comparison` sheet inside `survey-output.xlsx`.
+- When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (plus `AB_Comparison` when `--compare` is used).
 
 #### Mode B: Sequential Live Form Filling & Auto-Submit
 1. Read [ethics-and-limits.md](./references/ethics-and-limits.md) before touching any live form.

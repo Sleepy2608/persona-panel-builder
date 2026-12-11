@@ -97,3 +97,6 @@ python skills/persona-panel-builder/scripts/export_results.py \
 | `--persona-txt` | Generate `personas-profile.txt` (plain-text persona profiles) | `False` |
 | `--persona-docx` | Generate `personas-profile.docx` (requires `python-docx`) | `False` |
 | `--persona-pdf` | Generate `personas-profile.pdf` (requires `reportlab`) | `False` |
+| `--compare` | Optional Variant B `responses.json` to generate `comparison-report.md` and `AB_Comparison` sheet | `None` |
+| `--label-a` | Display label for baseline `--responses` | `Variant A` |
+| `--label-b` | Display label for challenger `--compare` | `Variant B` |

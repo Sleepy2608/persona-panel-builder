@@ -79,7 +79,7 @@ python -m unittest discover -s tests -v
 
 ## Documentation
 
-See [docs/README.md](./docs/README.md) for full installation options, user guide, architecture overview, CLI reference, and troubleshooting.
+See [docs/README.md](./docs/README.md) for full installation options, user guide, architecture overview, CLI reference, and troubleshooting. Preview sample generated outputs in [examples/demo-run/README.md](./examples/demo-run/README.md).
 
 ## Ethical Use & Disclosure
 
