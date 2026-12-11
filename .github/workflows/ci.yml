@@ -32,6 +32,7 @@ jobs:
           python -m py_compile \
             skills/persona-panel-builder/scripts/fetch_social_pulse.py \
             skills/persona-panel-builder/scripts/parse_google_form.py \
+            skills/persona-panel-builder/scripts/plan_panel_quotas.py \
             skills/persona-panel-builder/scripts/fill_google_form.py \
             skills/persona-panel-builder/scripts/validate_panel.py \
             skills/persona-panel-builder/scripts/export_results.py
@@ -71,7 +72,7 @@ jobs:
           python - <<'EOF'
           import pathlib
           forbidden_names = {
-              'survey-schema.json', 'evidence-brief.json', 'persona-panel.json',
+              'survey-schema.json', 'evidence-brief.json', 'persona-panel.json', 'panel-quotas.json',
               'responses.csv', 'responses.json', 'research-result.md', 'accounts.json',
               '.env', 'cookies.json', 'auth.json',
           }
