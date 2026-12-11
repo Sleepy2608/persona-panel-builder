@@ -154,9 +154,28 @@ def write_xlsx(
     ws_research = wb.active
     ws_research.title = "Research_Findings"
     ws_research.append(["Disclosure", DISCLOSURE_TEXT])
+    if evidence and evidence.get("fetched_at"):
+        ws_research.append(["Fetched At (UTC)", evidence.get("fetched_at", "")])
     ws_research.append([])
-    ws_research.append(["Type", "Label / Title", "Share / Sentiment", "Details / URL"])
+    ws_research.append(["Type", "Label / Title", "Share / Sentiment / Date", "Details / URL"])
     if evidence:
+        sentiment = evidence.get("sentiment_breakdown", {})
+        counts = sentiment.get("counts", {})
+        pcts = sentiment.get("percentages", {})
+        if counts:
+            ws_research.append([
+                "Sentiment",
+                "Overall Breakdown",
+                f"pos={pcts.get('positive', 0)}% | neg={pcts.get('negative', 0)}% | neutral={pcts.get('neutral_mixed', 0)}%",
+                json.dumps(counts, ensure_ascii=False),
+            ])
+        for theme in evidence.get("key_themes", []):
+            ws_research.append([
+                "Theme",
+                theme.get("name", theme) if isinstance(theme, dict) else str(theme),
+                theme.get("sentiment", "") if isinstance(theme, dict) else "",
+                theme.get("summary", "") if isinstance(theme, dict) else "",
+            ])
         for seg in evidence.get("segments", []):
             ws_research.append([
                 "Segment",
@@ -165,12 +184,21 @@ def write_xlsx(
                 seg.get("core_stance", ""),
             ])
         for src in evidence.get("sources", []):
+            meta_parts = [p for p in [src.get("platform", ""), src.get("sentiment", ""), src.get("published_at", "")] if p]
             ws_research.append([
                 "Source",
                 src.get("title", ""),
-                src.get("platform", ""),
+                " | ".join(meta_parts),
                 src.get("url", ""),
             ])
+        for item in evidence.get("items", []):
+            for tbl in item.get("tables", []):
+                ws_research.append([
+                    "Table",
+                    f"{item.get('title', 'Web Table')} (#{tbl.get('table_index', 1)})",
+                    f"{tbl.get('row_count', 0)} rows",
+                    ", ".join(str(h) for h in tbl.get("headers", [])),
+                ])
 
     def _excel_cell(val: Any) -> Any:
         if isinstance(val, list):
