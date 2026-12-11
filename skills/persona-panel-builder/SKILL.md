@@ -92,8 +92,8 @@ After completing the full question scan in Phase 1, read [intake-interview.md](.
    ```
 3. Derive segment proportions, `age_band` distribution, and `temperament` mix (`demanding` vs. `agreeable` vs. `neutral_pragmatic`) following `panel-quotas.json` and `evidence-brief.json`.
 4. Generate `N` distinct persona records in `persona-panel.json` (or `.jsonl`), each containing:
-   - Demographics: `id`, `display_name`, `secondary_display_name` (optional), `age`, `age_band`, `age_group`, `gender`, `nationality`, `region`, `education`, `occupation`, `income_bracket`.
-   - Grounded psychographics: `temperament`, `domain_context`, `behavioral_traits`, `answering_guidance`, and `grounding_refs`.
+   - Demographics: `id`, `display_name`, `secondary_display_name` (optional), `email` (optional), `age`, `age_band`, `age_group`, `gender`, `nationality`, `region`, `education`, `occupation`, `income_bracket`.
+   - Grounded psychographics: `temperament`, `decision_driver`, `response_style`, `prior_experience`, `domain_context`, `behavioral_traits`, `answering_guidance`, `grounding_refs`, and `evidence_snippets`.
 5. Validate the generated panel before synthesizing answers:
    ```bash
    python scripts/validate_panel.py --panel persona-panel.json --expected-count N
@@ -127,6 +127,7 @@ python scripts/export_results.py \
 ```
 - Omit `--xlsx` if the user does not need an Excel workbook.
 - Use `--persona-md` (`personas-profile.md`) and `--persona-txt` (`personas-profile.txt`) to export readable persona personality profiles with grounding references; add `--persona-docx` (requires `python-docx`) or `--persona-pdf` (requires `reportlab`) when requested.
+- When exporting after a Mode B `fill_google_form.py` run, pass `--submission-log outputs/my-form-run/submission-log.json` to merge confirmed `submission_status` and `submitted_at` values automatically without modifying input files.
 - For A/B concept or pricing tests on the same persona panel, pass `--compare responses-b.json --label-a "Concept A" --label-b "Concept B"` to generate `comparison-report.md` and an `AB_Comparison` sheet inside `survey-output.xlsx`.
 - When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (plus `AB_Comparison` when `--compare` is used).
 

@@ -270,6 +270,37 @@ class TestExportResults(unittest.TestCase):
         self.assertIn("# A/B Comparison Report: Pricing A/B", md)
         self.assertIn("+2.000", md)
 
+    def test_merge_submission_log_and_behavioral_axes(self) -> None:
+        personas = [
+            {
+                "id": "p001",
+                "display_name": "Alex",
+                "temperament": "agreeable",
+                "decision_driver": "price_first",
+                "response_style": "terse_casual",
+                "prior_experience": "occasional_user",
+                "submission_status": "pending",
+            }
+        ]
+        responses = [{"persona_id": "p001", "answers": {"Q1": 4}}]
+        ledger = {
+            "submissions": [
+                {"persona_id": "p001", "attempt": 1, "status": "failed_before_submit", "started_at": "2026-12-11T10:00:00Z"},
+                {"persona_id": "p001", "attempt": 2, "status": "submitted", "confirmed_at": "2026-12-11T10:05:00Z"},
+            ]
+        }
+        m_personas, m_responses = export_results.merge_submission_log(personas, responses, ledger)
+        # Inputs stay immutable.
+        self.assertEqual(personas[0]["submission_status"], "pending")
+        self.assertEqual(m_personas[0]["submission_status"], "submitted")
+        self.assertEqual(m_personas[0]["submitted_at"], "2026-12-11T10:05:00Z")
+        self.assertEqual(m_responses[0]["submission_status"], "submitted")
+
+        md = export_results.render_personas_markdown(m_personas, survey_title="Test")
+        txt = export_results.render_personas_text(m_personas, survey_title="Test")
+        self.assertIn("Driver: price_first | Style: terse_casual | Experience: occasional_user", md)
+        self.assertIn("Driver: price_first | Style: terse_casual | Experience: occasional_user", txt)
+
     def test_export_csv_json_and_optional_xlsx(self) -> None:
         schema = {
             "survey_id": "test-001",

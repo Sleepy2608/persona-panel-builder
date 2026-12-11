@@ -47,7 +47,7 @@ When Tier 1 needs richer local sentiment or the survey targets a specific countr
 
 ---
 
-## 3. Error Handling & Hard Stops
+## 4. Error Handling & Hard Stops
 
 | Condition | Action |
 | :--- | :--- |
@@ -58,7 +58,7 @@ When Tier 1 needs richer local sentiment or the survey targets a specific countr
 
 ---
 
-## 4. Required Output Artifacts
+## 5. Required Output Artifacts
 
 Every research run must produce:
 1. `evidence-brief.json`: Machine-readable summary containing `segments` (with percentage weights), `sentiment_breakdown`, `key_themes`, and `sources` (`title`, `url`, `platform`, `snippet`).

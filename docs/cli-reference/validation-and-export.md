@@ -43,6 +43,7 @@ python skills/persona-panel-builder/scripts/export_results.py \
 | `--panel` | Path to `persona-panel.json` (required) | - |
 | `--responses` | Path to `responses.json` (required) | - |
 | `--evidence` | Optional `evidence-brief.json` for the `Research_Findings` sheet | `None` |
+| `--submission-log` | Optional `submission-log.json` from `fill_google_form.py` to merge confirmed statuses | `None` |
 | `--out-dir` | Output directory | `outputs` |
 | `--xlsx` | Generate `survey-output.xlsx` (requires `openpyxl`) | `False` |
 | `--persona-md` | Generate `personas-profile.md` (persona personality cards & citations) | `False` |

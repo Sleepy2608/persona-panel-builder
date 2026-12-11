@@ -16,6 +16,15 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── docs/
+│   ├── README.md
+│   ├── architecture-and-workflow/
+│   ├── cli-reference/
+│   ├── faq-and-ethics/
+│   ├── how-to-install/
+│   └── user-guide/
+├── examples/
+│   └── demo-run/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -25,10 +34,12 @@ persona-panel-builder/
         ├── scripts/
         │   ├── fetch_social_pulse.py
         │   ├── parse_google_form.py
+        │   ├── plan_panel_quotas.py
         │   ├── fill_google_form.py
         │   ├── validate_panel.py
         │   └── export_results.py
         ├── references/
+        │   ├── intake-interview.md
         │   ├── social-pulse-researcher.md
         │   ├── research-playbook.md
         │   ├── persona-schema.md
@@ -89,7 +100,7 @@ python -m playwright install chromium
 python -m unittest discover -s tests -p test_form_filling.py -v
 ```
 
-See [CLI reference](./docs/cli-reference.md#5-fill_google_formpy) for the live browser helper and [browser recovery guide](./skills/persona-panel-builder/references/browser-form-filling.md) for Windows startup errors, Unicode controls and resume rules.
+See [CLI reference](./docs/cli-reference/validation-and-export.md#3-fill_google_formpy) for the live browser helper and [browser recovery guide](./skills/persona-panel-builder/references/browser-form-filling.md) for Windows startup errors, Unicode controls and resume rules.
 
 ## Documentation
 

@@ -286,6 +286,7 @@ def write_xlsx(
     p_headers = [
         "id", "display_name", "email", "age", "age_band", "gender", "region",
         "occupation", "income_bracket", "segment_label", "temperament",
+        "decision_driver", "response_style", "prior_experience",
         "domain_context", "behavioral_traits", "answering_guidance",
         "grounding_refs", "evidence_snippets", "submission_status", "submitted_at",
     ]
@@ -358,6 +359,62 @@ def _format_traits(val: Any) -> str:
     return str(val or "")
 
 
+def _format_profile_axes(persona: dict[str, Any]) -> str:
+    """Format optional behavioral axes (decision_driver, response_style, prior_experience)."""
+    parts: list[str] = []
+    if persona.get("decision_driver"):
+        parts.append(f"Driver: {persona['decision_driver']}")
+    if persona.get("response_style"):
+        parts.append(f"Style: {persona['response_style']}")
+    if persona.get("prior_experience"):
+        parts.append(f"Experience: {persona['prior_experience']}")
+    return " | ".join(parts)
+
+
+def merge_submission_log(
+    personas: list[dict[str, Any]],
+    responses: list[dict[str, Any]],
+    ledger: dict[str, Any],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return copies of personas and responses merged with submission-log.json statuses."""
+    latest: dict[str, dict[str, Any]] = {}
+    for entry in ledger.get("submissions", []):
+        if not isinstance(entry, dict) or not entry.get("persona_id"):
+            continue
+        pid = str(entry["persona_id"])
+        prev = latest.get(pid)
+        # Preserve confirmed submitted status over any earlier or non-submitted attempts.
+        if prev and prev.get("status") == "submitted" and entry.get("status") != "submitted":
+            continue
+        latest[pid] = entry
+
+    merged_personas: list[dict[str, Any]] = []
+    for p in personas:
+        cloned = dict(p)
+        pid = str(cloned.get("id", ""))
+        if pid in latest:
+            entry = latest[pid]
+            cloned["submission_status"] = entry.get("status", cloned.get("submission_status", ""))
+            ts = entry.get("confirmed_at") or entry.get("submit_clicked_at") or entry.get("started_at") or ""
+            if ts:
+                cloned["submitted_at"] = ts
+        merged_personas.append(cloned)
+
+    merged_responses: list[dict[str, Any]] = []
+    for r in responses:
+        cloned = dict(r)
+        pid = str(cloned.get("persona_id", ""))
+        if pid in latest:
+            entry = latest[pid]
+            cloned["submission_status"] = entry.get("status", cloned.get("submission_status", ""))
+            ts = entry.get("confirmed_at") or entry.get("submit_clicked_at") or entry.get("started_at") or ""
+            if ts:
+                cloned["submitted_at"] = ts
+        merged_responses.append(cloned)
+
+    return merged_personas, merged_responses
+
+
 def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str = "") -> str:
     """Render grounded persona profiles into a structured Markdown document."""
     title_suffix = f": {survey_title}" if survey_title else ""
@@ -391,6 +448,9 @@ def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str =
             f"{p.get('occupation', '')}, Income: {p.get('income_bracket', '')}"
         )
         lines.append(f"- **Segment:** {p.get('segment_label', '')}")
+        axes = _format_profile_axes(p)
+        if axes:
+            lines.append(f"- **Behavioral Axes:** {axes}")
         lines.append(f"- **Domain Context:** {p.get('domain_context', '')}")
         lines.append(f"- **Behavioral Traits:** {_format_traits(p.get('behavioral_traits', ''))}")
         lines.append(f"- **Answering Guidance:** {p.get('answering_guidance', '')}")
@@ -460,6 +520,9 @@ def render_personas_text(personas: list[dict[str, Any]], survey_title: str = "")
             f"{p.get('occupation', '')}, Income: {p.get('income_bracket', '')}"
         )
         lines.append(f"  - Segment: {p.get('segment_label', '')}")
+        axes = _format_profile_axes(p)
+        if axes:
+            lines.append(f"  - Behavioral Axes: {axes}")
         lines.append(f"  - Domain Context: {p.get('domain_context', '')}")
         lines.append(f"  - Behavioral Traits: {_format_traits(p.get('behavioral_traits', ''))}")
         lines.append(f"  - Answering Guidance: {p.get('answering_guidance', '')}")
@@ -505,6 +568,9 @@ def write_persona_docx(out_path: Path, personas: list[dict[str, Any]], survey_ti
             f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('occupation', '')}"
         )
         doc.add_paragraph(f"Segment: {p.get('segment_label', '')}")
+        axes = _format_profile_axes(p)
+        if axes:
+            doc.add_paragraph(f"Behavioral Axes: {axes}")
         doc.add_paragraph(f"Domain Context: {p.get('domain_context', '')}")
         doc.add_paragraph(f"Behavioral Traits: {_format_traits(p.get('behavioral_traits', ''))}")
         doc.add_paragraph(f"Answering Guidance: {p.get('answering_guidance', '')}")
@@ -632,6 +698,9 @@ def write_persona_pdf(out_path: Path, personas: list[dict[str, Any]], survey_tit
         )
         story.append(Paragraph(f"• <b>Demographics:</b> {escape(demo_text)}", bullet_style))
         story.append(Paragraph(f"• <b>Segment:</b> {escape(str(p.get('segment_label', '')))}", bullet_style))
+        axes = _format_profile_axes(p)
+        if axes:
+            story.append(Paragraph(f"• <b>Behavioral Axes:</b> {escape(axes)}", bullet_style))
         story.append(Paragraph(f"• <b>Domain Context:</b> {escape(str(p.get('domain_context', '')))}", bullet_style))
         story.append(Paragraph(f"• <b>Behavioral Traits:</b> {escape(_format_traits(p.get('behavioral_traits', '')))}", bullet_style))
         story.append(Paragraph(f"• <b>Answering Guidance:</b> {escape(str(p.get('answering_guidance', '')))}", bullet_style))
@@ -663,6 +732,7 @@ def main() -> int:
     parser.add_argument("--panel", type=Path, required=True, help="Path to persona-panel.json")
     parser.add_argument("--responses", type=Path, required=True, help="Path to responses.json")
     parser.add_argument("--evidence", type=Path, help="Optional path to evidence-brief.json")
+    parser.add_argument("--submission-log", type=Path, help="Optional path to fill_google_form.py submission-log.json")
     parser.add_argument("--out-dir", type=Path, default=Path("outputs"), help="Output directory")
     parser.add_argument("--xlsx", action="store_true", help="Also generate survey-output.xlsx")
     parser.add_argument("--persona-md", action="store_true", help="Also generate personas-profile.md")
@@ -681,6 +751,9 @@ def main() -> int:
         resp_raw = load_json(args.responses)
         responses = resp_raw.get("responses", resp_raw) if isinstance(resp_raw, dict) else resp_raw
         evidence = load_json(args.evidence) if args.evidence and args.evidence.exists() else None
+        if args.submission_log and args.submission_log.exists():
+            ledger = load_json(args.submission_log)
+            personas, responses = merge_submission_log(personas, responses, ledger)
         compare_responses: list[dict[str, Any]] | None = None
         if args.compare:
             comp_raw = load_json(args.compare)
@@ -713,6 +786,8 @@ def main() -> int:
             item["evidence_snippets"] = p.get("evidence_snippets", [])
         if "submission_status" not in item and p.get("submission_status"):
             item["submission_status"] = p.get("submission_status", "")
+        if "submitted_at" not in item and p.get("submitted_at"):
+            item["submitted_at"] = p.get("submitted_at", "")
         enriched_responses.append(item)
 
     json_path = args.out_dir / "responses.json"

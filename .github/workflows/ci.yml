@@ -46,26 +46,34 @@ jobs:
               print('Valid JSON:', p)
           "
 
-      - name: Validate SKILL.md frontmatter, links, and formatting rules
+      - name: Validate SKILL.md frontmatter, docs links, and formatting rules
         run: |
-          python -c "
-          import pathlib, re
+          python - <<'EOF'
+          import pathlib
+          import re
+
           skill_dir = pathlib.Path('skills/persona-panel-builder')
           text = (skill_dir / 'SKILL.md').read_text(encoding='utf-8').replace('\r\n', '\n')
           assert text.startswith('---\n'), 'Missing YAML frontmatter'
           fm = text.split('---\n', 2)[1]
           assert re.search(r'^name:\s*persona-panel-builder\s*$', fm, re.M), 'name must match directory'
           assert re.search(r'^description:', fm, re.M), 'description is required'
-          for rel in re.findall(r'\]\(\./([^)]+)\)', text):
-              target = skill_dir / rel
-              assert target.exists(), f'Broken link in SKILL.md: {rel}'
+
+          md_files = [skill_dir / 'SKILL.md', pathlib.Path('README.md'), *pathlib.Path('docs').rglob('*.md')]
+          for md_file in md_files:
+              content = md_file.read_text(encoding='utf-8')
+              for rel in re.findall(r'\]\((\.\.?/[^)#]+)', content):
+                  target = (md_file.parent / rel).resolve()
+                  assert target.exists(), f'Broken link in {md_file}: {rel}'
+
           bad = [
-              str(f) for f in skill_dir.rglob('*')
+              str(f) for root in (skill_dir, pathlib.Path('docs'))
+              for f in root.rglob('*')
               if f.is_file() and ('\u2014' in f.read_text(encoding='utf-8', errors='ignore') or '\u2013' in f.read_text(encoding='utf-8', errors='ignore'))
           ]
           assert not bad, f'Disallowed em/en-dash characters found in: {bad}'
-          print('SKILL.md frontmatter, links, and formatting validated.')
-          "
+          print('SKILL.md frontmatter, README/docs links, and formatting validated.')
+          EOF
 
       - name: Prevent accidental commit of live run outputs, secrets, or email lists
         run: |
