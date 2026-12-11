@@ -480,6 +480,19 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertNotIn("user@example.org", cleaned)
         self.assertNotIn("912 345 678", cleaned)
 
+        scrubbed = fetch_social_pulse.sanitize_items([
+            {
+                "title": "Reach me at bob@domain.com",
+                "text": "Call 0987654321",
+                "comments": ["Mail alice@test.vn"],
+                "tables": [{"table_index": 1, "headers": ["Contact"], "row_count": 1, "rows": [{"Contact": "hr@corp.io"}]}],
+            }
+        ])
+        self.assertEqual(scrubbed[0]["title"], "Reach me at [redacted-email]")
+        self.assertEqual(scrubbed[0]["text"], "Call [redacted-phone]")
+        self.assertEqual(scrubbed[0]["comments"][0], "Mail [redacted-email]")
+        self.assertEqual(scrubbed[0]["tables"][0]["rows"][0]["Contact"], "[redacted-email]")
+
 
 if __name__ == "__main__":
     unittest.main()
