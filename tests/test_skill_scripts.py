@@ -399,6 +399,39 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertEqual(tables[0]["row_count"], 2)
         self.assertEqual(tables[0]["rows"][0], {"Region": "North", "Share": "45%"})
 
+    def test_deduplicate_sentiment_and_table_markdown_preview(self) -> None:
+        items = [
+            {"title": "App A", "url": "https://reddit.com/r/a/1/", "platform": "reddit", "text": "Great and reliable", "comments": ["Love it"]},
+            {"title": "App A dup", "url": "https://reddit.com/r/a/1", "platform": "reddit", "text": "Great", "comments": ["Smooth"]},
+            {
+                "title": "App B",
+                "url": "https://example.com/b",
+                "platform": "web_page",
+                "text": "Overpriced and broken",
+                "comments": [],
+                "tables": [{"table_index": 1, "headers": ["Tier", "Price"], "row_count": 1, "rows": [{"Tier": "Pro", "Price": "$20"}]}],
+            },
+        ]
+        deduped = fetch_social_pulse.deduplicate_items(items)
+        self.assertEqual(len(deduped), 2)
+        self.assertEqual(deduped[0]["comments"], ["Love it", "Smooth"])
+
+        breakdown = fetch_social_pulse.compute_sentiment_breakdown(deduped)
+        self.assertEqual(breakdown["counts"]["positive"], 1)
+        self.assertEqual(breakdown["counts"]["negative"], 1)
+
+        md = fetch_social_pulse.render_research_markdown({
+            "fetched_at": "2026-12-11T00:00:00+00:00",
+            "query": "app gia re",
+            "locale": {"lang": "vi", "country": "VN"},
+            "source_status": {"reddit": "ok"},
+            "sentiment_breakdown": breakdown,
+            "items": deduped,
+        })
+        self.assertIn("2026-12-11T00:00:00+00:00", md)
+        self.assertIn("| Tier | Price |", md)
+        self.assertIn("app gia re", md)
+
 
 if __name__ == "__main__":
     unittest.main()

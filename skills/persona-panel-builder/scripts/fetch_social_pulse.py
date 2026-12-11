@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,16 @@ def strip_html_text(raw_html: str, max_chars: int = 1200) -> str:
     return cleaned[:max_chars]
 
 
+def _utc_to_date(ts: Any) -> str:
+    """Convert a Unix timestamp to YYYY-MM-DD UTC string if valid."""
+    try:
+        if ts is None or ts == "":
+            return ""
+        return datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y-%m-%d")
+    except (TypeError, ValueError, OSError):
+        return ""
+
+
 def parse_reddit_search_json(raw_json: str, limit: int = 5) -> list[dict[str, Any]]:
     """Parse Reddit search.json payload into normalized post records."""
     data = json.loads(raw_json)
@@ -71,6 +82,7 @@ def parse_reddit_search_json(raw_json: str, limit: int = 5) -> list[dict[str, An
             "url": url,
             "permalink": permalink,
             "author": str(post.get("author", "")),
+            "published_at": _utc_to_date(post.get("created_utc")),
             "score": int(post.get("score", 0) or 0),
             "num_comments": int(post.get("num_comments", 0) or 0),
             "text": str(post.get("selftext", "")).strip()[:1000],
@@ -137,12 +149,14 @@ def parse_youtube_search_html(raw_html: str, limit: int = 4) -> list[dict[str, A
                 title = "".join(r.get("text", "") for r in runs).strip()
                 snippet_runs = vr.get("detailedMetadataSnippets", [{}])[0].get("snippetText", {}).get("runs", []) if vr.get("detailedMetadataSnippets") else []
                 snippet = "".join(r.get("text", "") for r in snippet_runs).strip()
+                pub_text = str(vr.get("publishedTimeText", {}).get("simpleText", "")).strip()
                 if vid and title:
                     videos.append({
                         "platform": "youtube",
                         "video_id": vid,
                         "title": title,
                         "url": f"https://www.youtube.com/watch?v={vid}",
+                        "published_at": pub_text,
                         "text": snippet[:500],
                         "comments": [],
                     })
@@ -252,6 +266,7 @@ def parse_hn_search_json(raw_json: str, limit: int = 4) -> list[dict[str, Any]]:
                 "title": title,
                 "url": story_url,
                 "hn_url": f"https://news.ycombinator.com/item?id={obj_id}" if obj_id else "",
+                "published_at": str(hit.get("created_at", ""))[:10],
                 "score": int(hit.get("points", 0) or 0),
                 "num_comments": int(hit.get("num_comments", 0) or 0),
                 "text": text,
@@ -280,6 +295,20 @@ def extract_title_from_html(raw_html: str) -> str:
     """Extract the HTML <title> text safely."""
     match = re.search(r"<title[^>]*>(.*?)</title>", raw_html, re.IGNORECASE | re.DOTALL)
     return html_lib.unescape(re.sub(r"\s+", " ", match.group(1)).strip()) if match else ""
+
+
+def extract_published_at_from_html(raw_html: str) -> str:
+    """Extract publication date from common meta/time HTML tags if available."""
+    patterns = [
+        r'<meta[^>]+property=["\']article:published_time["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<meta[^>]+name=["\'](?:date|pubdate|publishdate)["\'][^>]+content=["\']([^"\']+)["\']',
+        r'<time[^>]+datetime=["\']([^"\']+)["\']',
+    ]
+    for pat in patterns:
+        match = re.search(pat, raw_html, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()[:25]
+    return ""
 
 
 class _HTMLTableParser(HTMLParser):
@@ -376,6 +405,7 @@ def fetch_direct_url(url: str, extract_tables: bool = False) -> tuple[dict[str, 
                 "platform": "reddit",
                 "title": str(post_data.get("title", "")).strip(),
                 "url": url,
+                "published_at": _utc_to_date(post_data.get("created_utc")),
                 "text": str(post_data.get("selftext", "")).strip()[:1200],
                 "comments": parse_reddit_comments_json(raw, max_comments=8),
             }, "ok"
@@ -386,6 +416,7 @@ def fetch_direct_url(url: str, extract_tables: bool = False) -> tuple[dict[str, 
         raw_html = fetch_url_text(url)
         title = extract_title_from_html(raw_html) or url
         body_text = strip_html_text(raw_html, max_chars=1500)
+        pub_at = extract_published_at_from_html(raw_html)
         tables = extract_tables_from_html(raw_html) if extract_tables else []
         if not body_text and not tables:
             return None, "empty"
@@ -393,6 +424,7 @@ def fetch_direct_url(url: str, extract_tables: bool = False) -> tuple[dict[str, 
             "platform": "web_page",
             "title": title,
             "url": url,
+            "published_at": pub_at,
             "text": body_text,
             "comments": [],
         }
@@ -405,12 +437,110 @@ def fetch_direct_url(url: str, extract_tables: bool = False) -> tuple[dict[str, 
         return None, "error"
 
 
+POSITIVE_HINTS = {
+    "love", "great", "worth", "helpful", "fast", "clean", "reliable", "recommend",
+    "amazing", "satisfied", "smooth", "fair", "tuyệt", "thích", "ổn", "tốt",
+    "hài lòng", "đáng tiền", "nhanh", "tiện", "chất lượng",
+}
+NEGATIVE_HINTS = {
+    "hate", "overpriced", "scam", "slow", "bug", "broken", "regret", "disappointed",
+    "terrible", "worst", "avoid", "spam", "frustrated", "tệ", "đắt", "lỗi",
+    "chậm", "thất vọng", "phí tiền", "rác", "khó chịu", "bực", "không đáng",
+}
+
+
+def classify_item_sentiment(item: dict[str, Any]) -> str:
+    """Classify an item as positive, negative, or neutral_mixed via EN/VI keyword hints."""
+    blob = " ".join([
+        str(item.get("title", "")),
+        str(item.get("text", "")),
+        " ".join(str(c) for c in item.get("comments", [])),
+    ]).lower()
+    tokens = set(re.findall(r"[a-zA-ZÀ-ỹ0-9_]+", blob))
+    pos_hits = sum(1 for hint in POSITIVE_HINTS if (" " in hint and hint in blob) or hint in tokens)
+    neg_hits = sum(1 for hint in NEGATIVE_HINTS if (" " in hint and hint in blob) or hint in tokens)
+    if pos_hits > neg_hits and pos_hits > 0:
+        return "positive"
+    if neg_hits > pos_hits and neg_hits > 0:
+        return "negative"
+    return "neutral_mixed"
+
+
+def compute_sentiment_breakdown(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute counts and percentage breakdown across collected items."""
+    counts = {"positive": 0, "negative": 0, "neutral_mixed": 0}
+    for item in items:
+        label = item.get("sentiment") or classify_item_sentiment(item)
+        item["sentiment"] = label
+        counts[label] = counts.get(label, 0) + 1
+    total = len(items) or 1
+    percentages = {k: round((v / total) * 100, 1) for k, v in counts.items()} if items else {k: 0.0 for k in counts}
+    return {"counts": counts, "percentages": percentages}
+
+
+def deduplicate_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Deduplicate collected items by normalized URL while preserving order."""
+    seen: dict[str, dict[str, Any]] = {}
+    ordered: list[dict[str, Any]] = []
+    for item in items:
+        raw_url = str(item.get("url", "")).strip()
+        key = raw_url.rstrip("/").lower() if raw_url else f"title:{str(item.get('title', '')).strip().lower()}"
+        if key in seen:
+            existing = seen[key]
+            existing_comments = existing.setdefault("comments", [])
+            for c in item.get("comments", []):
+                if c not in existing_comments:
+                    existing_comments.append(c)
+            continue
+        cloned = dict(item)
+        seen[key] = cloned
+        ordered.append(cloned)
+    return ordered
+
+
+def _render_table_preview_md(tbl: dict[str, Any], max_rows: int = 5) -> list[str]:
+    """Render up to max_rows of an extracted HTML table as Markdown."""
+    headers = [str(h).replace("|", "/") for h in tbl.get("headers", [])]
+    rows = tbl.get("rows", [])[:max_rows]
+    if not headers or not rows:
+        return []
+    md_lines = [
+        "| " + " | ".join(headers) + " |",
+        "| " + " | ".join([":---"] * len(headers)) + " |",
+    ]
+    for row in rows:
+        vals = [str(row.get(h, "")).replace("|", "/").replace("\n", " ") for h in tbl.get("headers", [])]
+        md_lines.append("| " + " | ".join(vals) + " |")
+    return md_lines
+
+
+def _generate_followup_questions(query: str, lang: str) -> list[str]:
+    """Generate topic-aware follow-up interview questions in the survey language."""
+    topic = query.strip() or "this product/service"
+    if lang.lower() == "vi":
+        return [
+            f"1. Điểm bất tiện hoặc chi phí ẩn nào liên quan đến \"{topic}\" khiến bạn cân nhắc ngừng sử dụng hoặc chuyển sang lựa chọn khác?",
+            f"2. Khi đánh giá \"{topic}\", bạn ưu tiên yếu tố nào hơn trong thực tế: giá hợp lý, độ ổn định hay sự minh bạch thông tin?",
+            f"3. Hiện tại bạn đang dùng giải pháp thay thế nào và trải nghiệm thực tế khác gì so với \"{topic}\"?",
+        ]
+    return [
+        f"1. What specific friction or hidden cost around \"{topic}\" would make you stop using or switch away from it?",
+        f"2. When evaluating \"{topic}\", which trade-off matters most to you in practice: lower price, higher reliability, or clearer transparency?",
+        f"3. How does your current workaround compare to \"{topic}\" in day-to-day use?",
+    ]
+
+
 def render_research_markdown(brief: dict[str, Any]) -> str:
     """Render a human-readable research-result.md draft from evidence-brief data."""
+    lang = brief.get("locale", {}).get("lang", "en")
+    sentiment = brief.get("sentiment_breakdown", {})
+    counts = sentiment.get("counts", {})
+    pcts = sentiment.get("percentages", {})
     lines: list[str] = [
         f"# Research Result: {brief.get('query', '')}",
         "",
-        f"- **Inferred Locale:** `{brief.get('locale', {}).get('lang', 'en')}` / `{brief.get('locale', {}).get('country', 'US')}`",
+        f"- **Fetched At (UTC):** `{brief.get('fetched_at', '')}`",
+        f"- **Inferred Locale:** `{lang}` / `{brief.get('locale', {}).get('country', 'US')}`",
         f"- **Total Collected Items:** {len(brief.get('items', []))}",
         "",
         "## Platform Coverage Status",
@@ -421,27 +551,43 @@ def render_research_markdown(brief: dict[str, Any]) -> str:
     for platform, status in brief.get("source_status", {}).items():
         lines.append(f"| {platform} | `{status}` |")
 
+    if counts:
+        lines.extend([
+            "",
+            "## Sentiment Breakdown",
+            "",
+            "| Sentiment | Count | Share |",
+            "| :--- | :--- | :--- |",
+            f"| Positive | {counts.get('positive', 0)} | {pcts.get('positive', 0.0)}% |",
+            f"| Negative | {counts.get('negative', 0)} | {pcts.get('negative', 0.0)}% |",
+            f"| Neutral / Mixed | {counts.get('neutral_mixed', 0)} | {pcts.get('neutral_mixed', 0.0)}% |",
+        ])
+
     lines.extend(["", "## Collected Public Discussions & Reviews", ""])
     items = brief.get("items", [])
     if not items:
         lines.append("_No public items were retrieved by the automated fetcher. Run web/browser fallback or trigger the No-Data Decision Gate._")
     else:
         for idx, item in enumerate(items, start=1):
-            lines.append(f"### {idx}. [{item.get('title', 'Untitled')}]({item.get('url', '')}) ({item.get('platform', 'web')})")
+            pub_note = f" | {item['published_at']}" if item.get("published_at") else ""
+            sent_note = f" | `{item['sentiment']}`" if item.get("sentiment") else ""
+            lines.append(f"### {idx}. [{item.get('title', 'Untitled')}]({item.get('url', '')}) ({item.get('platform', 'web')}{pub_note}{sent_note})")
             if item.get("text"):
                 lines.append(f"- **Summary / Excerpt:** {item['text']}")
             for c_idx, comment in enumerate(item.get("comments", []), start=1):
                 lines.append(f"  - Comment {c_idx}: {comment}")
             for tbl in item.get("tables", []):
                 lines.append(f"  - Extracted Table #{tbl.get('table_index')} ({tbl.get('row_count', 0)} rows): headers={', '.join(tbl.get('headers', []))}")
+                preview = _render_table_preview_md(tbl, max_rows=5)
+                if preview:
+                    lines.append("")
+                    lines.extend(preview)
             lines.append("")
 
     lines.extend([
         "## Recommended Follow-up Interview Questions",
         "",
-        "1. What specific friction or hidden cost would make you stop using or switch away from this product/service?",
-        "2. Which trade-off matters most to you in practice: lower price, higher reliability, or clearer transparency?",
-        "3. How does your current workaround compare to the solution described in this survey?",
+        *_generate_followup_questions(str(brief.get("query", "")), str(lang)),
         "",
         "_Note: Review and refine this draft alongside any additional browser/search findings before generating personas._",
         "",
@@ -451,7 +597,8 @@ def render_research_markdown(brief: dict[str, Any]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fetch public social & news discussions for survey grounding.")
-    parser.add_argument("query", nargs="?", default="", help="Search query derived from the survey topic.")
+    parser.add_argument("query", nargs="?", default="", help="Primary search query derived from the survey topic.")
+    parser.add_argument("--extra-query", action="append", default=[], help="Additional research angle query (repeatable).")
     parser.add_argument("--url", action="append", default=[], help="Optional public URL to read directly (repeatable).")
     parser.add_argument("--lang", default="en", help="Inferred survey language code (e.g., en, vi, ja, ko).")
     parser.add_argument("--country", default="", help="Optional 2-letter country code (e.g., US, VN, JP).")
@@ -462,35 +609,45 @@ def main() -> int:
     )
     parser.add_argument("--limit", type=int, default=4, help="Max items per platform.")
     parser.add_argument("--extract-tables", action="store_true", help="Extract structured HTML tables from --url pages.")
+    parser.add_argument("--merge", action="store_true", help="Merge with existing --out-json items and deduplicate by URL.")
     parser.add_argument("--out-json", type=Path, default=Path("evidence-brief.json"), help="Output JSON path.")
     parser.add_argument("--out-md", type=Path, default=Path("research-result.md"), help="Output Markdown path.")
     args = parser.parse_args()
 
-    if not args.query and not args.url:
-        parser.error("Provide a search query or at least one --url.")
+    queries = [q.strip() for q in [args.query, *args.extra_query] if q and q.strip()]
+    if not queries and not args.url:
+        parser.error("Provide a search query, --extra-query, or at least one --url.")
 
     platforms = [p.strip().lower() for p in args.platforms.split(",") if p.strip()]
     all_items: list[dict[str, Any]] = []
     source_status: dict[str, str] = {}
 
-    if args.query:
+    if args.merge and args.out_json.exists():
+        try:
+            prev = json.loads(args.out_json.read_text(encoding="utf-8"))
+            if isinstance(prev.get("items"), list):
+                all_items.extend(prev["items"])
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    for q in queries:
         if "reddit" in platforms:
-            r_items, r_status = fetch_reddit_items(args.query, limit=args.limit)
+            r_items, r_status = fetch_reddit_items(q, limit=args.limit)
             all_items.extend(r_items)
             source_status["reddit"] = r_status
 
         if "youtube" in platforms:
-            y_items, y_status = fetch_youtube_items(args.query, limit=args.limit)
+            y_items, y_status = fetch_youtube_items(q, limit=args.limit)
             all_items.extend(y_items)
             source_status["youtube"] = y_status
 
         if "news" in platforms or "web" in platforms:
-            n_items, n_status = fetch_news_items(args.query, lang=args.lang, country=args.country or None, limit=args.limit)
+            n_items, n_status = fetch_news_items(q, lang=args.lang, country=args.country or None, limit=args.limit)
             all_items.extend(n_items)
             source_status["web_news"] = n_status
 
         if "hn" in platforms or "hackernews" in platforms:
-            h_items, h_status = fetch_hn_items(args.query, limit=args.limit)
+            h_items, h_status = fetch_hn_items(q, limit=args.limit)
             all_items.extend(h_items)
             source_status["hackernews"] = h_status
 
@@ -500,17 +657,29 @@ def main() -> int:
         if d_item:
             all_items.append(d_item)
 
+    deduped_items = deduplicate_items(all_items)
+    sentiment_breakdown = compute_sentiment_breakdown(deduped_items)
+
     brief: dict[str, Any] = {
-        "query": args.query or ", ".join(args.url),
+        "fetched_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "query": " | ".join(queries) if queries else ", ".join(args.url),
+        "queries": queries,
         "locale": {
             "lang": args.lang.lower(),
             "country": (args.country or LOCALE_DEFAULTS.get(args.lang.lower(), ("en-US", "US"))[1]).upper(),
         },
         "source_status": source_status,
-        "items": all_items,
+        "sentiment_breakdown": sentiment_breakdown,
+        "items": deduped_items,
         "sources": [
-            {"title": item.get("title", ""), "platform": item.get("platform", ""), "url": item.get("url", "")}
-            for item in all_items
+            {
+                "title": item.get("title", ""),
+                "platform": item.get("platform", ""),
+                "url": item.get("url", ""),
+                "published_at": item.get("published_at", ""),
+                "sentiment": item.get("sentiment", ""),
+            }
+            for item in deduped_items
             if item.get("url")
         ],
         "segments": [],
