@@ -1,23 +1,8 @@
-# Architecture & Workflow
+# Architecture
 
 `persona-panel-builder` separates deterministic data processing (Python scripts) from qualitative research synthesis and persona reasoning (AI agent instructions).
 
-## 1. Six-Phase Pipeline
-
-```text
-[1. Survey Ingestion] --> [2. Two-Tier Research] --> [3. Persona Panel]
-         |                         |                         |
-  survey-schema.json      evidence-brief.json        persona-panel.json
-                          research-result.md         (validated diversity)
-                                                             |
-[6. Wording Audit] <-- [5. Export / Live Fill] <-- [4. Calibrated Synthesis]
-         |                         |                         |
-  convergence flags       CSV / JSON / .xlsx          responses.json
-```
-
----
-
-## 2. Two-Tier Platform Routing (Phase 2)
+## 1. Two-Tier Platform Routing
 
 1. **Tier 1 - Fixed Global Baseline**:
    - Always queries `web`/`google` (including localized Google News RSS and Wikipedia/census stats), `reddit`, and `youtube` first without waiting for language detection.
@@ -26,9 +11,7 @@
    - Infers target country and language from the survey wording, currency, or place names.
    - Expands to `facebook`, `threads`, `instagram`, `twitter`/`X`, and regional forums (such as VOZ/TinhTe for Vietnam, Xiaohongshu/Bilibili/Zhihu for China, or Naver/Kakao for South Korea) when Tier 1 lacks local depth.
 
----
-
-## 3. Calibration & Anti-Repetition Design (Phases 3-4)
+## 2. Calibration & Anti-Repetition Design
 
 - **Temperament Stratification**: Mirrors real-world complaint ratios (`agreeable`, `neutral_pragmatic`, `demanding`) instead of producing uniformly polite respondents.
 - **Multi-Anchor Rationale-First Scale Calibration**: Writes a 1-sentence internal rationale from `domain_context` and `behavioral_traits`, then maps it against multiple nuance anchors per scale level to prevent level-4 clustering.

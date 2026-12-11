@@ -1,6 +1,4 @@
-# FAQ, Troubleshooting & Ethics
-
-## 1. Common Issues & Solutions
+# FAQ & Troubleshooting
 
 ### `parse_google_form.py` fails with "Could not locate FB_PUBLIC_LOAD_DATA_"
 - **Cause**: The Google Form requires Google Sign-in, restricts access to an organization, or uses a non-standard wrapper.
@@ -16,7 +14,7 @@
 
 ### Do I need to open Chrome DevTools manually for Mode B?
 - **No**. On Antigravity, the built-in Browser Subagent drives Chrome behind the scenes to read the form DOM, fill fields, and advance pages. You only need to use a public `/viewform` URL (never an owner `/edit` URL).
-- On other agents, use a connected browser MCP, or the optional `fill_google_form.py` helper with Playwright and installed Chrome/Edge. See [browser-form-filling.md](../skills/persona-panel-builder/references/browser-form-filling.md).
+- On other agents, use a connected browser MCP, or the optional `fill_google_form.py` helper with Playwright and installed Chrome/Edge. See [browser-form-filling.md](../../skills/persona-panel-builder/references/browser-form-filling.md).
 
 ### Browser initialization fails with Windows error `1920`
 - Reset the host browser runtime once and retry. If it still fails before opening a page, use the optional Playwright helper where execution permissions allow it. This restores the task workflow; it does not repair the host bridge or require changes to Windows security settings.
@@ -41,12 +39,3 @@
 - **Never Third-Party Emails**: The agent never scrapes or reuses real people's email addresses from the internet.
 - **Required Email Text Field (No Google OAuth)**: The agent asks whether you want to supply `N` secondary emails of your own, OR auto-generate synthetic non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam1999@gmail.com` using birth year, date/month, or random digits).
 - **Mandatory Google Account Login ("1 response per person")**: The agent asks you for `N` secondary Gmail accounts and pauses at the sign-in prompt so you can log in manually (it never asks for passwords).
-
----
-
-## 2. Synthetic Data Disclosure & Ethical Boundaries
-
-- **Intended Use**: Questionnaire pre-testing, wording bias detection, UX prototyping, and exploratory consumer research.
-- **Disclosure**: Always label exported files (`research-result.md`, `responses.csv`, `responses.json`, `survey-output.xlsx`) as **Synthetic / AI-Simulated Respondents Grounded in Public Web Research**.
-- **Prohibited Misrepresentation**: Do not submit synthetic responses as human-collected data in formal academic theses, peer-reviewed studies, clinical trials, or IRB-regulated submissions.
-- **Live Form Filling**: Runs sequentially (`1..N`, auto-submitting and closing each tab before opening the next) once confirmed by the user, uses incognito isolation when history is tracked, never uses third-party real emails, and stops immediately if a CAPTCHA or anti-bot gate appears.

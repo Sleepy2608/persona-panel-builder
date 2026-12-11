@@ -130,6 +130,77 @@ def write_csv(
             writer.writerow(row)
 
 
+def build_ab_comparison(
+    summary_a: list[dict[str, Any]],
+    summary_b: list[dict[str, Any]],
+    label_a: str = "Variant A",
+    label_b: str = "Variant B",
+) -> list[dict[str, Any]]:
+    """Compare per-question summary stats between two response sets on the same schema."""
+    map_b = {str(row.get("question_id")): row for row in summary_b}
+    comp_rows: list[dict[str, Any]] = []
+    for row_a in summary_a:
+        qid = str(row_a.get("question_id"))
+        row_b = map_b.get(qid, {})
+        mean_a = row_a.get("mean")
+        mean_b = row_b.get("mean")
+        delta: float | None = None
+        direction = "n/a"
+        if isinstance(mean_a, (int, float)) and isinstance(mean_b, (int, float)):
+            delta = round(float(mean_b) - float(mean_a), 3)
+            if delta > 0.05:
+                direction = f"{label_b} higher (+{delta})"
+            elif delta < -0.05:
+                direction = f"{label_a} higher ({delta})"
+            else:
+                direction = "tie"
+        comp_rows.append({
+            "question_id": qid,
+            "section": row_a.get("section", ""),
+            "type": row_a.get("type", ""),
+            "text": row_a.get("text", ""),
+            "mean_a": mean_a,
+            "mean_b": mean_b,
+            "mean_delta": delta,
+            "direction": direction,
+            "counts_a": row_a.get("discrete_counts", {}),
+            "counts_b": row_b.get("discrete_counts", {}),
+        })
+    return comp_rows
+
+
+def render_ab_comparison_markdown(
+    comparison_rows: list[dict[str, Any]],
+    survey_title: str = "",
+    label_a: str = "Variant A",
+    label_b: str = "Variant B",
+) -> str:
+    """Render an A/B comparison summary as Markdown."""
+    title_suffix = f": {survey_title}" if survey_title else ""
+    lines: list[str] = [
+        f"# A/B Comparison Report{title_suffix}",
+        "",
+        f"> {DISCLOSURE_TEXT}",
+        "",
+        f"- **Baseline:** `{label_a}`",
+        f"- **Challenger:** `{label_b}`",
+        "",
+        "## Question-by-Question Comparison",
+        "",
+        f"| Question | Type | {label_a} Mean | {label_b} Mean | Delta (B - A) | Direction |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for row in comparison_rows:
+        m_a = row["mean_a"] if row["mean_a"] is not None else "-"
+        m_b = row["mean_b"] if row["mean_b"] is not None else "-"
+        d_str = f"{row['mean_delta']:+.3f}" if isinstance(row["mean_delta"], (int, float)) else "-"
+        lines.append(
+            f"| {row['question_id']}: {row['text']} | `{row['type']}` | {m_a} | {m_b} | {d_str} | {row['direction']} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def write_xlsx(
     out_path: Path,
     schema: dict[str, Any],
@@ -137,6 +208,9 @@ def write_xlsx(
     responses: list[dict[str, Any]],
     summary_rows: list[dict[str, Any]],
     evidence: dict[str, Any] | None,
+    comparison_rows: list[dict[str, Any]] | None = None,
+    label_a: str = "Variant A",
+    label_b: str = "Variant B",
 ) -> bool:
     """Write multi-sheet Excel workbook if openpyxl is installed."""
     try:
@@ -250,6 +324,28 @@ def write_xlsx(
             json.dumps(s.get("discrete_counts", {}), ensure_ascii=False),
             json.dumps(s.get("soft_distribution", {}), ensure_ascii=False),
         ])
+
+    # Optional Sheet 5: AB_Comparison
+    if comparison_rows:
+        ws_comp = wb.create_sheet("AB_Comparison")
+        ws_comp.append([
+            "question_id", "section", "type", "text",
+            f"{label_a}_mean", f"{label_b}_mean", "mean_delta", "direction",
+            f"{label_a}_counts", f"{label_b}_counts",
+        ])
+        for c in comparison_rows:
+            ws_comp.append([
+                c.get("question_id", ""),
+                c.get("section", ""),
+                c.get("type", ""),
+                c.get("text", ""),
+                c.get("mean_a", ""),
+                c.get("mean_b", ""),
+                c.get("mean_delta", ""),
+                c.get("direction", ""),
+                json.dumps(c.get("counts_a", {}), ensure_ascii=False),
+                json.dumps(c.get("counts_b", {}), ensure_ascii=False),
+            ])
 
     wb.save(out_path)
     return True
@@ -573,6 +669,9 @@ def main() -> int:
     parser.add_argument("--persona-txt", action="store_true", help="Also generate personas-profile.txt")
     parser.add_argument("--persona-docx", action="store_true", help="Also generate personas-profile.docx (requires python-docx)")
     parser.add_argument("--persona-pdf", action="store_true", help="Also generate personas-profile.pdf (requires reportlab)")
+    parser.add_argument("--compare", type=Path, help="Optional Variant B responses.json for A/B comparison report")
+    parser.add_argument("--label-a", default="Variant A", help="Display label for baseline --responses")
+    parser.add_argument("--label-b", default="Variant B", help="Display label for challenger --compare")
     args = parser.parse_args()
 
     try:
@@ -582,12 +681,20 @@ def main() -> int:
         resp_raw = load_json(args.responses)
         responses = resp_raw.get("responses", resp_raw) if isinstance(resp_raw, dict) else resp_raw
         evidence = load_json(args.evidence) if args.evidence and args.evidence.exists() else None
+        compare_responses: list[dict[str, Any]] | None = None
+        if args.compare:
+            comp_raw = load_json(args.compare)
+            compare_responses = comp_raw.get("responses", comp_raw) if isinstance(comp_raw, dict) else comp_raw
     except (OSError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     summary_rows = build_summary(schema, responses)
+    comparison_rows: list[dict[str, Any]] | None = None
+    if compare_responses is not None:
+        summary_b = build_summary(schema, compare_responses)
+        comparison_rows = build_ab_comparison(summary_rows, summary_b, label_a=args.label_a, label_b=args.label_b)
 
     csv_path = args.out_dir / "responses.csv"
     write_csv(csv_path, schema, personas, responses)
@@ -627,11 +734,28 @@ def main() -> int:
 
     if args.xlsx:
         xlsx_path = args.out_dir / "survey-output.xlsx"
-        created = write_xlsx(xlsx_path, schema, personas, responses, summary_rows, evidence)
+        created = write_xlsx(
+            xlsx_path,
+            schema,
+            personas,
+            responses,
+            summary_rows,
+            evidence,
+            comparison_rows=comparison_rows,
+            label_a=args.label_a,
+            label_b=args.label_b,
+        )
         if created:
             print(f"Exported Excel workbook -> {xlsx_path}")
 
     survey_title = str(schema.get("title", ""))
+    if comparison_rows is not None:
+        comp_path = args.out_dir / "comparison-report.md"
+        comp_path.write_text(
+            render_ab_comparison_markdown(comparison_rows, survey_title=survey_title, label_a=args.label_a, label_b=args.label_b),
+            encoding="utf-8",
+        )
+        print(f"Exported A/B comparison report -> {comp_path}")
     if args.persona_md:
         md_path = args.out_dir / "personas-profile.md"
         md_path.write_text(render_personas_markdown(personas, survey_title=survey_title), encoding="utf-8")
