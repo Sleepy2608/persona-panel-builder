@@ -11,6 +11,7 @@ Each persona in `persona-panel.json` (or `.jsonl`) must contain:
   "id": "p001",
   "display_name": "Minh Nguyen",
   "secondary_display_name": "An Tran",
+  "email": "minhnguyen1997@gmail.com",
   "age": 29,
   "age_band": "26-35",
   "age_group": "Young Adult",
@@ -27,15 +28,27 @@ Each persona in `persona-panel.json` (or `.jsonl`) must contain:
   "answering_guidance": "Rate app reliability moderately (3-4), rate pricing fairness strictly (1-2), and keep open-text feedback blunt (1 sentence).",
   "grounding_refs": [
     "https://reddit.com/r/example/comments/123"
-  ]
+  ],
+  "evidence_snippets": [
+    {
+      "platform": "reddit",
+      "url": "https://reddit.com/r/example/comments/123",
+      "quote": "Surge fees jump 2x whenever it rains even on short trips."
+    }
+  ],
+  "submission_status": "pending",
+  "submitted_at": ""
 }
 ```
 
 ### Field Guidelines
 - `temperament`: Must be one of `agreeable`, `neutral_pragmatic`, or `demanding`. Match the ratio observed in `evidence-brief.json` (typically 10-25% `demanding` in consumer surveys, never 0%).
 - `secondary_display_name`: Optional alternate name when a form requests a respondent name after the initial pilot entries.
+- `email`: Optional secondary email provided by the user, or a user-approved synthetic non-real Gmail derived from the persona's name (`fullname{suffix}@gmail.com`) when a form has a required email text field.
 - `domain_context`: A concrete, topic-specific situation explaining *why* this persona holds their views.
 - `answering_guidance`: Explicit section-level direction so the persona differentiates between survey constructs (e.g., high on UI usability, low on customer support).
+- `grounding_refs` & `evidence_snippets`: Specific source URLs and short supporting quotes from Phase 2 research justifying why this persona holds their stance.
+- `submission_status` & `submitted_at`: Optional Mode B tracking fields (`pending`, `submitted`, `skipped`, `failed`) so sequential `1..N` browser runs can resume cleanly if interrupted.
 
 ---
 

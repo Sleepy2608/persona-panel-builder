@@ -8,6 +8,7 @@
       "id": "p001",
       "display_name": "Alex Rivera",
       "secondary_display_name": "Jordan Kim",
+      "email": "alexrivera1998@gmail.com",
       "age": 28,
       "age_band": "26-35",
       "age_group": "Young Adult",
@@ -24,12 +25,22 @@
       "answering_guidance": "Rate usability favorably (4-5), keep pricing fairness moderate (3-4), write concise practical feedback.",
       "grounding_refs": [
         "https://reddit.com/r/example/comments/101"
-      ]
+      ],
+      "evidence_snippets": [
+        {
+          "platform": "reddit",
+          "url": "https://reddit.com/r/example/comments/101",
+          "quote": "Switched after the annual renewal jumped without warning."
+        }
+      ],
+      "submission_status": "pending",
+      "submitted_at": ""
     },
     {
       "id": "p002",
       "display_name": "Marcus Chen",
       "secondary_display_name": "Devon Patel",
+      "email": "marcuschen1985@gmail.com",
       "age": 41,
       "age_band": "36-45",
       "age_group": "Middle-Aged Adult",
@@ -46,7 +57,16 @@
       "answering_guidance": "Rate pricing and support strictly (1-2), acknowledge core speed if earned (3-4), keep open text direct and critical.",
       "grounding_refs": [
         "https://reddit.com/r/example/comments/202"
-      ]
+      ],
+      "evidence_snippets": [
+        {
+          "platform": "reddit",
+          "url": "https://reddit.com/r/example/comments/202",
+          "quote": "Support took four days to answer a team billing ticket."
+        }
+      ],
+      "submission_status": "pending",
+      "submitted_at": ""
     }
   ]
 }
