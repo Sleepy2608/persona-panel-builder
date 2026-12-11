@@ -204,7 +204,46 @@ class TestValidatePanel(unittest.TestCase):
 
 
 class TestExportResults(unittest.TestCase):
-    """Tests for CSV, JSON, soft distribution, and optional Excel export."""
+    """Tests for CSV, JSON, soft distribution, and optional Excel/persona doc export."""
+
+    def test_persona_md_txt_and_optional_docx_pdf(self) -> None:
+        personas = [
+            {
+                "id": "p001",
+                "display_name": "Alex Rivera",
+                "email": "alex1998@gmail.com",
+                "age": 28,
+                "age_band": "26-35",
+                "gender": "Female",
+                "region": "Austin",
+                "education": "Bachelor",
+                "occupation": "Analyst",
+                "income_bracket": "$70k",
+                "segment_label": "Regular",
+                "temperament": "agreeable",
+                "domain_context": "Daily SaaS user",
+                "behavioral_traits": "Compares alternatives",
+                "answering_guidance": "Rate UX 4-5",
+                "grounding_refs": ["https://reddit.com/r/example/1"],
+                "evidence_snippets": [{"platform": "reddit", "url": "https://reddit.com/r/example/1", "quote": "Good UX"}],
+                "submission_status": "submitted",
+            }
+        ]
+        md = export_results.render_personas_markdown(personas, survey_title="SaaS Survey")
+        self.assertIn("# Persona Profiles: SaaS Survey", md)
+        self.assertIn("Alex Rivera", md)
+        self.assertIn("https://reddit.com/r/example/1", md)
+        self.assertIn("Good UX", md)
+
+        txt = export_results.render_personas_text(personas, survey_title="SaaS Survey")
+        self.assertIn("PERSONA PROFILES: SaaS Survey", txt)
+        self.assertIn("Behavioral Traits: Compares alternatives", txt)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            docx_res = export_results.write_persona_docx(Path(tmp) / "p.docx", personas, "SaaS Survey")
+            pdf_res = export_results.write_persona_pdf(Path(tmp) / "p.pdf", personas, "SaaS Survey")
+            self.assertIsInstance(docx_res, bool)
+            self.assertIsInstance(pdf_res, bool)
 
     def test_export_csv_json_and_optional_xlsx(self) -> None:
         schema = {
@@ -431,6 +470,28 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertIn("2026-12-11T00:00:00+00:00", md)
         self.assertIn("| Tier | Price |", md)
         self.assertIn("app gia re", md)
+
+    def test_redact_pii_masks_emails_and_phones_without_breaking_dates(self) -> None:
+        raw = "Contact user@example.org or +84 912 345 678 on 2026-12-11."
+        cleaned = fetch_social_pulse.redact_pii(raw)
+        self.assertIn("[redacted-email]", cleaned)
+        self.assertIn("[redacted-phone]", cleaned)
+        self.assertIn("2026-12-11", cleaned)
+        self.assertNotIn("user@example.org", cleaned)
+        self.assertNotIn("912 345 678", cleaned)
+
+        scrubbed = fetch_social_pulse.sanitize_items([
+            {
+                "title": "Reach me at bob@domain.com",
+                "text": "Call 0987654321",
+                "comments": ["Mail alice@test.vn"],
+                "tables": [{"table_index": 1, "headers": ["Contact"], "row_count": 1, "rows": [{"Contact": "hr@corp.io"}]}],
+            }
+        ])
+        self.assertEqual(scrubbed[0]["title"], "Reach me at [redacted-email]")
+        self.assertEqual(scrubbed[0]["text"], "Call [redacted-phone]")
+        self.assertEqual(scrubbed[0]["comments"][0], "Mail [redacted-email]")
+        self.assertEqual(scrubbed[0]["tables"][0]["rows"][0]["Contact"], "[redacted-email]")
 
 
 if __name__ == "__main__":

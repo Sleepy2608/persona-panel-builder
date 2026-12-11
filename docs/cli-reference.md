@@ -93,3 +93,7 @@ python skills/persona-panel-builder/scripts/export_results.py \
 | `--evidence` | Optional `evidence-brief.json` for the `Research_Findings` sheet | `None` |
 | `--out-dir` | Output directory | `outputs` |
 | `--xlsx` | Generate `survey-output.xlsx` (requires `openpyxl`) | `False` |
+| `--persona-md` | Generate `personas-profile.md` (persona personality cards & citations) | `False` |
+| `--persona-txt` | Generate `personas-profile.txt` (plain-text persona profiles) | `False` |
+| `--persona-docx` | Generate `personas-profile.docx` (requires `python-docx`) | `False` |
+| `--persona-pdf` | Generate `personas-profile.pdf` (requires `reportlab`) | `False` |

@@ -110,9 +110,12 @@ python scripts/export_results.py \
   --responses responses.json \
   --evidence evidence-brief.json \
   --out-dir ./outputs \
-  --xlsx
+  --xlsx \
+  --persona-md \
+  --persona-txt
 ```
 - Omit `--xlsx` if the user does not need an Excel workbook.
+- Use `--persona-md` (`personas-profile.md`) and `--persona-txt` (`personas-profile.txt`) to export readable persona personality profiles with grounding references; add `--persona-docx` (requires `python-docx`) or `--persona-pdf` (requires `reportlab`) when requested.
 - When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (discrete counts, averages, and **Soft Confidence / Expected Scale Distribution** for small-`N` smoothing).
 
 #### Mode B: Sequential Live Form Filling & Auto-Submit

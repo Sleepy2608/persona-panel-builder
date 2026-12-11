@@ -255,14 +255,165 @@ def write_xlsx(
     return True
 
 
+def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str = "") -> str:
+    """Render grounded persona profiles into a structured Markdown document."""
+    title_suffix = f": {survey_title}" if survey_title else ""
+    lines: list[str] = [
+        f"# Persona Profiles{title_suffix}",
+        "",
+        f"> {DISCLOSURE_TEXT}",
+        "",
+        f"- **Total Personas:** {len(personas)}",
+        "",
+        "## Overview",
+        "",
+        "| ID | Name | Age Band | Gender | Occupation | Segment | Temperament |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for p in personas:
+        lines.append(
+            f"| {p.get('id', '')} | {p.get('display_name', '')} | {p.get('age_band', '')} | "
+            f"{p.get('gender', '')} | {p.get('occupation', '')} | {p.get('segment_label', '')} | "
+            f"`{p.get('temperament', '')}` |"
+        )
+
+    lines.extend(["", "## Detailed Persona Cards", ""])
+    for p in personas:
+        lines.append(f"### {p.get('id', '')}: {p.get('display_name', 'Unnamed')} (`{p.get('temperament', '')}`)")
+        if p.get("email"):
+            lines.append(f"- **Email:** {p.get('email')}")
+        lines.append(
+            f"- **Demographics:** Age {p.get('age', '')} ({p.get('age_band', '')}), "
+            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('education', '')}, "
+            f"{p.get('occupation', '')}, Income: {p.get('income_bracket', '')}"
+        )
+        lines.append(f"- **Segment:** {p.get('segment_label', '')}")
+        lines.append(f"- **Domain Context:** {p.get('domain_context', '')}")
+        lines.append(f"- **Behavioral Traits:** {p.get('behavioral_traits', '')}")
+        lines.append(f"- **Answering Guidance:** {p.get('answering_guidance', '')}")
+        if p.get("submission_status"):
+            lines.append(f"- **Submission Status:** `{p.get('submission_status')}`")
+        refs = p.get("grounding_refs", [])
+        if refs:
+            lines.append("- **Grounding References:**")
+            for ref in refs:
+                lines.append(f"  - {ref}")
+        snippets = p.get("evidence_snippets", [])
+        if snippets:
+            lines.append("- **Evidence Snippets:**")
+            for sn in snippets:
+                if isinstance(sn, dict):
+                    lines.append(f"  - [{sn.get('platform', 'web')}] \"{sn.get('quote', '')}\" ({sn.get('url', '')})")
+                else:
+                    lines.append(f"  - {sn}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def render_personas_text(personas: list[dict[str, Any]], survey_title: str = "") -> str:
+    """Render grounded persona profiles into a clean plain-text document."""
+    header = f"PERSONA PROFILES{': ' + survey_title if survey_title else ''}"
+    lines: list[str] = [
+        header,
+        "=" * len(header),
+        DISCLOSURE_TEXT,
+        f"Total Personas: {len(personas)}",
+        "",
+    ]
+    for p in personas:
+        lines.append(f"[{p.get('id', '')}] {p.get('display_name', 'Unnamed')} ({p.get('temperament', '')})")
+        if p.get("email"):
+            lines.append(f"  Email: {p.get('email')}")
+        lines.append(
+            f"  Demographics: Age {p.get('age', '')} ({p.get('age_band', '')}), "
+            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('occupation', '')}, "
+            f"Income: {p.get('income_bracket', '')}"
+        )
+        lines.append(f"  Segment: {p.get('segment_label', '')}")
+        lines.append(f"  Domain Context: {p.get('domain_context', '')}")
+        lines.append(f"  Behavioral Traits: {p.get('behavioral_traits', '')}")
+        lines.append(f"  Answering Guidance: {p.get('answering_guidance', '')}")
+        refs = p.get("grounding_refs", [])
+        if refs:
+            lines.append(f"  Grounding Refs: {'; '.join(str(r) for r in refs)}")
+        lines.append("-" * 60)
+    return "\n".join(lines) + "\n"
+
+
+def write_persona_docx(out_path: Path, personas: list[dict[str, Any]], survey_title: str = "") -> bool:
+    """Write persona profiles to a .docx file if python-docx is installed."""
+    try:
+        from docx import Document  # type: ignore[import-not-found]
+    except ImportError:
+        print(
+            "WARN: python-docx is not installed; skipped .docx export. Install with: pip install python-docx",
+            file=sys.stderr,
+        )
+        return False
+
+    doc = Document()
+    doc.add_heading(f"Persona Profiles{': ' + survey_title if survey_title else ''}", level=1)
+    doc.add_paragraph(DISCLOSURE_TEXT)
+    for p in personas:
+        doc.add_heading(f"{p.get('id', '')}: {p.get('display_name', 'Unnamed')} ({p.get('temperament', '')})", level=2)
+        if p.get("email"):
+            doc.add_paragraph(f"Email: {p.get('email')}")
+        doc.add_paragraph(
+            f"Demographics: Age {p.get('age', '')} ({p.get('age_band', '')}), "
+            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('occupation', '')}"
+        )
+        doc.add_paragraph(f"Segment: {p.get('segment_label', '')}")
+        doc.add_paragraph(f"Domain Context: {p.get('domain_context', '')}")
+        doc.add_paragraph(f"Behavioral Traits: {p.get('behavioral_traits', '')}")
+        doc.add_paragraph(f"Answering Guidance: {p.get('answering_guidance', '')}")
+        refs = p.get("grounding_refs", [])
+        if refs:
+            doc.add_paragraph(f"Grounding References: {'; '.join(str(r) for r in refs)}")
+    doc.save(out_path)
+    return True
+
+
+def write_persona_pdf(out_path: Path, personas: list[dict[str, Any]], survey_title: str = "") -> bool:
+    """Write persona profiles to a .pdf file if reportlab is installed."""
+    try:
+        from reportlab.lib.pagesizes import letter  # type: ignore[import-not-found]
+        from reportlab.pdfgen import canvas  # type: ignore[import-not-found]
+    except ImportError:
+        print(
+            "WARN: reportlab is not installed; skipped .pdf export. Install with: pip install reportlab",
+            file=sys.stderr,
+        )
+        return False
+
+    c = canvas.Canvas(str(out_path), pagesize=letter)
+    width, height = letter
+    y = height - 48
+    text_lines = render_personas_text(personas, survey_title=survey_title).splitlines()
+    for line in text_lines:
+        # Wrap long lines cleanly at 95 chars for basic PDF readability.
+        chunks = [line[i:i + 95] for i in range(0, len(line), 95)] or [""]
+        for chunk in chunks:
+            if y < 48:
+                c.showPage()
+                y = height - 48
+            c.drawString(42, y, chunk)
+            y -= 14
+    c.save()
+    return True
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Export survey responses to CSV, JSON, summary, and optional Excel.")
+    parser = argparse.ArgumentParser(description="Export survey responses to CSV, JSON, summary, and optional Excel/persona docs.")
     parser.add_argument("--schema", type=Path, required=True, help="Path to survey-schema.json")
     parser.add_argument("--panel", type=Path, required=True, help="Path to persona-panel.json")
     parser.add_argument("--responses", type=Path, required=True, help="Path to responses.json")
     parser.add_argument("--evidence", type=Path, help="Optional path to evidence-brief.json")
     parser.add_argument("--out-dir", type=Path, default=Path("outputs"), help="Output directory")
     parser.add_argument("--xlsx", action="store_true", help="Also generate survey-output.xlsx")
+    parser.add_argument("--persona-md", action="store_true", help="Also generate personas-profile.md")
+    parser.add_argument("--persona-txt", action="store_true", help="Also generate personas-profile.txt")
+    parser.add_argument("--persona-docx", action="store_true", help="Also generate personas-profile.docx (requires python-docx)")
+    parser.add_argument("--persona-pdf", action="store_true", help="Also generate personas-profile.pdf (requires reportlab)")
     args = parser.parse_args()
 
     try:
@@ -320,6 +471,27 @@ def main() -> int:
         created = write_xlsx(xlsx_path, schema, personas, responses, summary_rows, evidence)
         if created:
             print(f"Exported Excel workbook -> {xlsx_path}")
+
+    survey_title = str(schema.get("title", ""))
+    if args.persona_md:
+        md_path = args.out_dir / "personas-profile.md"
+        md_path.write_text(render_personas_markdown(personas, survey_title=survey_title), encoding="utf-8")
+        print(f"Exported persona Markdown -> {md_path}")
+
+    if args.persona_txt:
+        txt_path = args.out_dir / "personas-profile.txt"
+        txt_path.write_text(render_personas_text(personas, survey_title=survey_title), encoding="utf-8")
+        print(f"Exported persona TXT -> {txt_path}")
+
+    if args.persona_docx:
+        docx_path = args.out_dir / "personas-profile.docx"
+        if write_persona_docx(docx_path, personas, survey_title=survey_title):
+            print(f"Exported persona DOCX -> {docx_path}")
+
+    if args.persona_pdf:
+        pdf_path = args.out_dir / "personas-profile.pdf"
+        if write_persona_pdf(pdf_path, personas, survey_title=survey_title):
+            print(f"Exported persona PDF -> {pdf_path}")
 
     print(f"Exported CSV -> {csv_path} and JSON -> {json_path}")
     return 0

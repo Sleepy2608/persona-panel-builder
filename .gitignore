@@ -29,6 +29,24 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
+# Generated survey, persona & research outputs (keep templates/ and tests/ tracked)
+runs/
+outputs/
+survey-schema.json
+evidence-brief.json
+persona-panel.json
+*.jsonl
+responses.csv
+responses.json
+*.xlsx
+research-result.md
+personas-profile.*
+
+# Local secondary email / account lists
+emails*.txt
+gmails*.txt
+accounts.json
+
 # OS & Editor
 .DS_Store
 Thumbs.db
