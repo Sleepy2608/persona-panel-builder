@@ -52,3 +52,30 @@ python skills/persona-panel-builder/scripts/export_results.py \
 | `--compare` | Optional Variant B `responses.json` to generate `comparison-report.md` and `AB_Comparison` sheet | `None` |
 | `--label-a` | Display label for baseline `--responses` | `Variant A` |
 | `--label-b` | Display label for challenger `--compare` | `Variant B` |
+
+---
+
+## 3. `fill_google_form.py`
+
+Fills a public Google Form using optional Playwright and an installed browser. Supports radio, dropdown, checkbox, scale, single-choice grid, short text, and paragraph questions. Unrecognized layouts, branching, or unsupported types require browser inspection. Without `--submit` it saves a preview; with user authorization and `--submit` it sends sequentially and saves explicit confirmations.
+
+```bash
+python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
+  --schema survey-schema.json --panel persona-panel.json \
+  --responses responses.json --run-dir outputs/my-form-run \
+  --channel chrome --submit
+```
+
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `--schema` | Schema including the public HTTPS Google Forms `/viewform` URL | Required |
+| `--panel` | JSON persona list or object with `personas` | Required |
+| `--responses` | JSON response list or object with `responses` | Required |
+| `--run-dir` | Durable log and screenshots; reuse on every resume | Required |
+| `--channel` | `chrome`, `msedge`, or an installed Playwright `chromium` | `chrome` |
+| `--headless` | Run without a visible browser window | `False` |
+| `--submit` | Submit the approved panel rather than previewing | `False` |
+| `--limit` | Maximum unconfirmed personas in this invocation | All remaining |
+| `--delay` | Seconds between sequential submissions | `2.0` |
+
+The helper does not rewrite schema, panel, or response files. Read final statuses from `submission-log.json` before exporting. It refuses changed inputs, concurrent invocations, already-submitted input personas missing from its log, and unresolved `submitting`/`uncertain` attempts. See [browser-form-filling.md](../../skills/persona-panel-builder/references/browser-form-filling.md).

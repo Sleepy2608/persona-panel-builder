@@ -4,10 +4,10 @@ An open-standard AI Agent Skill (`SKILL.md`) for building **evidence-grounded re
 
 ## Key Capabilities
 
-- **Survey Ingestion**: Parses public Google Forms (`parse_google_form.py`) or inspects web forms into a normalized `survey-schema.json`.
+- **Survey Ingestion**: Parses public Google Forms (`parse_google_form.py`), retaining all sections and grid rows with their entry IDs, or inspects web forms into a normalized `survey-schema.json`.
 - **Real-World Grounding (`social-pulse-researcher`)**: Researches actual user reviews, complaints, and sentiment across global platforms (Reddit, YouTube, X/Twitter, Facebook, Google, Web, Instagram, Threads) with automatic country/language inference for regional forums. Exports a human-readable `research-result.md` with recommended follow-up interview questions.
 - **Personality Inference & Anti-Repetition**: Infers `temperament`, `domain_context`, `behavioral_traits`, and `answering_guidance` from research evidence, and enforces **Rationale-First Scale Calibration**, cross-section differentiation, and **Adjacent-Respondent Variance (`X` vs `X-1`)**.
-- **Flexible Export & Optional Browser Mode**: Exports `responses.csv`, `responses.json`, and optional multi-sheet Excel workbooks (`survey-output.xlsx`), or fills public forms via browser subagent with strict CAPTCHA/login hard-stop safeguards.
+- **Flexible Export & Optional Browser Mode**: Exports `responses.csv`, `responses.json`, and optional multi-sheet Excel workbooks (`survey-output.xlsx`), or fills public forms through connected browser tools or `fill_google_form.py` (optional Playwright). Browser mode keeps a durable confirmation log, skips confirmed personas on resume, and stops on uncertain submissions, CAPTCHA or login/access gates.
 
 ## Repository Layout
 
@@ -17,19 +17,22 @@ persona-panel-builder/
 ├── .gitignore
 ├── README.md
 ├── tests/
-│   └── test_skill_scripts.py
+│   ├── test_skill_scripts.py
+│   └── test_form_filling.py
 └── skills/
     └── persona-panel-builder/
         ├── SKILL.md
         ├── scripts/
         │   ├── fetch_social_pulse.py
         │   ├── parse_google_form.py
+        │   ├── fill_google_form.py
         │   ├── validate_panel.py
         │   └── export_results.py
         ├── references/
         │   ├── social-pulse-researcher.md
         │   ├── research-playbook.md
         │   ├── persona-schema.md
+        │   ├── browser-form-filling.md
         │   └── ethics-and-limits.md
         └── templates/
             ├── survey-schema.template.json
@@ -76,6 +79,17 @@ python skills/persona-panel-builder/scripts/export_results.py \
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+Opt-in browser regression tests serve a local form fixture and make no live Google Form submissions:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+# Set PERSONA_BROWSER_TESTS=1 and PERSONA_BROWSER_CHANNEL=chromium in your shell.
+python -m unittest discover -s tests -p test_form_filling.py -v
+```
+
+See [CLI reference](./docs/cli-reference.md#5-fill_google_formpy) for the live browser helper and [browser recovery guide](./skills/persona-panel-builder/references/browser-form-filling.md) for Windows startup errors, Unicode controls and resume rules.
 
 ## Documentation
 

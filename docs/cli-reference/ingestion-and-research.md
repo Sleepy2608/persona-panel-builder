@@ -6,7 +6,7 @@ Scripts live in `skills/persona-panel-builder/scripts/` and run with Python 3.10
 
 ## 1. `parse_google_form.py`
 
-Extracts questions, sections, required flags, options, and scale labels from a public Google Form URL (or local HTML file).
+Extracts questions, sections, required flags, options, scale labels, and every grid row's label, entry ID, required flag, and options from a public Google Form URL (or local HTML file). Grid answers use an object mapping row labels to choices; re-parse old first-row-only schemas before live filling.
 
 ```bash
 python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json

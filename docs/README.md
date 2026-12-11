@@ -18,7 +18,7 @@ Welcome to the documentation for **persona-panel-builder**, an open-standard AI 
 
 ### 4. CLI Reference (`cli-reference/`)
 - [Ingestion & Research Scripts](./cli-reference/ingestion-and-research.md) - Flags and examples for `parse_google_form.py` and `fetch_social_pulse.py`.
-- [Validation & Export Scripts](./cli-reference/validation-and-export.md) - Flags and examples for `validate_panel.py` and `export_results.py` (`--xlsx`, `--persona-*`, `--compare`).
+- [Validation, Export & Form Filling Scripts](./cli-reference/validation-and-export.md) - Flags and examples for `validate_panel.py`, `export_results.py` (`--xlsx`, `--persona-*`, `--compare`), and `fill_google_form.py`.
 
 ### 5. FAQ & Ethics (`faq-and-ethics/`)
 - [FAQ & Troubleshooting](./faq-and-ethics/faq-and-troubleshooting.md) - Common errors, DevTools/Mode B questions, sequential tabs, and Gmail rules.

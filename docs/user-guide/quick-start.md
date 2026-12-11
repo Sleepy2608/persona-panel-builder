@@ -30,4 +30,24 @@ This guide walks through typical ways to use `persona-panel-builder` with your A
 5. **Persona Panel & Validation**: Generates `N` distinct personas (`temperament`, `domain_context`, `behavioral_traits`, `answering_guidance`, `grounding_refs`, `evidence_snippets`) and validates diversity with `validate_panel.py`.
 6. **Export or Sequential Live Form Submission**:
    - **Mode A (Default when live filling is not requested)**: Generates `responses.csv`, `responses.json`, optional `survey-output.xlsx`, persona profiles (`personas-profile.md`/`.txt`/`.docx`/`.pdf`), and A/B comparison reports (`comparison-report.md`).
-   - **Mode B (Confirmed Live Form Filling)**: Once you confirm all settings, the browser subagent (built into Antigravity; requires a browser MCP server on other agents) processes **1 persona at a time** (`1..N`): opens a fresh tab (using incognito/clean session isolation when the form tracks Gmail/session history), fills all answers for Persona `i`, clicks **Submit ("Gui" / "Submit")** automatically, closes that tab, and opens a fresh tab for Persona `i + 1`. Stops immediately on the active tab if a CAPTCHA or mandatory login wall appears so you can handle it yourself without losing progress.
+   - **Mode B (Confirmed Live Form Filling)**: Once the URL, count, and settings are confirmed, process **1 persona at a time** (`1..N`) with the connected browser subagent or the optional Playwright helper. Save submission state before clicking **Submit ("Gui" / "Submit")**, verify confirmation, and close the persona's isolated context before opening the next. Reuse the same `--run-dir` when resuming; confirmed personas are skipped and uncertain submissions stop the run. Stop immediately on CAPTCHA, mandatory login, or access/rate-limit gates.
+
+---
+
+## 3. Reusable Browser Filling and Resume
+
+The optional helper uses installed Chrome in an isolated context. After the user has approved the target URL, count, personas, and sending:
+
+```bash
+python -m pip install playwright
+python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
+  --schema survey-schema.json --panel persona-panel.json \
+  --responses responses.json --run-dir outputs/my-form-run \
+  --channel chrome --submit
+```
+
+Add `--headless` for background execution, or `--limit 1` to process the next persona only. Repeat the command with the same run directory to resume. Without `--submit`, it fills and saves a preview without sending. Inputs stay unchanged; `submission-log.json` is the authoritative status record. Copy confirmed statuses from that log into export copies when needed.
+
+For grid questions, the parser retains each row's `text`, `entry_id`, `required` flag, and options. A grid answer is an object mapping row labels to option text, for example `{"Parser": "4 - Very Good", "Browser": "2 - Fair"}`. Re-parse old schemas that only contain the first row's entry ID.
+
+Read [browser-form-filling.md](../../skills/persona-panel-builder/references/browser-form-filling.md) for supported types, browser startup recovery, and uncertain-submission handling. Browser tooling can still fail because of host/runtime or access restrictions; the helper stops with evidence rather than silently duplicating a response.

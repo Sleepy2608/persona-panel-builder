@@ -20,7 +20,7 @@ Create realistic, evidence-backed respondent panels and survey datasets grounded
 ## Inputs to Confirm
 
 Gather or infer these inputs from the user request (or run Phase 1.5 Interactive Brainstorm after scanning the form if unspecified):
-- **Survey source**: A public Google Form URL (`/viewform`), another survey URL, or a pasted list of questions/sections.
+- **Survey source**: A public Google Form URL (`/viewform`), another survey URL, or a pasted list of questions/sections. When the user says the link is in the project, search README, docs and project files before asking them for it; distinguish a documented sandbox from example placeholders.
 - **Sample size (`N`)**: Number of respondent personas to generate/submit (ask in Phase 1.5 if unspecified; default `10` only when the user asks to proceed with defaults).
 - **Temperament & target audience**: Desired attitude mix (positive, critical, neutral, or full spectrum) and demographic focus (age, occupation, gender, location).
 - **Email handling (when form requires email)**: User-provided `N` secondary emails, or user-approved synthetic persona-name emails (`fullname{suffix}@gmail.com`) for plain email text fields.
@@ -40,9 +40,10 @@ Always scan **every question across all sections/pages** of the form before runn
    ```bash
    python scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
    ```
-2. If `parse_google_form.py` reports a private, multi-page, or JS-only form (or if the survey is on another platform such as Typeform or Microsoft Forms), inspect the entire form read-only across all sections with the browser subagent and map every question to [survey-schema.template.json](./templates/survey-schema.template.json).
+2. The parser reads section breaks from public Google Forms, including multi-page forms. If extraction fails, types are unsupported, or branching differs from the schema, inspect the entire form read-only with the connected browser and map every question to [survey-schema.template.json](./templates/survey-schema.template.json).
 3. If the user pastes questions directly in chat, normalize all of them into `survey-schema.json` with `question_id`, `section`, `text`, `type`, `required`, `polarity`, and `options`.
 4. Check during the scan whether the form includes a required Email field, records per-account history, or requires Google Sign-in.
+5. Grid questions must include every row's label, `entry_id`, `required` flag and options. Answers map row labels to choices; never represent a grid as only its first entry. An optional Google sign-in banner for saving progress does not itself require login.
 
 ### Phase 1.5: Interactive Parameter Brainstorm (`/grill-me` Style)
 
@@ -56,7 +57,7 @@ After completing the full question scan in Phase 1, if the user has not yet spec
      - Supply `N` secondary Gmail addresses of their own, OR
      - Have the agent auto-generate synthetic, non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam{suffix}@gmail.com`, where `{suffix}` is birth year, birth date/month, or a random number).
    - If the form enforces **Google Account Sign-in**, inform the user that `N` secondary Gmail accounts will be needed (and never harvest or reuse third-party emails from the web).
-5. Wait for the user's confirmation of these parameters before proceeding.
+5. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
 
 ### Phase 2: Real-World Grounding (`search_web` + `social-pulse-researcher`)
 
@@ -120,7 +121,7 @@ python scripts/export_results.py \
 - When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (plus `AB_Comparison` when `--compare` is used).
 
 #### Mode B: Sequential Live Form Filling & Auto-Submit
-1. Read [ethics-and-limits.md](./references/ethics-and-limits.md) before touching any live form.
+1. Read [ethics-and-limits.md](./references/ethics-and-limits.md) and [browser-form-filling.md](./references/browser-form-filling.md) before live form filling. The latter covers browser startup recovery, optional Playwright execution, Unicode labels and durable submission tracking.
 2. **User-Aligned Execution**: Because personas and responses are grounded in real researched data (or an explicitly confirmed fallback), execute the user's requested form-filling workflow directly once all parameters are confirmed. Do not refuse or substitute a dry-run unless a technical hard stop occurs.
 3. **Sequential 1-by-1 Tab Lifecycle (`1..N`)**: Once the user confirms `N`, target URL, and persona settings, launch the browser subagent and process **strictly one persona at a time**:
    - **Persona 1**: Open a fresh browser tab to the survey URL -> fill every question across all pages for Persona 1 -> click **Submit ("Gui" / "Submit")** automatically (unless the user explicitly asked to pause before Submit) -> verify submission confirmation -> **close the tab**.
@@ -132,6 +133,8 @@ python scripts/export_results.py \
    - **Plain Required Email Field**: Use either the `N` secondary emails provided by the user, or (when confirmed by the user) auto-generated non-real Gmail strings derived from each persona's ASCII-normalized name plus a suffix such as birth year, date/month, or random digits (e.g., `nguyenlehuytam1999@gmail.com`).
    - **Mandatory Google Account Login**: If the form forces Google OAuth Sign-in ("1 response per person"), ask the user to provide/use `N` secondary Gmail accounts and pause on the active tab when login is required so the user can sign in themselves. Never ask for passwords.
 6. **Hard Stop Rules**: Immediately stop on the active tab and notify the user if any CAPTCHA or anti-bot verification challenge appears. Never attempt to bypass anti-bot gates.
+7. **Reusable Browser Helper**: For public Google Forms with supported question types, use `scripts/fill_google_form.py` when a connected browser cannot complete the task and local Playwright is available. Pass `--submit` once live submission is authorized; omit it only for a requested pre-submit preview or a local test. Reuse the same `--run-dir` for the whole panel and every resume. The helper leaves inputs unchanged and records statuses in `submission-log.json`; use that ledger when exporting final statuses.
+8. **No Blind Retry After Submit**: Save `submitting` before clicking. Require explicit confirmation, preserve text/screenshots, then mark `submitted`. Skip confirmed personas on resume. If a click may have reached the server but confirmation is unavailable, mark `uncertain` and reconcile evidence before any retry. Do not regenerate the panel, erase its ledger, or open a new run directory to resend it.
 
 ### Phase 6: Verification, Wording Audit & Traceability
 
