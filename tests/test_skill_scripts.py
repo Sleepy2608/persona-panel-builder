@@ -68,6 +68,31 @@ class TestParseGoogleForm(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_google_form.extract_fb_public_load_data("<html><body>Login required</body></html>")
 
+    def test_checkbox_and_dropdown_questions(self) -> None:
+        mock_payload = [
+            None,
+            [
+                "Preferences",
+                [
+                    [10, "Select channels", None, 4, [[201, [["Reddit"], ["YouTube"], ["X"]], 1]]],
+                    [11, "Region", None, 3, [[202, [["North"], ["South"]], 0]]],
+                ],
+                None, None, None, None, None, None,
+                "Channel Survey",
+            ],
+        ]
+        html = f"<html><script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(mock_payload)};</script></html>"
+        payload = parse_google_form.extract_fb_public_load_data(html)
+        schema = parse_google_form.parse_form_payload(payload, source_url="https://example.com/form2")
+        questions = schema["sections"][0]["questions"]
+
+        self.assertEqual(questions[0]["type"], "checkbox")
+        self.assertTrue(questions[0]["required"])
+        self.assertEqual(questions[0]["options"], ["Reddit", "YouTube", "X"])
+        self.assertEqual(questions[1]["type"], "dropdown")
+        self.assertFalse(questions[1]["required"])
+        self.assertEqual(questions[1]["options"], ["North", "South"])
+
 
 class TestValidatePanel(unittest.TestCase):
     """Tests for persona panel validation, X vs X-1 variance, and wording audit."""
@@ -126,6 +151,57 @@ class TestValidatePanel(unittest.TestCase):
         self.assertTrue(any("X vs X-1" in w for w in warnings))
         self.assertTrue(any("Wording audit" in w for w in warnings))
 
+    def test_panel_errors_and_jsonl_loading(self) -> None:
+        personas = self._sample_personas()
+        broken = [
+            personas[0],
+            {
+                "id": "p001",
+                "display_name": "Clone",
+                "age": 30,
+                "age_band": "26-35",
+                "gender": "Male",
+                "temperament": "demanding",
+                "domain_context": "Test",
+                "behavioral_traits": "Values speed and simple UI",
+                "answering_guidance": "Strict",
+                "grounding_refs": [],
+            },
+            {"id": "p003"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            jsonl_path = Path(tmp) / "panel.jsonl"
+            jsonl_path.write_text("\n".join(json.dumps(p) for p in broken) + "\n", encoding="utf-8")
+            loaded = validate_panel.load_records(jsonl_path, "personas")
+
+        errors, warnings = validate_panel.validate_panel(loaded, expected_count=2)
+        self.assertTrue(any("Expected 2 personas, found 3." in e for e in errors))
+        self.assertTrue(any("Duplicate persona id: p001" in e for e in errors))
+        self.assertTrue(any("duplicates behavioral_traits" in e for e in errors))
+        self.assertTrue(any("missing fields" in e for e in errors))
+        self.assertTrue(any("no grounding_refs" in w for w in warnings))
+
+    def test_missing_required_response_and_neutrality_warning(self) -> None:
+        schema = {
+            "sections": [
+                {
+                    "section_id": "Q",
+                    "title": "Main",
+                    "questions": [
+                        {"question_id": "Q1", "type": "scale", "required": True},
+                        {"question_id": "Q2", "type": "radio", "required": True},
+                    ],
+                }
+            ]
+        }
+        responses = [
+            {"persona_id": "p001", "answers": {"Q1": 3, "Q2": ""}},
+            {"persona_id": "p002", "answers": {"Q1": 4, "Q2": "Yes"}},
+        ]
+        errors, warnings = validate_panel.validate_responses(self._sample_personas(), responses, schema)
+        self.assertTrue(any("missing required answer for Q2" in e for e in errors))
+        self.assertTrue(any("neutral-midpoint ratio" in w for w in warnings))
+
 
 class TestExportResults(unittest.TestCase):
     """Tests for CSV, JSON, soft distribution, and optional Excel export."""
@@ -176,6 +252,39 @@ class TestExportResults(unittest.TestCase):
             )
             if xlsx_ok:
                 self.assertTrue((out_dir / "survey-output.xlsx").exists())
+
+    def test_checkbox_and_dropdown_summary_and_csv_joining(self) -> None:
+        schema = {
+            "survey_id": "test-002",
+            "sections": [
+                {
+                    "section_id": "Q",
+                    "title": "Channels",
+                    "questions": [
+                        {"question_id": "Q1", "type": "checkbox", "text": "Apps used"},
+                        {"question_id": "Q2", "type": "dropdown", "text": "City"},
+                    ],
+                }
+            ],
+        }
+        personas = [
+            {"id": "p001", "display_name": "Alex", "age_band": "26-35", "gender": "Female", "region": "Austin", "temperament": "agreeable", "segment_label": "A"},
+            {"id": "p002", "display_name": "Sam", "age_band": "36-45", "gender": "Male", "region": "Boston", "temperament": "demanding", "segment_label": "B"},
+        ]
+        responses = [
+            {"persona_id": "p001", "answers": {"Q1": ["Reddit", "YouTube"], "Q2": "Austin"}},
+            {"persona_id": "p002", "answers": {"Q1": ["Reddit"], "Q2": "Boston"}},
+        ]
+        summary = export_results.build_summary(schema, responses)
+        self.assertEqual(summary[0]["discrete_counts"], {"Reddit": 2, "YouTube": 1})
+        self.assertEqual(summary[1]["discrete_counts"], {"Austin": 1, "Boston": 1})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "responses.csv"
+            export_results.write_csv(csv_path, schema, personas, responses)
+            csv_text = csv_path.read_text(encoding="utf-8-sig")
+            self.assertIn("Reddit; YouTube", csv_text)
+            self.assertIn("Boston", csv_text)
 
 
 class TestFetchSocialPulse(unittest.TestCase):
