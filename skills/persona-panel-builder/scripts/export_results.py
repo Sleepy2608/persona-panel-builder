@@ -94,11 +94,14 @@ def write_csv(
     headers = [
         "persona_id",
         "display_name",
+        "email",
         "age_band",
         "gender",
         "region",
         "temperament",
         "segment_label",
+        "grounding_refs",
+        "submission_status",
         *q_ids,
     ]
     with out_path.open("w", encoding="utf-8-sig", newline="") as handle:
@@ -108,14 +111,18 @@ def write_csv(
             pid = str(resp.get("persona_id", ""))
             p = persona_map.get(pid, {})
             ans = resp.get("answers", {})
+            refs = p.get("grounding_refs", [])
             row: dict[str, Any] = {
                 "persona_id": pid,
                 "display_name": p.get("display_name", ""),
+                "email": p.get("email", ""),
                 "age_band": p.get("age_band", ""),
                 "gender": p.get("gender", ""),
                 "region": p.get("region", ""),
                 "temperament": p.get("temperament", ""),
                 "segment_label": p.get("segment_label", ""),
+                "grounding_refs": "; ".join(str(x) for x in refs) if isinstance(refs, list) else str(refs),
+                "submission_status": p.get("submission_status", resp.get("submission_status", "")),
             }
             for qid in q_ids:
                 val = ans.get(qid, "")
@@ -175,9 +182,10 @@ def write_xlsx(
     # Sheet 2: Personas
     ws_personas = wb.create_sheet("Personas")
     p_headers = [
-        "id", "display_name", "age", "age_band", "gender", "region",
+        "id", "display_name", "email", "age", "age_band", "gender", "region",
         "occupation", "income_bracket", "segment_label", "temperament",
         "domain_context", "behavioral_traits", "answering_guidance",
+        "grounding_refs", "evidence_snippets", "submission_status", "submitted_at",
     ]
     ws_personas.append(p_headers)
     for p in personas:
@@ -246,15 +254,31 @@ def main() -> int:
     csv_path = args.out_dir / "responses.csv"
     write_csv(csv_path, schema, personas, responses)
 
+    persona_map = {str(p.get("id")): p for p in personas}
+    enriched_responses: list[dict[str, Any]] = []
+    for resp in responses:
+        pid = str(resp.get("persona_id", ""))
+        p = persona_map.get(pid, {})
+        item = dict(resp)
+        if "email" not in item and p.get("email"):
+            item["email"] = p.get("email", "")
+        if "grounding_refs" not in item:
+            item["grounding_refs"] = p.get("grounding_refs", [])
+        if "evidence_snippets" not in item and p.get("evidence_snippets"):
+            item["evidence_snippets"] = p.get("evidence_snippets", [])
+        if "submission_status" not in item and p.get("submission_status"):
+            item["submission_status"] = p.get("submission_status", "")
+        enriched_responses.append(item)
+
     json_path = args.out_dir / "responses.json"
     json_path.write_text(
         json.dumps(
             {
                 "disclosure": DISCLOSURE_TEXT,
                 "survey_id": schema.get("survey_id", ""),
-                "response_count": len(responses),
+                "response_count": len(enriched_responses),
                 "summary": summary_rows,
-                "responses": responses,
+                "responses": enriched_responses,
             },
             indent=2,
             ensure_ascii=False,
