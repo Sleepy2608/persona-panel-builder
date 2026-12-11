@@ -65,6 +65,33 @@ jobs:
           print('SKILL.md frontmatter, links, and formatting validated.')
           "
 
+      - name: Prevent accidental commit of live run outputs or email lists
+        run: |
+          python - <<'EOF'
+          import pathlib
+          forbidden_names = {
+              'survey-schema.json', 'evidence-brief.json', 'persona-panel.json',
+              'responses.csv', 'responses.json', 'research-result.md', 'accounts.json',
+          }
+          forbidden_suffixes = {'.xlsx', '.jsonl'}
+          found = []
+          for p in pathlib.Path('.').rglob('*'):
+              if not p.is_file():
+                  continue
+              if '.git' in p.parts or 'templates' in p.parts or 'tests' in p.parts:
+                  continue
+              if (
+                  p.name in forbidden_names
+                  or p.suffix.lower() in forbidden_suffixes
+                  or p.name.startswith('personas-profile.')
+                  or p.name.startswith('emails')
+                  or p.name.startswith('gmails')
+              ):
+                  found.append(str(p))
+          assert not found, f'Live run outputs or local email lists must not be committed: {found}'
+          print('No live run outputs or email lists committed.')
+          EOF
+
       - name: Run public unit test suite
         run: python -m unittest discover -s tests -v
 
