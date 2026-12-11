@@ -14,6 +14,10 @@
 - **Cause**: The target platform returned HTTP 401/403/429 or requires JavaScript rendering.
 - **Fix**: Keep the results already gathered from other Tier 1/Tier 2 sources and use `search_web` (`site:...`) or the browser subagent for public threads. Never attempt to bypass CAPTCHAs or login walls.
 
+### Do I need to open Chrome DevTools manually for Mode B?
+- **No**. On Antigravity, the built-in Browser Subagent drives Chrome behind the scenes to read the form DOM, fill fields, and advance pages. You only need to use a public `/viewform` URL (never an owner `/edit` URL).
+- If you run this skill on another coding agent without a built-in browser subagent, attach a browser MCP (such as Chrome DevTools MCP or Playwright MCP) to enable Mode B.
+
 ### What happens if no real-world data is found online?
 - By design, the skill stops at the **No-Data Decision Gate** and asks whether you want to:
   1. Fill using percentage weights (`%`),

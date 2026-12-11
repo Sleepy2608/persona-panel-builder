@@ -7,6 +7,9 @@
   ```bash
   pip install openpyxl
   ```
+- **Optional Browser Automation (Mode B - Live Form Filling)**:
+  - **Antigravity**: Works out of the box via the built-in Browser Subagent (users do not need to open F12/DevTools manually).
+  - **Other Agents (Claude Code, Cursor, Codex, etc.)**: Enable a browser MCP server (such as Chrome DevTools MCP or Playwright MCP) if you want live form filling. **Mode A** (CSV, JSON, and Excel export) works on all agents with zero browser setup.
 
 ---
 
