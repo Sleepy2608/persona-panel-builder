@@ -245,6 +245,31 @@ class TestExportResults(unittest.TestCase):
             self.assertIsInstance(docx_res, bool)
             self.assertIsInstance(pdf_res, bool)
 
+    def test_ab_comparison_report_and_xlsx(self) -> None:
+        schema = {
+            "title": "Pricing A/B",
+            "sections": [
+                {
+                    "section_id": "Q",
+                    "title": "Value",
+                    "questions": [
+                        {"question_id": "Q1", "type": "scale", "scale_min": 1, "scale_max": 5, "text": "Fair price"},
+                    ],
+                }
+            ],
+        }
+        sum_a = export_results.build_summary(schema, [{"persona_id": "p001", "answers": {"Q1": 2}}, {"persona_id": "p002", "answers": {"Q1": 3}}])
+        sum_b = export_results.build_summary(schema, [{"persona_id": "p001", "answers": {"Q1": 4}}, {"persona_id": "p002", "answers": {"Q1": 5}}])
+        comp = export_results.build_ab_comparison(sum_a, sum_b, label_a="Plan A", label_b="Plan B")
+        self.assertEqual(comp[0]["mean_a"], 2.5)
+        self.assertEqual(comp[0]["mean_b"], 4.5)
+        self.assertEqual(comp[0]["mean_delta"], 2.0)
+        self.assertIn("Plan B higher", comp[0]["direction"])
+
+        md = export_results.render_ab_comparison_markdown(comp, survey_title="Pricing A/B", label_a="Plan A", label_b="Plan B")
+        self.assertIn("# A/B Comparison Report: Pricing A/B", md)
+        self.assertIn("+2.000", md)
+
     def test_export_csv_json_and_optional_xlsx(self) -> None:
         schema = {
             "survey_id": "test-001",
