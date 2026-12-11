@@ -204,7 +204,46 @@ class TestValidatePanel(unittest.TestCase):
 
 
 class TestExportResults(unittest.TestCase):
-    """Tests for CSV, JSON, soft distribution, and optional Excel export."""
+    """Tests for CSV, JSON, soft distribution, and optional Excel/persona doc export."""
+
+    def test_persona_md_txt_and_optional_docx_pdf(self) -> None:
+        personas = [
+            {
+                "id": "p001",
+                "display_name": "Alex Rivera",
+                "email": "alex1998@gmail.com",
+                "age": 28,
+                "age_band": "26-35",
+                "gender": "Female",
+                "region": "Austin",
+                "education": "Bachelor",
+                "occupation": "Analyst",
+                "income_bracket": "$70k",
+                "segment_label": "Regular",
+                "temperament": "agreeable",
+                "domain_context": "Daily SaaS user",
+                "behavioral_traits": "Compares alternatives",
+                "answering_guidance": "Rate UX 4-5",
+                "grounding_refs": ["https://reddit.com/r/example/1"],
+                "evidence_snippets": [{"platform": "reddit", "url": "https://reddit.com/r/example/1", "quote": "Good UX"}],
+                "submission_status": "submitted",
+            }
+        ]
+        md = export_results.render_personas_markdown(personas, survey_title="SaaS Survey")
+        self.assertIn("# Persona Profiles: SaaS Survey", md)
+        self.assertIn("Alex Rivera", md)
+        self.assertIn("https://reddit.com/r/example/1", md)
+        self.assertIn("Good UX", md)
+
+        txt = export_results.render_personas_text(personas, survey_title="SaaS Survey")
+        self.assertIn("PERSONA PROFILES: SaaS Survey", txt)
+        self.assertIn("Behavioral Traits: Compares alternatives", txt)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            docx_res = export_results.write_persona_docx(Path(tmp) / "p.docx", personas, "SaaS Survey")
+            pdf_res = export_results.write_persona_pdf(Path(tmp) / "p.pdf", personas, "SaaS Survey")
+            self.assertIsInstance(docx_res, bool)
+            self.assertIsInstance(pdf_res, bool)
 
     def test_export_csv_json_and_optional_xlsx(self) -> None:
         schema = {
