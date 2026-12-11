@@ -224,12 +224,16 @@ class TestExportResults(unittest.TestCase):
             {
                 "id": "p001",
                 "display_name": "Alex",
+                "email": "alex1998@gmail.com",
                 "age": 28,
                 "age_band": "26-35",
                 "gender": "Female",
                 "region": "Austin",
                 "temperament": "agreeable",
                 "segment_label": "Regular",
+                "grounding_refs": ["https://reddit.com/r/example/1"],
+                "evidence_snippets": [{"platform": "reddit", "url": "https://reddit.com/r/example/1", "quote": "Fair pricing"}],
+                "submission_status": "submitted",
             }
         ]
         responses = [{"persona_id": "p001", "answers": {"Q1": 4, "Q2": "Works well overall."}}]
@@ -239,8 +243,13 @@ class TestExportResults(unittest.TestCase):
             out_dir = Path(tmp)
             summary = export_results.build_summary(schema, responses)
             self.assertIn("4", summary[0]["soft_distribution"])
-            export_results.write_csv(out_dir / "responses.csv", schema, personas, responses)
-            self.assertTrue((out_dir / "responses.csv").exists())
+            csv_path = out_dir / "responses.csv"
+            export_results.write_csv(csv_path, schema, personas, responses)
+            self.assertTrue(csv_path.exists())
+            csv_text = csv_path.read_text(encoding="utf-8-sig")
+            self.assertIn("alex1998@gmail.com", csv_text)
+            self.assertIn("https://reddit.com/r/example/1", csv_text)
+            self.assertIn("submitted", csv_text)
 
             xlsx_ok = export_results.write_xlsx(
                 out_dir / "survey-output.xlsx",
@@ -389,6 +398,39 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertEqual(tables[0]["headers"], ["Region", "Share"])
         self.assertEqual(tables[0]["row_count"], 2)
         self.assertEqual(tables[0]["rows"][0], {"Region": "North", "Share": "45%"})
+
+    def test_deduplicate_sentiment_and_table_markdown_preview(self) -> None:
+        items = [
+            {"title": "App A", "url": "https://reddit.com/r/a/1/", "platform": "reddit", "text": "Great and reliable", "comments": ["Love it"]},
+            {"title": "App A dup", "url": "https://reddit.com/r/a/1", "platform": "reddit", "text": "Great", "comments": ["Smooth"]},
+            {
+                "title": "App B",
+                "url": "https://example.com/b",
+                "platform": "web_page",
+                "text": "Overpriced and broken",
+                "comments": [],
+                "tables": [{"table_index": 1, "headers": ["Tier", "Price"], "row_count": 1, "rows": [{"Tier": "Pro", "Price": "$20"}]}],
+            },
+        ]
+        deduped = fetch_social_pulse.deduplicate_items(items)
+        self.assertEqual(len(deduped), 2)
+        self.assertEqual(deduped[0]["comments"], ["Love it", "Smooth"])
+
+        breakdown = fetch_social_pulse.compute_sentiment_breakdown(deduped)
+        self.assertEqual(breakdown["counts"]["positive"], 1)
+        self.assertEqual(breakdown["counts"]["negative"], 1)
+
+        md = fetch_social_pulse.render_research_markdown({
+            "fetched_at": "2026-12-11T00:00:00+00:00",
+            "query": "app gia re",
+            "locale": {"lang": "vi", "country": "VN"},
+            "source_status": {"reddit": "ok"},
+            "sentiment_breakdown": breakdown,
+            "items": deduped,
+        })
+        self.assertIn("2026-12-11T00:00:00+00:00", md)
+        self.assertIn("| Tier | Price |", md)
+        self.assertIn("app gia re", md)
 
 
 if __name__ == "__main__":

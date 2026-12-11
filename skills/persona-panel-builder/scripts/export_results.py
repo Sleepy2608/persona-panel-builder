@@ -94,11 +94,14 @@ def write_csv(
     headers = [
         "persona_id",
         "display_name",
+        "email",
         "age_band",
         "gender",
         "region",
         "temperament",
         "segment_label",
+        "grounding_refs",
+        "submission_status",
         *q_ids,
     ]
     with out_path.open("w", encoding="utf-8-sig", newline="") as handle:
@@ -108,14 +111,18 @@ def write_csv(
             pid = str(resp.get("persona_id", ""))
             p = persona_map.get(pid, {})
             ans = resp.get("answers", {})
+            refs = p.get("grounding_refs", [])
             row: dict[str, Any] = {
                 "persona_id": pid,
                 "display_name": p.get("display_name", ""),
+                "email": p.get("email", ""),
                 "age_band": p.get("age_band", ""),
                 "gender": p.get("gender", ""),
                 "region": p.get("region", ""),
                 "temperament": p.get("temperament", ""),
                 "segment_label": p.get("segment_label", ""),
+                "grounding_refs": "; ".join(str(x) for x in refs) if isinstance(refs, list) else str(refs),
+                "submission_status": p.get("submission_status", resp.get("submission_status", "")),
             }
             for qid in q_ids:
                 val = ans.get(qid, "")
@@ -147,9 +154,28 @@ def write_xlsx(
     ws_research = wb.active
     ws_research.title = "Research_Findings"
     ws_research.append(["Disclosure", DISCLOSURE_TEXT])
+    if evidence and evidence.get("fetched_at"):
+        ws_research.append(["Fetched At (UTC)", evidence.get("fetched_at", "")])
     ws_research.append([])
-    ws_research.append(["Type", "Label / Title", "Share / Sentiment", "Details / URL"])
+    ws_research.append(["Type", "Label / Title", "Share / Sentiment / Date", "Details / URL"])
     if evidence:
+        sentiment = evidence.get("sentiment_breakdown", {})
+        counts = sentiment.get("counts", {})
+        pcts = sentiment.get("percentages", {})
+        if counts:
+            ws_research.append([
+                "Sentiment",
+                "Overall Breakdown",
+                f"pos={pcts.get('positive', 0)}% | neg={pcts.get('negative', 0)}% | neutral={pcts.get('neutral_mixed', 0)}%",
+                json.dumps(counts, ensure_ascii=False),
+            ])
+        for theme in evidence.get("key_themes", []):
+            ws_research.append([
+                "Theme",
+                theme.get("name", theme) if isinstance(theme, dict) else str(theme),
+                theme.get("sentiment", "") if isinstance(theme, dict) else "",
+                theme.get("summary", "") if isinstance(theme, dict) else "",
+            ])
         for seg in evidence.get("segments", []):
             ws_research.append([
                 "Segment",
@@ -158,23 +184,40 @@ def write_xlsx(
                 seg.get("core_stance", ""),
             ])
         for src in evidence.get("sources", []):
+            meta_parts = [p for p in [src.get("platform", ""), src.get("sentiment", ""), src.get("published_at", "")] if p]
             ws_research.append([
                 "Source",
                 src.get("title", ""),
-                src.get("platform", ""),
+                " | ".join(meta_parts),
                 src.get("url", ""),
             ])
+        for item in evidence.get("items", []):
+            for tbl in item.get("tables", []):
+                ws_research.append([
+                    "Table",
+                    f"{item.get('title', 'Web Table')} (#{tbl.get('table_index', 1)})",
+                    f"{tbl.get('row_count', 0)} rows",
+                    ", ".join(str(h) for h in tbl.get("headers", [])),
+                ])
+
+    def _excel_cell(val: Any) -> Any:
+        if isinstance(val, list):
+            return "; ".join(str(x) for x in val)
+        if isinstance(val, dict):
+            return json.dumps(val, ensure_ascii=False)
+        return val
 
     # Sheet 2: Personas
     ws_personas = wb.create_sheet("Personas")
     p_headers = [
-        "id", "display_name", "age", "age_band", "gender", "region",
+        "id", "display_name", "email", "age", "age_band", "gender", "region",
         "occupation", "income_bracket", "segment_label", "temperament",
         "domain_context", "behavioral_traits", "answering_guidance",
+        "grounding_refs", "evidence_snippets", "submission_status", "submitted_at",
     ]
     ws_personas.append(p_headers)
     for p in personas:
-        ws_personas.append([p.get(h, "") for h in p_headers])
+        ws_personas.append([_excel_cell(p.get(h, "")) for h in p_headers])
 
     # Sheet 3: Survey_Responses
     ws_resp = wb.create_sheet("Survey_Responses")
@@ -188,12 +231,7 @@ def write_xlsx(
         ans = r.get("answers", {})
         ws_resp.append([
             r.get("persona_id", ""),
-            *[
-                "; ".join(str(x) for x in ans.get(qid, ""))
-                if isinstance(ans.get(qid), list)
-                else ans.get(qid, "")
-                for qid in q_ids
-            ],
+            *[_excel_cell(ans.get(qid, "")) for qid in q_ids],
         ])
 
     # Sheet 4: Summary_Stats
@@ -244,15 +282,31 @@ def main() -> int:
     csv_path = args.out_dir / "responses.csv"
     write_csv(csv_path, schema, personas, responses)
 
+    persona_map = {str(p.get("id")): p for p in personas}
+    enriched_responses: list[dict[str, Any]] = []
+    for resp in responses:
+        pid = str(resp.get("persona_id", ""))
+        p = persona_map.get(pid, {})
+        item = dict(resp)
+        if "email" not in item and p.get("email"):
+            item["email"] = p.get("email", "")
+        if "grounding_refs" not in item:
+            item["grounding_refs"] = p.get("grounding_refs", [])
+        if "evidence_snippets" not in item and p.get("evidence_snippets"):
+            item["evidence_snippets"] = p.get("evidence_snippets", [])
+        if "submission_status" not in item and p.get("submission_status"):
+            item["submission_status"] = p.get("submission_status", "")
+        enriched_responses.append(item)
+
     json_path = args.out_dir / "responses.json"
     json_path.write_text(
         json.dumps(
             {
                 "disclosure": DISCLOSURE_TEXT,
                 "survey_id": schema.get("survey_id", ""),
-                "response_count": len(responses),
+                "response_count": len(enriched_responses),
                 "summary": summary_rows,
-                "responses": responses,
+                "responses": enriched_responses,
             },
             indent=2,
             ensure_ascii=False,
