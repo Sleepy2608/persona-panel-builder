@@ -119,6 +119,26 @@ def parse_form_payload(payload: list[Any], source_url: str = "") -> dict[str, An
             "options": options,
         }
 
+        if q_type == "grid":
+            # Each row has its own entry ID and required flag, not just the first.
+            q_obj["rows"] = []
+            for block in answer_blocks:
+                if not isinstance(block, list) or len(block) < 4:
+                    raise ValueError(f"Malformed grid row in {item_title!r}; inspect the form manually.")
+                labels = block[3] if isinstance(block[3], list) else []
+                if block[0] is None or not labels or not str(labels[0]).strip():
+                    raise ValueError(f"Missing grid row label or entry ID in {item_title!r}.")
+                row_options = [str(o[0]) for o in (block[1] or []) if isinstance(o, list) and o and o[0] is not None]
+                q_obj["rows"].append({
+                    "text": str(labels[0]),
+                    "entry_id": f"entry.{block[0]}",
+                    "required": bool(block[2]),
+                    "options": row_options,
+                })
+            if not q_obj["rows"]:
+                raise ValueError(f"Grid {item_title!r} has no rows; inspect the form manually.")
+            q_obj["required"] = any(row["required"] for row in q_obj["rows"])
+
         if q_type == "scale" and options:
             numeric_opts = [int(o) for o in options if o.lstrip("-").isdigit()]
             if numeric_opts:

@@ -9,7 +9,7 @@
   ```
 - **Optional Browser Automation (Mode B - Live Form Filling)**:
   - **Antigravity**: Works out of the box via the built-in Browser Subagent (users do not need to open F12/DevTools manually).
-  - **Other Agents (Claude Code, Cursor, Codex, etc.)**: Enable a browser MCP server (such as Chrome DevTools MCP or Playwright MCP) if you want live form filling. **Mode A** (CSV, JSON, and Excel export) works on all agents with zero browser setup.
+  - **Other Agents (Claude Code, Cursor, Codex, etc.)**: Use an available browser MCP server (such as Chrome DevTools MCP or Playwright MCP), or install optional `playwright` with `python -m pip install playwright` and run `scripts/fill_google_form.py --channel chrome` with installed Chrome (`msedge` for Edge). For `--channel chromium`, install a Playwright browser with `python -m playwright install chromium` if needed. **Mode A** (CSV, JSON, and Excel export) needs no browser setup. See [CLI reference](./cli-reference.md#5-fill_google_formpy).
 
 ---
 

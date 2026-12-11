@@ -97,11 +97,13 @@ def validate_responses(
     persona_map = {str(p.get("id")): p for p in personas}
     scale_questions: list[str] = []
     required_questions: list[str] = []
+    question_map: dict[str, dict[str, Any]] = {}
 
     if schema:
         for sec in schema.get("sections", []):
             for q in sec.get("questions", []):
                 qid = str(q.get("question_id"))
+                question_map[qid] = q
                 if q.get("required"):
                     required_questions.append(qid)
                 if q.get("type") == "scale":
@@ -111,9 +113,13 @@ def validate_responses(
     prev_pid: str | None = None
     neutral_count = 0
     total_scale_answers = 0
+    seen_responses: set[str] = set()
 
     for row in responses:
         pid = str(row.get("persona_id", ""))
+        if pid in seen_responses:
+            errors.append(f"Duplicate response for persona_id: {pid}")
+        seen_responses.add(pid)
         if pid not in persona_map:
             errors.append(f"Response references unknown persona_id: {pid}")
         answers = row.get("answers", {})
@@ -123,8 +129,37 @@ def validate_responses(
 
         for req_id in required_questions:
             val = answers.get(req_id)
-            if val is None or val == "" or val == []:
+            if val is None or val == "" or val == [] or val == {}:
                 errors.append(f"Persona {pid} missing required answer for {req_id}.")
+
+        for qid, q in question_map.items():
+            if q.get("type") != "grid":
+                continue
+            rows = q.get("rows", [])
+            if not rows:
+                errors.append(f"Grid {qid} has no row metadata; re-parse the form before filling.")
+                continue
+            val = answers.get(qid)
+            if val in (None, "", {}) and not q.get("required"):
+                continue
+            if not isinstance(val, dict):
+                errors.append(f"Persona {pid} grid {qid} must map row labels to choices.")
+                continue
+            labels = [r["text"] for r in rows]
+            if len(set(labels)) != len(labels):
+                errors.append(f"Grid {qid} has duplicate row labels; inspect the schema manually.")
+            for label in set(val) - set(labels):
+                errors.append(f"Persona {pid} grid {qid} has unknown row: {label}")
+            for grid_row in rows:
+                label = grid_row["text"]
+                choice = val.get(label)
+                if choice is None or choice == "":
+                    if grid_row.get("required", q.get("required", False)):
+                        errors.append(f"Persona {pid} grid {qid} missing required row: {label}")
+                    continue
+                allowed = grid_row.get("options", q.get("options", []))
+                if not isinstance(choice, str) or (allowed and choice not in allowed):
+                    errors.append(f"Persona {pid} grid {qid} has invalid choice for row: {label}")
 
         if scale_questions:
             vec = tuple(answers.get(qid) for qid in scale_questions)

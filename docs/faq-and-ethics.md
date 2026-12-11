@@ -16,7 +16,16 @@
 
 ### Do I need to open Chrome DevTools manually for Mode B?
 - **No**. On Antigravity, the built-in Browser Subagent drives Chrome behind the scenes to read the form DOM, fill fields, and advance pages. You only need to use a public `/viewform` URL (never an owner `/edit` URL).
-- If you run this skill on another coding agent without a built-in browser subagent, attach a browser MCP (such as Chrome DevTools MCP or Playwright MCP) to enable Mode B.
+- On other agents, use a connected browser MCP, or the optional `fill_google_form.py` helper with Playwright and installed Chrome/Edge. See [browser-form-filling.md](../skills/persona-panel-builder/references/browser-form-filling.md).
+
+### Browser initialization fails with Windows error `1920`
+- Reset the host browser runtime once and retry. If it still fails before opening a page, use the optional Playwright helper where execution permissions allow it. This restores the task workflow; it does not repair the host bridge or require changes to Windows security settings.
+
+### Dropdown, Vietnamese Submit label, or confirmation wait fails
+- Use visible dropdown clones and wait for the bound input value; wait for checkbox/radio state updates rather than reading immediately. Normalize Vietnamese text with NFC, and guard `document.body` while navigation is in progress. These behaviors are implemented in the helper and covered by local browser fixtures.
+
+### A timeout occurred after Submit. Can I run it again?
+- Keep the same run directory. Inspect the saved text, screenshot and URL for that exact attempt. A recorded-response confirmation can reconcile it as `submitted`; otherwise keep `uncertain` and stop. The helper never automatically resends uncertain submissions and skips confirmed ones on resume. HTTP 200 or a `formResponse` URL alone is insufficient proof.
 
 ### What happens if no real-world data is found online?
 - By design, the skill stops at the **No-Data Decision Gate** and asks whether you want to:

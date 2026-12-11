@@ -6,7 +6,7 @@ All helper scripts live in `skills/persona-panel-builder/scripts/` and run with 
 
 ## 1. `parse_google_form.py`
 
-Extracts questions, sections, required flags, options, and scale labels from a public Google Form URL (or local HTML file).
+Extracts questions, sections, required flags, options, scale labels, and every grid row's label, entry ID, required flag and options from a public Google Form URL (or local HTML file). Grid answers use an object mapping row labels to choices; re-parse old first-row-only schemas before live filling.
 
 ```bash
 python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
@@ -97,3 +97,30 @@ python skills/persona-panel-builder/scripts/export_results.py \
 | `--persona-txt` | Generate `personas-profile.txt` (plain-text persona profiles) | `False` |
 | `--persona-docx` | Generate `personas-profile.docx` (requires `python-docx`) | `False` |
 | `--persona-pdf` | Generate `personas-profile.pdf` (requires `reportlab`) | `False` |
+
+---
+
+## 5. `fill_google_form.py`
+
+Fills a public Google Form using optional Playwright and an installed browser. The helper supports radio, dropdown, checkbox, scale, single-choice grid, short text and paragraph questions. Unrecognized layouts, branching or unsupported types require browser inspection. Without `--submit` it saves a preview; with user authorization and `--submit` it sends sequentially and saves explicit confirmations.
+
+```bash
+python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
+  --schema survey-schema.json --panel persona-panel.json \
+  --responses responses.json --run-dir outputs/my-form-run \
+  --channel chrome --submit
+```
+
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `--schema` | Schema including the public HTTPS Google Forms `/viewform` URL | Required |
+| `--panel` | JSON persona list or object with `personas` | Required |
+| `--responses` | JSON response list or object with `responses` | Required |
+| `--run-dir` | Durable log and screenshots; reuse on every resume | Required |
+| `--channel` | `chrome`, `msedge`, or an installed Playwright `chromium` | `chrome` |
+| `--headless` | Run without a visible browser window | `False` |
+| `--submit` | Submit the approved panel rather than previewing | `False` |
+| `--limit` | Maximum unconfirmed personas in this invocation | All remaining |
+| `--delay` | Seconds between sequential submissions | `2.0` |
+
+The helper does not rewrite schema, panel or response files. Read final statuses from `submission-log.json` before exporting. It refuses changed inputs, concurrent invocations, already-submitted input personas missing from its log, and unresolved `submitting`/`uncertain` attempts. Preserve the log and reconcile evidence instead of using a new directory to resend the same panel. See [browser recovery and DOM details](../skills/persona-panel-builder/references/browser-form-filling.md).
