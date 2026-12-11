@@ -65,15 +65,16 @@ jobs:
           print('SKILL.md frontmatter, links, and formatting validated.')
           "
 
-      - name: Prevent accidental commit of live run outputs or email lists
+      - name: Prevent accidental commit of live run outputs, secrets, or email lists
         run: |
           python - <<'EOF'
           import pathlib
           forbidden_names = {
               'survey-schema.json', 'evidence-brief.json', 'persona-panel.json',
               'responses.csv', 'responses.json', 'research-result.md', 'accounts.json',
+              '.env', 'cookies.json', 'auth.json',
           }
-          forbidden_suffixes = {'.xlsx', '.jsonl'}
+          forbidden_suffixes = {'.xlsx', '.jsonl', '.pem', '.key'}
           found = []
           for p in pathlib.Path('.').rglob('*'):
               if not p.is_file():
@@ -81,15 +82,17 @@ jobs:
               if '.git' in p.parts or 'templates' in p.parts or 'tests' in p.parts:
                   continue
               if (
-                  p.name in forbidden_names
+                  '.personal' in p.parts
+                  or p.name in forbidden_names
+                  or (p.name.startswith('.env.') and p.name != '.env.example')
                   or p.suffix.lower() in forbidden_suffixes
                   or p.name.startswith('personas-profile.')
                   or p.name.startswith('emails')
                   or p.name.startswith('gmails')
               ):
                   found.append(str(p))
-          assert not found, f'Live run outputs or local email lists must not be committed: {found}'
-          print('No live run outputs or email lists committed.')
+          assert not found, f'Live run outputs, secrets, or email lists must not be committed: {found}'
+          print('No live run outputs, secrets, or email lists committed.')
           EOF
 
       - name: Run public unit test suite
@@ -124,8 +127,8 @@ jobs:
               resp_file.write_text(json.dumps({'responses': [{'persona_id': 'p001', 'answers': {'Q1': 4, 'Q2': 'Good'}}, {'persona_id': 'p002', 'answers': {'Q1': 2, 'Q2': 'Too pricey'}}]}), encoding='utf-8')
               subprocess.run(['python', str(skill_dir / 'scripts/validate_panel.py'), '--panel', str(panel_file), '--expected-count', '2', '--responses', str(resp_file), '--schema', str(schema_file)], check=True)
               out_dir = tmp_path / 'out'
-              subprocess.run(['python', str(skill_dir / 'scripts/export_results.py'), '--schema', str(schema_file), '--panel', str(panel_file), '--responses', str(resp_file), '--out-dir', str(out_dir), '--xlsx'], check=True)
-              for f in ['responses.csv', 'responses.json', 'survey-output.xlsx']:
+              subprocess.run(['python', str(skill_dir / 'scripts/export_results.py'), '--schema', str(schema_file), '--panel', str(panel_file), '--responses', str(resp_file), '--out-dir', str(out_dir), '--xlsx', '--persona-md', '--persona-txt'], check=True)
+              for f in ['responses.csv', 'responses.json', 'survey-output.xlsx', 'personas-profile.md', 'personas-profile.txt']:
                   assert (out_dir / f).exists(), f'Missing output: {f}'
           print('End-to-end CI smoke test passed.')
           EOF
