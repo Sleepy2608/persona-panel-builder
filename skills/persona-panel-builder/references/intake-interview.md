@@ -2,6 +2,16 @@
 
 Use these questions right after scanning the full survey in Phase 1 whenever the user has not already specified respondent count, sentiment balance, or audience details. Ask only what is still missing, in plain language that matches the user's language.
 
+## Pre-Interview: Infer Survey Framing & Recommend Defaults
+
+Before asking, inspect the scanned questions in `survey-schema.json` to infer what kind of survey it is, then lead each question with a concrete `(Recommended)` default so the user can approve quickly or adjust:
+
+| Inferred Survey Type | Suggested Sentiment Mix (Pos / Neutral / Neg) | Suggested Sample Size (`N`) |
+| :--- | :--- | :--- |
+| **Service / Product Satisfaction (UX, travel, ESG, post-use)** | `65%` positive / `20%` neutral / `15%` critical | `10-15` (quick pilot) or `30` (3-4 segments) |
+| **New Concept, Pricing, or Market Entry** | `35%` positive / `35%` neutral-pragmatic / `30%` skeptical | `30` (baseline) or `50` (A/B or multi-region) |
+| **Pain-Point, Churn, or Complaint Audit** | `25%` positive / `25%` neutral / `50%` critical | `15-30` (focused issue discovery) |
+
 ## Core Questions
 
 1. **How many respondents (`N`) should we generate or submit?**

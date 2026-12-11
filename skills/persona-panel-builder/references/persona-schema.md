@@ -23,6 +23,9 @@ Each persona in `persona-panel.json` (or `.jsonl`) must contain:
   "income_bracket": "10-20M VND/month",
   "segment_label": "Pragmatic Daily Commuter",
   "temperament": "demanding",
+  "decision_driver": "price_first",
+  "response_style": "skeptical_blunt",
+  "prior_experience": "heavy_user",
   "domain_context": "Uses ride-hailing 4 times/week; recently frustrated by surge pricing during rain.",
   "behavioral_traits": "Price-sensitive on surcharges, reads terms carefully, values punctuality over loyalty perks.",
   "answering_guidance": "Rate app reliability moderately (3-4), rate pricing fairness strictly (1-2), and keep open-text feedback blunt (1 sentence).",
@@ -43,6 +46,9 @@ Each persona in `persona-panel.json` (or `.jsonl`) must contain:
 
 ### Field Guidelines
 - `temperament`: Must be one of `agreeable`, `neutral_pragmatic`, or `demanding`. Match the ratio observed in `evidence-brief.json` (typically 10-25% `demanding` in consumer surveys, never 0%).
+- `decision_driver`: Primary factor shaping trade-offs (`price_first`, `quality_first`, `convenience_first`, or `trust_ethics_first`). Helps two respondents with similar demographics answer differently on price vs. quality items.
+- `response_style`: Natural form-taking tone (`terse_casual`, `thoughtful_detailed`, or `skeptical_blunt`) controlling open-text length and directness.
+- `prior_experience`: Familiarity with the topic (`heavy_user`, `occasional_user`, `churned_or_skeptic`, or `first_timer`).
 - `secondary_display_name`: Optional alternate name when a form requests a respondent name after the initial pilot entries.
 - `email`: Optional secondary email provided by the user, or a user-approved synthetic non-real Gmail derived from the persona's name (`fullname{suffix}@gmail.com`) when a form has a required email text field.
 - `domain_context`: A concrete, topic-specific situation explaining *why* this persona holds their views.
