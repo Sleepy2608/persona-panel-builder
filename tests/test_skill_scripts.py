@@ -519,5 +519,37 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertEqual(scrubbed[0]["tables"][0]["rows"][0]["Contact"], "[redacted-email]")
 
 
+class TestPlanPanelQuotas(unittest.TestCase):
+    """Tests for deterministic temperament and segment quota planning."""
+
+    def test_recommended_post_budget_and_quota_allocation(self) -> None:
+        plan_panel_quotas = load_module("plan_panel_quotas", "plan_panel_quotas.py")
+        self.assertEqual(plan_panel_quotas.recommended_post_budget(4), 12)
+        self.assertEqual(plan_panel_quotas.recommended_post_budget(15), 30)
+        self.assertEqual(plan_panel_quotas.recommended_post_budget(50), 40)
+
+        evidence = {
+            "sentiment_breakdown": {"percentages": {"positive": 60.0, "neutral_mixed": 20.0, "negative": 20.0}},
+            "segments": [
+                {"label": "Students", "share_pct": 35, "typical_temperament": "demanding"},
+                {"label": "Professionals", "share_pct": 65, "typical_temperament": "agreeable"},
+            ],
+            "items": [{"url": f"https://example.com/{i}"} for i in range(15)],
+        }
+        plan = plan_panel_quotas.plan_quotas(evidence, count=20)
+        self.assertEqual(sum(plan["temperament_quotas"].values()), 20)
+        self.assertEqual(plan["temperament_quotas"]["demanding"], 4)
+        self.assertEqual(sum(s["count"] for s in plan["segment_quotas"]), 20)
+        self.assertEqual(plan["evidence_audit"]["coverage_status"], "sufficient")
+
+    def test_demanding_floor_enforced_when_negative_is_zero(self) -> None:
+        plan_panel_quotas = load_module("plan_panel_quotas", "plan_panel_quotas.py")
+        evidence = {"sentiment_breakdown": {"percentages": {"positive": 100.0, "neutral_mixed": 0.0, "negative": 0.0}}, "items": []}
+        plan = plan_panel_quotas.plan_quotas(evidence, count=10)
+        self.assertEqual(sum(plan["temperament_quotas"].values()), 10)
+        self.assertGreaterEqual(plan["temperament_quotas"]["demanding"], 1)
+        self.assertEqual(plan["evidence_audit"]["coverage_status"], "thin")
+
+
 if __name__ == "__main__":
     unittest.main()
