@@ -471,6 +471,15 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertIn("| Tier | Price |", md)
         self.assertIn("app gia re", md)
 
+    def test_redact_pii_masks_emails_and_phones_without_breaking_dates(self) -> None:
+        raw = "Contact user@example.org or +84 912 345 678 on 2026-12-11."
+        cleaned = fetch_social_pulse.redact_pii(raw)
+        self.assertIn("[redacted-email]", cleaned)
+        self.assertIn("[redacted-phone]", cleaned)
+        self.assertIn("2026-12-11", cleaned)
+        self.assertNotIn("user@example.org", cleaned)
+        self.assertNotIn("912 345 678", cleaned)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -57,6 +57,42 @@ def strip_html_text(raw_html: str, max_chars: int = 1200) -> str:
     return cleaned[:max_chars]
 
 
+EMAIL_PII_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
+PHONE_PII_RE = re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{7,}\d)(?!\d)")
+
+
+def redact_pii(text: str) -> str:
+    """Mask accidental email addresses and 9+ digit phone numbers in scraped text."""
+    if not text:
+        return text
+    masked = EMAIL_PII_RE.sub("[redacted-email]", text)
+
+    def _mask_phone(match: re.Match[str]) -> str:
+        candidate = match.group(0)
+        digit_count = sum(ch.isdigit() for ch in candidate)
+        # Require >= 9 digits so dates like 2026-12-11 (8 digits) are preserved.
+        return "[redacted-phone]" if digit_count >= 9 else candidate
+
+    return PHONE_PII_RE.sub(_mask_phone, masked)
+
+
+def sanitize_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Redact accidental PII across title, text, comments, and table cells."""
+    for item in items:
+        if item.get("title"):
+            item["title"] = redact_pii(str(item["title"]))
+        if item.get("text"):
+            item["text"] = redact_pii(str(item["text"]))
+        if isinstance(item.get("comments"), list):
+            item["comments"] = [redact_pii(str(c)) for c in item["comments"]]
+        if isinstance(item.get("tables"), list):
+            for tbl in item["tables"]:
+                for row in tbl.get("rows", []):
+                    for k, v in list(row.items()):
+                        row[k] = redact_pii(str(v))
+    return items
+
+
 def _utc_to_date(ts: Any) -> str:
     """Convert a Unix timestamp to YYYY-MM-DD UTC string if valid."""
     try:
@@ -657,7 +693,7 @@ def main() -> int:
         if d_item:
             all_items.append(d_item)
 
-    deduped_items = deduplicate_items(all_items)
+    deduped_items = sanitize_items(deduplicate_items(all_items))
     sentiment_breakdown = compute_sentiment_breakdown(deduped_items)
 
     brief: dict[str, Any] = {
