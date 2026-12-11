@@ -46,7 +46,16 @@ python skills/persona-panel-builder/scripts/fetch_social_pulse.py \
 | `--lang` | Inferred language code (`en`, `vi`, `ja`, `ko`, `zh`, `th`, `id`) | `en` |
 | `--country` | Optional 2-letter country code (`US`, `VN`, `JP`, `KR`, etc.) | Inferred from `--lang` |
 | `--platforms` | Comma-separated sources: `reddit,youtube,news,hn` | `reddit,youtube,news` |
-| `--limit` | Max items per platform | `4` |
+| `--limit` | Max items per platform per page | `4` |
+| `--pages` | Number of Reddit search pages to paginate | `1` |
+| `--time-filter` | Reddit time window (`all`, `year`, `month`, `week`) | `all` |
+| `--comments-per-post` | Number of Reddit threads to fetch top comments for | `3` |
+| `--yt-transcripts` | Number of YouTube videos to fetch caption transcripts for | `2` |
+| `--delay` | Polite delay in seconds between requests (`0` to disable) | `1.0` |
+| `--min-text-len` | Drop empty/stub items shorter than N chars with 0 comments/tables | `0` |
+| `--max-age-days` | Drop items older than N days when `published_at` is known (`0` = off) | `0` |
+| `--include-promo` | Keep sponsored/promo/affiliate items instead of filtering them | `False` |
+| `--schema` | Optional `survey-schema.json` to compute per-section coverage gaps | `None` |
 | `--extract-tables` | Parse structured HTML `<table>` data from `--url` pages | `False` |
 | `--merge` | Merge with existing `--out-json` items and deduplicate by URL | `False` |
 | `--out-json` | Output JSON path | `evidence-brief.json` |
