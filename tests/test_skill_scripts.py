@@ -518,6 +518,84 @@ class TestFetchSocialPulse(unittest.TestCase):
         self.assertEqual(scrubbed[0]["comments"][0], "Mail [redacted-email]")
         self.assertEqual(scrubbed[0]["tables"][0]["rows"][0]["Contact"], "[redacted-email]")
 
+    def test_main_html_extraction_and_negation_sentiment(self) -> None:
+        raw_html = (
+            "<html><body><nav>Home Pricing Login Sign Up Menu Links</nav>"
+            "<article><p>Real user review: the checkout experience is smooth and transparent "
+            "compared to older tools we tried last year.</p></article>"
+            "<footer>Copyright 2026</footer></body></html>"
+        )
+        extracted = fetch_social_pulse.extract_main_html_text(raw_html, max_chars=400)
+        self.assertIn("Real user review", extracted)
+        self.assertNotIn("Home Pricing Login", extracted)
+        self.assertNotIn("Copyright 2026", extracted)
+
+        self.assertEqual(
+            fetch_social_pulse.classify_item_sentiment({"title": "Not worth it", "text": "Service is not reliable", "comments": []}),
+            "negative",
+        )
+        self.assertEqual(
+            fetch_social_pulse.classify_item_sentiment({"title": "Đánh giá", "text": "Không tốt chút nào", "comments": []}),
+            "negative",
+        )
+        self.assertEqual(
+            fetch_social_pulse.classify_item_sentiment({"title": "Giá", "text": "Không đắt và rất nhanh", "comments": []}),
+            "positive",
+        )
+
+    def test_promo_stale_stub_filtering_section_coverage_and_corroboration(self) -> None:
+        from datetime import datetime, timezone
+
+        now = datetime(2026, 12, 12, tzinfo=timezone.utc)
+        raw_items = [
+            {"platform": "reddit", "title": "Use code SAVE20", "text": "Sponsored review with affiliate link", "published_at": "2026-11-01", "comments": []},
+            {"platform": "reddit", "title": "Stub", "text": "short", "published_at": "2026-11-01", "comments": []},
+            {"platform": "reddit", "title": "Old post", "text": "Pricing felt fair back in 2020 with lots of text here.", "published_at": "2020-01-10", "comments": []},
+            {"platform": "reddit", "title": "Pricing review", "text": "Pricing surge during peak hours feels frustrating and slow.", "published_at": "2026-10-01", "score": 120, "comments": ["Agree on surge pricing"]},
+            {"platform": "youtube", "title": "Honest video review", "text": "Surge pricing and slow checkout support frustrated commuters.", "published_at": "2026-11-15", "score": 50, "comments": []},
+        ]
+        kept, stats = fetch_social_pulse.filter_and_score_items(
+            raw_items,
+            min_text_len=20,
+            max_age_days=365,
+            exclude_promo=True,
+            now=now,
+        )
+        self.assertEqual(stats, {"promo": 1, "short_stub": 1, "stale": 1})
+        self.assertEqual(len(kept), 2)
+        self.assertGreater(kept[0]["weight"], 1.0)
+
+        schema = {
+            "sections": [
+                {"section_id": "S1", "title": "Pricing", "questions": [{"text": "How fair is surge pricing?"}]},
+                {"section_id": "S2", "title": "Privacy", "questions": [{"text": "Do you trust data encryption?"}]},
+            ]
+        }
+        cov = fetch_social_pulse.analyze_section_coverage(kept, schema)
+        self.assertEqual(cov["missing_sections"], ["S2"])
+        self.assertEqual(kept[0]["matched_sections"], ["S1"])
+
+        corroborated = fetch_social_pulse.compute_corroborated_themes(kept, min_platforms=2)
+        terms = [c["term"] for c in corroborated]
+        self.assertIn("pricing", terms)
+        self.assertIn("surge", terms)
+
+        breakdown = fetch_social_pulse.compute_sentiment_breakdown(kept)
+        self.assertIn("weighted_percentages", breakdown)
+        md = fetch_social_pulse.render_research_markdown({
+            "fetched_at": "2026-12-12T00:00:00+00:00",
+            "query": "ride app",
+            "locale": {"lang": "en", "country": "US"},
+            "source_status": {"reddit": "ok", "youtube": "ok"},
+            "sentiment_breakdown": breakdown,
+            "corroborated_themes": corroborated,
+            "section_coverage": cov,
+            "items": kept,
+        })
+        self.assertIn("## Cross-Source Corroborated Themes", md)
+        self.assertIn("## Survey Section Coverage", md)
+        self.assertIn("Coverage Gap Warning", md)
+
 
 class TestPlanPanelQuotas(unittest.TestCase):
     """Tests for deterministic temperament and segment quota planning."""
