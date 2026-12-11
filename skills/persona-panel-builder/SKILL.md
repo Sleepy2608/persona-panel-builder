@@ -47,17 +47,23 @@ Always scan **every question across all sections/pages** of the form before runn
 
 ### Phase 1.5: Interactive Parameter Brainstorm (`/grill-me` Style)
 
-After completing the full question scan in Phase 1, if the user has not yet specified respondent count, temperament focus, or target demographics, brainstorm concisely with the user (using `/grill-me`-style structured interview prompts or `ask_question`) before starting Phase 2:
+After completing the full question scan in Phase 1, read [intake-interview.md](./references/intake-interview.md). If the user has not yet specified respondent count, sentiment balance, or target demographics, ask concise, plain-language questions before starting Phase 2:
 
 1. **Respondent Count (`N`)**: Ask how many respondents need to fill out the survey.
-2. **Personality / Temperament Focus**: Ask whether the panel should lean positive (`agreeable`), critical (`demanding`), neutral/moderate (`neutral_pragmatic`), or represent the full real-world spectrum found online.
-3. **Target Customer Profile**: Ask who the primary respondents are (age bands, occupations, gender split, geographic region, usage frequency).
-4. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
+2. **Review & Sentiment Balance**: Ask which review mix the user wants:
+   - Mostly positive reviews (`agreeable` majority)
+   - Mostly negative/critical reviews (`demanding` majority)
+   - A mix of positive, negative, and neutral opinions
+   - Custom percentages chosen by the user (e.g., `60%` positive, `25%` negative, `15%` neutral)
+   - **Top-Comment & Citation Rule**: When a percentage split is chosen, collect from the top comments first and work downward until each bucket reaches its target share. Always attach the exact URL where each selected comment was read (`grounding_refs` and `evidence_snippets`).
+3. **Target Audience & Demographic Quotas**: Ask who the primary respondents are (age bands, occupations, gender split, city/country) and whether any group needs an explicit `%` quota.
+4. **Familiarity, Recency & Tone**: Clarify how many respondents should be active users vs. occasional/skeptical users, whether to prioritize recent discussions (e.g., last 6-12 months) or specific links, and how brief or detailed open-ended replies should be.
+5. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
    - If the form has a required **Email text input** (without mandatory Google OAuth login), ask whether the user wants to:
      - Supply `N` secondary Gmail addresses of their own, OR
      - Have the agent auto-generate synthetic, non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam{suffix}@gmail.com`, where `{suffix}` is birth year, birth date/month, or a random number).
    - If the form enforces **Google Account Sign-in**, inform the user that `N` secondary Gmail accounts will be needed (and never harvest or reuse third-party emails from the web).
-5. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
+6. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
 
 ### Phase 2: Real-World Grounding (`search_web` + `social-pulse-researcher`)
 
