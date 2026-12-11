@@ -22,7 +22,7 @@ Replace `{topic}`, `{brand}`, `{city_or_country}`, and `{pain_point}` with terms
 - **Market & Demographic Stats**: `"{topic}" "{city_or_country}" survey statistics demographics 2024..2026`
 
 ### Native-Language Query Rule & Country Routing
-When the survey targets a specific country or non-English audience, **translate the topic and review keywords into the native language** (e.g., `"đánh giá"`, `"レビュー 評判"`, `"후기"`, `"测评"`) and add `site:` filters for the region's dominant discussion hubs via `search_web`:
+Always mirror the user's question language in your replies and reports (`research-result.md`). When the user asks in a non-English language or the survey targets a specific country/market, **formulate the topic and review keywords in that native language** (e.g., `"đánh giá"`, `"レビュー 評判"`, `"후기"`, `"测评"`, `"avaliação"`, `"reseña"`, `"avis"`, `"отзыв"`) and prioritize the matching locale's platforms and `site:` filters via `search_web` plus `--lang` / `--country` in `fetch_social_pulse.py`:
 
 | Locale (`lang/country`) | Priority Local Platforms (`site:` filters) | Best For |
 | :--- | :--- | :--- |
@@ -32,7 +32,13 @@ When the survey targets a specific country or non-English audience, **translate 
 | **China (`zh/CN`)** | `xiaohongshu.com`, `zhihu.com`, `bilibili.com`, `v2ex.com`, `douban.com` | Lifestyle, beauty, service reviews, tech |
 | **Thailand (`th/TH`)** | `pantip.com`, `wongnai.com` | General consumer forums, F&B, local services |
 | **Indonesia (`id/ID`)** | `kaskus.co.id`, `femaledaily.com`, `reddit.com` | Local community, beauty, consumer services |
-| **US / Europe (`en/de/fr`)** | `reddit.com`, `trustpilot.com`, `g2.com`, `quora.com`, `news.ycombinator.com` | Product reviews, SaaS/B2B, broad public debate |
+| **Russia (`ru/RU`)** | `habr.com`, `pikabu.ru`, `reddit.com` | Tech, software, consumer experiences |
+| **Iran (`fa/IR`)** | Local Persian review blogs, tech/consumer forums, web search | Regional products, digital services, local sentiment |
+| **Brazil (`pt-BR`)** | `reclameaqui.com.br`, `reddit.com` (`r/brasil`), `trustpilot.com` | Consumer complaints, brand trust, local services |
+| **Spain / LATAM (`es`)** | `forocoches.com`, `trustpilot.com`, local-language `reddit.com` | Consumer reviews, pricing pushback, everyday services |
+| **US / Europe (`en/fr/de`)** | `reddit.com`, `trustpilot.com`, `g2.com`, `quora.com`, `news.ycombinator.com` | Product reviews, SaaS/B2B, broad public debate |
+
+> **Opt-In Multi-Platform Rule**: By default, query only Tier 1 plus the single locale row matching the survey. Sweep additional apps/platforms across this table **if and only if** the user explicitly asks to search across multiple different platforms or social networks.
 
 ### Evidence Sizing & Balanced Multi-Angle Rule
 Do **not** scale raw fetched posts linearly by `N * 5` or `N * 10` (for example, 500 posts for `N = 50`). Excess scraping triggers `429 rate_limited`/CAPTCHA blocks, pulls in low-relevance SEO noise that distorts ratios, and bloats context. Instead:

@@ -31,19 +31,29 @@ Run these three sources first on every survey without waiting for language/count
 | **Reddit** | Unfiltered user complaints, comparisons, country & niche subreddits | Subreddit threads, comment consensus, recurring pain points |
 | **YouTube** | Product/service reviews, vlogs, comment-section reactions | Video transcripts/summaries + viewer comments |
 
-### Tier 2: Locale-Aware Social Expansion (Triggered by Survey Context or Thin Tier 1)
-When Tier 1 needs richer local sentiment or the survey targets a specific country/region:
-1. **Infer target locale** from:
-   - Survey language (e.g., Vietnamese, Japanese, Korean, Mandarin, Thai, Indonesian).
-   - Currency or income brackets (e.g., `VND`, `JPY`, `KRW`, `RMB`).
-   - Place names, local brands, or cultural references in the questions or user prompt.
+### Tier 2: Locale-Aware Social Expansion (Matched to User Prompt & Survey Context)
+Always mirror the user's question language in your replies and ground findings in the platforms/sources used by that language's region:
+1. **Infer active language & target locale** from:
+   - **User's prompt language** (primary signal for response language and default regional source routing when no other country is specified).
+   - **Survey language** (e.g., Vietnamese, Chinese, Japanese, Korean, Thai, Indonesian, Russian, Persian, Portuguese, Spanish, French, English).
+   - **Currency, income brackets, place names, or local brands** in the questions or user prompt (if the survey explicitly targets another country, reply in the user's prompt language while grounding data in that target country's platforms).
 2. **Query social & regional platforms** (`search_web` + `browser` fallback):
-   - **Global Social**: `facebook` (public groups/reviews), `threads`, `instagram`, `twitter`/`X`.
-   - **Vietnam**: Facebook public groups, Threads, TikTok comments, VOZ, TinhTe, local review blogs/news.
-   - **China**: Xiaohongshu, Bilibili, Zhihu, V2EX.
-   - **South Korea**: Naver Cafe/Blog, Kakao communities, Korean YouTube reviews.
-   - **Japan**: Yahoo! Japan Chiebukuro, X (Japanese), local review blogs.
-   - **Europe / LATAM / SEA**: Local-language Reddit communities, regional forums, Google Maps/App Store local reviews.
+   - **Global Social & Review Hubs**: `facebook` (public groups/reviews), `threads`, `instagram`, `twitter`/`X`, `trustpilot`, `g2`, `news.ycombinator.com`.
+   - **Vietnam (`vi/VN`)**: Facebook public groups, Threads, TikTok comments, VOZ, TinhTe, local review blogs/news.
+   - **China (`zh/CN`)**: Xiaohongshu, Bilibili, Zhihu, V2EX, Douban.
+   - **South Korea (`ko/KR`)**: Naver Cafe/Blog, Kakao communities, Clien, Ppomppu, Korean YouTube reviews.
+   - **Japan (`ja/JP`)**: Kakaku.com, Yahoo! Japan Chiebukuro, X (Japanese), note.com, Tabelog.
+   - **Thailand & Indonesia (`th/TH`, `id/ID`)**: Pantip, Wongnai, Kaskus, Female Daily, local Reddit communities.
+   - **Russia & Iran (`ru/RU`, `fa/IR`)**: Habr, Pikabu, local Russian/Persian review forums and web articles.
+   - **Brazil, LATAM & Europe (`pt-BR`, `es`, `fr`, `de`, `en`)**: Reclame AQUI, Forocoches, Trustpilot, local-language Reddit communities, Google Maps/App Store local reviews.
+
+### Opt-In Broad Cross-Platform Sweep (Explicit User Request Only)
+- **Default (`OFF`)**: Do **not** sweep all other platforms/apps in the list automatically. Under normal runs, stick to Tier 1 plus only the Tier 2 platforms that match the survey's inferred locale.
+- **Trigger (`ONLY when the user explicitly asks`)**: Activate this sweep **if and only if** the user explicitly asks to search across many different websites, apps, or social networks (or explicitly names extra platforms from the supported list).
+- **Execution**:
+  1. Run `fetch_social_pulse.py` with `--platforms reddit,youtube,news,hn` (merging with `--merge` if combining multiple angles).
+  2. Query the additional apps/platforms from the Tier 2 list above via `search_web` (`site:` filters) and read-only `browser` fallback where public pages are accessible.
+  3. Record every consulted platform and source URL in `evidence-brief.json` and `research-result.md`, keep the capped post budget so SEO noise does not skew percentages, and obey all Section 4 hard stops immediately.
 
 ---
 
