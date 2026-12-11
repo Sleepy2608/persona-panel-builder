@@ -80,11 +80,15 @@ After completing the full question scan in Phase 1, if the user has not yet spec
 ### Phase 3: Personality Inference & Grounded Persona Panel (`N` Personas)
 
 1. Read [persona-schema.md](./references/persona-schema.md) and [persona-panel.template.json](./templates/persona-panel.template.json).
-2. Derive segment proportions, `age_band` distribution, and `temperament` mix (`demanding` vs. `agreeable` vs. `neutral_pragmatic`) directly from `evidence-brief.json` rather than using uniform random sampling.
-3. Generate `N` distinct persona records in `persona-panel.json` (or `.jsonl`), each containing:
+2. Compute exact integer temperament and segment quotas from `evidence-brief.json` rather than guessing percentages:
+   ```bash
+   python scripts/plan_panel_quotas.py --evidence evidence-brief.json --count N --output panel-quotas.json
+   ```
+3. Derive segment proportions, `age_band` distribution, and `temperament` mix (`demanding` vs. `agreeable` vs. `neutral_pragmatic`) following `panel-quotas.json` and `evidence-brief.json`.
+4. Generate `N` distinct persona records in `persona-panel.json` (or `.jsonl`), each containing:
    - Demographics: `id`, `display_name`, `secondary_display_name` (optional), `age`, `age_band`, `age_group`, `gender`, `nationality`, `region`, `education`, `occupation`, `income_bracket`.
    - Grounded psychographics: `temperament`, `domain_context`, `behavioral_traits`, `answering_guidance`, and `grounding_refs`.
-4. Validate the generated panel before synthesizing answers:
+5. Validate the generated panel before synthesizing answers:
    ```bash
    python scripts/validate_panel.py --panel persona-panel.json --expected-count N
    ```
