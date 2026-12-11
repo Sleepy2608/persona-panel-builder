@@ -255,6 +255,13 @@ def write_xlsx(
     return True
 
 
+def _format_traits(val: Any) -> str:
+    """Format behavioral_traits cleanly whether stored as a list or string."""
+    if isinstance(val, list):
+        return "; ".join(str(x) for x in val if str(x).strip())
+    return str(val or "")
+
+
 def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str = "") -> str:
     """Render grounded persona profiles into a structured Markdown document."""
     title_suffix = f": {survey_title}" if survey_title else ""
@@ -289,7 +296,7 @@ def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str =
         )
         lines.append(f"- **Segment:** {p.get('segment_label', '')}")
         lines.append(f"- **Domain Context:** {p.get('domain_context', '')}")
-        lines.append(f"- **Behavioral Traits:** {p.get('behavioral_traits', '')}")
+        lines.append(f"- **Behavioral Traits:** {_format_traits(p.get('behavioral_traits', ''))}")
         lines.append(f"- **Answering Guidance:** {p.get('answering_guidance', '')}")
         if p.get("submission_status"):
             lines.append(f"- **Submission Status:** `{p.get('submission_status')}`")
@@ -311,32 +318,71 @@ def render_personas_markdown(personas: list[dict[str, Any]], survey_title: str =
 
 
 def render_personas_text(personas: list[dict[str, Any]], survey_title: str = "") -> str:
-    """Render grounded persona profiles into a clean plain-text document."""
+    """Render grounded persona profiles into a structured plain-text document matching Markdown."""
     header = f"PERSONA PROFILES{': ' + survey_title if survey_title else ''}"
     lines: list[str] = [
         header,
         "=" * len(header),
+        "",
         DISCLOSURE_TEXT,
+        "",
         f"Total Personas: {len(personas)}",
         "",
+        "OVERVIEW",
+        "--------",
     ]
+
+    cols = ["ID", "Name", "Age Band", "Gender", "Occupation", "Segment", "Temperament"]
+    rows = [
+        [
+            str(p.get("id", "")),
+            str(p.get("display_name", "")),
+            str(p.get("age_band", "")),
+            str(p.get("gender", "")),
+            str(p.get("occupation", "")),
+            str(p.get("segment_label", "")),
+            str(p.get("temperament", "")),
+        ]
+        for p in personas
+    ]
+    widths = [max(len(cols[i]), *(len(r[i]) for r in rows)) if rows else len(cols[i]) for i in range(len(cols))]
+    fmt = " | ".join(f"{{:<{w}}}" for w in widths)
+    lines.append(fmt.format(*cols))
+    lines.append("-+-".join("-" * w for w in widths))
+    for r in rows:
+        lines.append(fmt.format(*r))
+
+    lines.extend(["", "DETAILED PERSONA CARDS", "----------------------", ""])
     for p in personas:
-        lines.append(f"[{p.get('id', '')}] {p.get('display_name', 'Unnamed')} ({p.get('temperament', '')})")
+        card_title = f"[{p.get('id', '')}] {p.get('display_name', 'Unnamed')} ({p.get('temperament', '')})"
+        lines.append(card_title)
         if p.get("email"):
-            lines.append(f"  Email: {p.get('email')}")
+            lines.append(f"  - Email: {p.get('email')}")
         lines.append(
-            f"  Demographics: Age {p.get('age', '')} ({p.get('age_band', '')}), "
-            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('occupation', '')}, "
-            f"Income: {p.get('income_bracket', '')}"
+            f"  - Demographics: Age {p.get('age', '')} ({p.get('age_band', '')}), "
+            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('education', '')}, "
+            f"{p.get('occupation', '')}, Income: {p.get('income_bracket', '')}"
         )
-        lines.append(f"  Segment: {p.get('segment_label', '')}")
-        lines.append(f"  Domain Context: {p.get('domain_context', '')}")
-        lines.append(f"  Behavioral Traits: {p.get('behavioral_traits', '')}")
-        lines.append(f"  Answering Guidance: {p.get('answering_guidance', '')}")
+        lines.append(f"  - Segment: {p.get('segment_label', '')}")
+        lines.append(f"  - Domain Context: {p.get('domain_context', '')}")
+        lines.append(f"  - Behavioral Traits: {_format_traits(p.get('behavioral_traits', ''))}")
+        lines.append(f"  - Answering Guidance: {p.get('answering_guidance', '')}")
+        if p.get("submission_status"):
+            lines.append(f"  - Submission Status: {p.get('submission_status')}")
         refs = p.get("grounding_refs", [])
         if refs:
-            lines.append(f"  Grounding Refs: {'; '.join(str(r) for r in refs)}")
-        lines.append("-" * 60)
+            lines.append("  - Grounding References:")
+            for ref in refs:
+                lines.append(f"      * {ref}")
+        snippets = p.get("evidence_snippets", [])
+        if snippets:
+            lines.append("  - Evidence Snippets:")
+            for sn in snippets:
+                if isinstance(sn, dict):
+                    lines.append(f"      * [{sn.get('platform', 'web')}] \"{sn.get('quote', '')}\" ({sn.get('url', '')})")
+                else:
+                    lines.append(f"      * {sn}")
+        lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -364,7 +410,7 @@ def write_persona_docx(out_path: Path, personas: list[dict[str, Any]], survey_ti
         )
         doc.add_paragraph(f"Segment: {p.get('segment_label', '')}")
         doc.add_paragraph(f"Domain Context: {p.get('domain_context', '')}")
-        doc.add_paragraph(f"Behavioral Traits: {p.get('behavioral_traits', '')}")
+        doc.add_paragraph(f"Behavioral Traits: {_format_traits(p.get('behavioral_traits', ''))}")
         doc.add_paragraph(f"Answering Guidance: {p.get('answering_guidance', '')}")
         refs = p.get("grounding_refs", [])
         if refs:
@@ -374,10 +420,13 @@ def write_persona_docx(out_path: Path, personas: list[dict[str, Any]], survey_ti
 
 
 def write_persona_pdf(out_path: Path, personas: list[dict[str, Any]], survey_title: str = "") -> bool:
-    """Write persona profiles to a .pdf file if reportlab is installed."""
+    """Write persona profiles to a structured .pdf file matching the Markdown layout."""
     try:
+        from xml.sax.saxutils import escape
+        from reportlab.lib import colors  # type: ignore[import-not-found]
         from reportlab.lib.pagesizes import letter  # type: ignore[import-not-found]
-        from reportlab.pdfgen import canvas  # type: ignore[import-not-found]
+        from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet  # type: ignore[import-not-found]
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle  # type: ignore[import-not-found]
     except ImportError:
         print(
             "WARN: reportlab is not installed; skipped .pdf export. Install with: pip install reportlab",
@@ -385,20 +434,130 @@ def write_persona_pdf(out_path: Path, personas: list[dict[str, Any]], survey_tit
         )
         return False
 
-    c = canvas.Canvas(str(out_path), pagesize=letter)
-    width, height = letter
-    y = height - 48
-    text_lines = render_personas_text(personas, survey_title=survey_title).splitlines()
-    for line in text_lines:
-        # Wrap long lines cleanly at 95 chars for basic PDF readability.
-        chunks = [line[i:i + 95] for i in range(0, len(line), 95)] or [""]
-        for chunk in chunks:
-            if y < 48:
-                c.showPage()
-                y = height - 48
-            c.drawString(42, y, chunk)
-            y -= 14
-    c.save()
+    doc = SimpleDocTemplate(
+        str(out_path),
+        pagesize=letter,
+        leftMargin=42,
+        rightMargin=42,
+        topMargin=42,
+        bottomMargin=42,
+    )
+    styles = getSampleStyleSheet()
+    body_style = ParagraphStyle(
+        "PersonaBody",
+        parent=styles["Normal"],
+        fontSize=9.5,
+        leading=13.5,
+        spaceAfter=4,
+    )
+    bullet_style = ParagraphStyle(
+        "PersonaBullet",
+        parent=body_style,
+        leftIndent=14,
+        spaceAfter=2.5,
+    )
+    sub_bullet_style = ParagraphStyle(
+        "PersonaSubBullet",
+        parent=body_style,
+        leftIndent=28,
+        spaceAfter=2,
+    )
+    quote_style = ParagraphStyle(
+        "PersonaQuote",
+        parent=body_style,
+        fontName="Helvetica-Oblique",
+        textColor=colors.HexColor("#444444"),
+        leftIndent=10,
+        spaceAfter=8,
+    )
+    cell_style = ParagraphStyle(
+        "PersonaCell",
+        parent=styles["Normal"],
+        fontSize=8.2,
+        leading=10.5,
+    )
+    header_cell_style = ParagraphStyle(
+        "PersonaHeaderCell",
+        parent=cell_style,
+        fontName="Helvetica-Bold",
+        textColor=colors.white,
+    )
+
+    title_suffix = f": {survey_title}" if survey_title else ""
+    story: list[Any] = [
+        Paragraph(escape(f"Persona Profiles{title_suffix}"), styles["Title"]),
+        Spacer(1, 4),
+        Paragraph(escape(DISCLOSURE_TEXT), quote_style),
+        Paragraph(f"<b>Total Personas:</b> {len(personas)}", body_style),
+        Spacer(1, 6),
+        Paragraph("Overview", styles["Heading2"]),
+        Spacer(1, 4),
+    ]
+
+    # Overview table matching Markdown
+    headers = ["ID", "Name", "Age Band", "Gender", "Occupation", "Segment", "Temperament"]
+    table_data: list[list[Any]] = [[Paragraph(escape(h), header_cell_style) for h in headers]]
+    for p in personas:
+        table_data.append([
+            Paragraph(escape(str(p.get("id", ""))), cell_style),
+            Paragraph(escape(str(p.get("display_name", ""))), cell_style),
+            Paragraph(escape(str(p.get("age_band", ""))), cell_style),
+            Paragraph(escape(str(p.get("gender", ""))), cell_style),
+            Paragraph(escape(str(p.get("occupation", ""))), cell_style),
+            Paragraph(escape(str(p.get("segment_label", ""))), cell_style),
+            Paragraph(escape(str(p.get("temperament", ""))), cell_style),
+        ])
+    col_widths = [36, 90, 52, 46, 138, 76, 90]
+    overview_table = Table(table_data, colWidths=col_widths, repeatRows=1)
+    overview_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2C3E50")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7F9FB")]),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D0D7DE")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.append(overview_table)
+    story.append(Spacer(1, 10))
+    story.append(Paragraph("Detailed Persona Cards", styles["Heading2"]))
+    story.append(Spacer(1, 4))
+
+    for p in personas:
+        card_heading = f"{p.get('id', '')}: {p.get('display_name', 'Unnamed')} ({p.get('temperament', '')})"
+        story.append(Paragraph(escape(card_heading), styles["Heading3"]))
+        if p.get("email"):
+            story.append(Paragraph(f"• <b>Email:</b> {escape(str(p.get('email')))}", bullet_style))
+        demo_text = (
+            f"Age {p.get('age', '')} ({p.get('age_band', '')}), "
+            f"{p.get('gender', '')}, {p.get('region', '')}, {p.get('education', '')}, "
+            f"{p.get('occupation', '')}, Income: {p.get('income_bracket', '')}"
+        )
+        story.append(Paragraph(f"• <b>Demographics:</b> {escape(demo_text)}", bullet_style))
+        story.append(Paragraph(f"• <b>Segment:</b> {escape(str(p.get('segment_label', '')))}", bullet_style))
+        story.append(Paragraph(f"• <b>Domain Context:</b> {escape(str(p.get('domain_context', '')))}", bullet_style))
+        story.append(Paragraph(f"• <b>Behavioral Traits:</b> {escape(_format_traits(p.get('behavioral_traits', '')))}", bullet_style))
+        story.append(Paragraph(f"• <b>Answering Guidance:</b> {escape(str(p.get('answering_guidance', '')))}", bullet_style))
+        if p.get("submission_status"):
+            story.append(Paragraph(f"• <b>Submission Status:</b> {escape(str(p.get('submission_status')))}", bullet_style))
+        refs = p.get("grounding_refs", [])
+        if refs:
+            story.append(Paragraph("• <b>Grounding References:</b>", bullet_style))
+            for ref in refs:
+                story.append(Paragraph(f"- {escape(str(ref))}", sub_bullet_style))
+        snippets = p.get("evidence_snippets", [])
+        if snippets:
+            story.append(Paragraph("• <b>Evidence Snippets:</b>", bullet_style))
+            for sn in snippets:
+                if isinstance(sn, dict):
+                    sn_text = f"[{sn.get('platform', 'web')}] \"{sn.get('quote', '')}\" ({sn.get('url', '')})"
+                else:
+                    sn_text = str(sn)
+                story.append(Paragraph(f"- {escape(sn_text)}", sub_bullet_style))
+        story.append(Spacer(1, 6))
+
+    doc.build(story)
     return True
 
 
