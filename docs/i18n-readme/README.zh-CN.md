@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**基于真实公开讨论构建受访者画像，生成不雷同的问卷数据，并导出 CSV、JSON、Excel 或画像文档。**
+基于真实公开讨论构建受访者画像，生成不雷同的问卷数据，并导出 CSV、JSON、Excel 或画像文档。
 
-**兼容 Antigravity、Cursor 与 Claude Code（`SKILL.md`），并支持可选的浏览器逐一自动填写 Google Forms。**
+兼容 Antigravity、Cursor 与 Claude Code（`SKILL.md`），并支持可选的浏览器逐一自动填写 Google Forms。
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## 核心能力
+## 它能做什么？
 
-在几分钟内将问卷链接或题目列表转化为有真实依据的受访者回答：
-
-- **完整读取表单**：在生成任何回答前，先扫描 Google Form 的所有分页、章节与网格题每一行。
-- **真实网络调研**：从 Reddit、YouTube、新闻以及目标语言的本地社区收集真实评价、吐槽与态度倾向，并附带来源链接。
-- **均衡且不雷同的画像**：构建性格与使用习惯各异的受访者画像，避免评分千篇一律。
-- **开箱即用的导出**：将回答与调研依据保存为 CSV、JSON、多工作表 Excel 工作簿、可读画像文档（`.md`、`.txt`、`.docx`、`.pdf`）及 A/B 对比报告。
-- **可选在线自动填表**：通过浏览器逐一自动填写并提交公开 Google Form，记录断点日志并在遇到 CAPTCHA 或登录页面时自动停止。
+- 在生成任何回答前，先扫描 Google Form 的所有分页、章节与网格题每一行。
+- 从 Reddit、YouTube、新闻以及目标语言的本地社区收集真实评价、吐槽与态度倾向，并附带来源链接。
+- 构建性格与使用习惯各异的受访者画像，避免评分千篇一律。
+- 将回答与调研依据保存为 CSV、JSON、多工作表 Excel 工作簿、可读画像文档（`.md`、`.txt`、`.docx`、`.pdf`）及 A/B 对比报告。
+- 按需通过浏览器逐一自动填写并提交公开 Google Form，记录断点日志并在遇到 CAPTCHA 或登录页面时自动停止。
 
 ## 仓库结构
 
@@ -80,12 +78,14 @@ npx skills add Sleepy2608/persona-panel-builder
 
 安装完成后，可直接粘贴以下任意示例到 Antigravity、Cursor 或 Claude Code 中运行：
 
-- **调研 + 导出 Excel：**
-  > 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。检索真实用户评价，构建 `20` 个有据可查的受访者画像，并导出 `survey-output.xlsx` 和 `personas-profile.md`。
-- **逐一在线填表（Mode B）：**
-  > 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。先扫描全部题目并与我确认目标画像，然后逐个标签页为 `10` 个画像自动填写并提交。
-- **A/B 定价测试：**
-  > 使用 `persona-panel-builder` 基于这份问卷，在 `15` 个真实依据画像中对比月付 $19 与年付 $12/月，并生成 `comparison-report.md`。
+调研与导出 Excel：
+> 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。检索真实用户评价，构建 `20` 个有据可查的受访者画像，并导出 `survey-output.xlsx` 和 `personas-profile.md`。
+
+逐一在线填表（Mode B）：
+> 对 `<GOOGLE_FORM_URL>` 使用 `persona-panel-builder`。先扫描全部题目并与我确认目标画像，然后逐个标签页为 `10` 个画像自动填写并提交。
+
+A/B 定价测试：
+> 使用 `persona-panel-builder` 基于这份问卷，在 `15` 个真实依据画像中对比月付 $19 与年付 $12/月，并生成 `comparison-report.md`。
 
 ## 支持的数据源
 
@@ -104,7 +104,7 @@ npx skills add Sleepy2608/persona-panel-builder
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | 葡语、西语与法语消费者评价与投诉 | 宿主网页/浏览器工具 |
 | **Google Forms (Mode B)** | `optional` | 逐个标签页自动填表并持久化提交日志 | Antigravity 浏览器或 Playwright |
 
-> 默认情况下，技能会使用你的提问语言回复，并且仅检索 `default` 数据源加上对应语言的 `locale` 行。只有在**你明确要求搜索多个不同平台时**，才会扩展扫描列表中的其他应用。
+> 默认情况下，技能会使用你的提问语言回复，并且仅检索 `default` 数据源加上对应语言的 `locale` 行。只有在你明确要求搜索多个不同平台时，才会扩展扫描列表中的其他应用。
 
 ## 辅助脚本用法
 
@@ -155,3 +155,7 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 ## 伦理规范与披露说明
 
 本技能基于公开网络讨论生成合成受访者样本，适用于问卷预测试、UX 原型验证和早期产品概念调研。请始终将导出文件标注为合成受访者数据，不得绕过 CAPTCHA 或登录限制，也不得将合成数据冒充真实人工受访数据用于学术论文、临床研究或受伦理委员会监管的正式提交。
+
+## 许可证
+
+本项目基于 MIT 许可证发布，详情请参阅 [LICENSE](../../LICENSE)。

@@ -2,27 +2,25 @@
 
 # Persona Panel Builder
 
-**Build respondent personas grounded in real public discussions, synthesize non-repetitive survey data, and export CSV, JSON, Excel, or persona profiles.**
+Build respondent personas from real public discussions, generate non-repetitive survey data, and export CSV, JSON, Excel, or persona profiles.
 
-**Works with Antigravity, Cursor, and Claude Code (`SKILL.md`), with optional sequential Google Form filling via browser automation.**
+Works with Antigravity, Cursor, and Claude Code (`SKILL.md`), with optional sequential Google Form filling through a browser.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](./skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](./LICENSE)
 
-[Installation](#installation) • [Quick Prompts](#quick-prompts) • [Supported Sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo Outputs](./examples/demo-run/README.md)
+[Installation](#installation) • [Quick prompts](#quick-prompts) • [Supported sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo outputs](./examples/demo-run/README.md)
 
 [🇻🇳 Tiếng Việt](./docs/i18n-readme/README.vi.md) • [🇨🇳 中文](./docs/i18n-readme/README.zh-CN.md) • [🇧🇷 Português (Brasil)](./docs/i18n-readme/README.pt-BR.md) • [🇯🇵 日本語](./docs/i18n-readme/README.ja.md) • [🇷🇺 Русский](./docs/i18n-readme/README.ru.md) • [🇹🇭 ไทย](./docs/i18n-readme/README.th.md) • [🇮🇷 فارسی](./docs/i18n-readme/README.fa.md) • [🇮🇩 Indonesia](./docs/i18n-readme/README.id.md) • [🇪🇸 Español](./docs/i18n-readme/README.es.md) • [🇫🇷 Français](./docs/i18n-readme/README.fr.md)
 
 </div>
 
-## Key capabilities
+## What does it do?
 
-Turn a survey link or question list into realistic, evidence-backed responses in minutes:
-
-- **Full form reading**: Scans every page, section, and grid row of a Google Form before generating any answers.
-- **Real online research**: Collects user reviews, complaints, and sentiment from Reddit, YouTube, news, and local platforms in your target language, with source links attached.
-- **Balanced, varied personas**: Builds distinct respondent profiles with varied attitudes and habits, avoiding repetitive ratings.
-- **Ready-to-use exports**: Saves responses and cited research into CSV, JSON, multi-sheet Excel workbooks, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports.
-- **Optional live form filling**: Fills and submits public Google Forms one persona at a time in the browser, keeping a resume log and stopping at CAPTCHAs or login screens.
+- Scans every page, section, and grid row of a Google Form before generating any answers.
+- Collects user reviews, complaints, and sentiment from Reddit, YouTube, news, and local platforms in your target language, with source links attached.
+- Builds distinct respondent profiles with varied attitudes and habits so ratings do not repeat across rows.
+- Saves responses and cited research into CSV, JSON, multi-sheet Excel workbooks, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports.
+- Fills and submits public Google Forms one persona at a time in the browser when requested, keeping a resume log and stopping at CAPTCHAs or login screens.
 
 ## Repository layout
 
@@ -80,12 +78,14 @@ Copy `skills/persona-panel-builder/` into your project's `.agents/skills/` folde
 
 Paste any of these into Antigravity, Cursor, or Claude Code after installing the skill:
 
-- **Research + Excel export:**
-  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Research real user reviews, build `20` grounded personas, and export `survey-output.xlsx` with `personas-profile.md`.
-- **Sequential live form filling (Mode B):**
-  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Scan all questions first, confirm the target profile with me, then fill and submit for `10` personas one tab at a time.
-- **A/B pricing test:**
-  > Use `persona-panel-builder` on these survey questions to compare Monthly $19 vs. Annual $12/mo across `15` grounded personas and output `comparison-report.md`.
+Research and Excel export:
+> Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Research real user reviews, build `20` grounded personas, and export `survey-output.xlsx` with `personas-profile.md`.
+
+Sequential live form filling (Mode B):
+> Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Scan all questions first, confirm the target profile with me, then fill and submit for `10` personas one tab at a time.
+
+A/B pricing test:
+> Use `persona-panel-builder` on these survey questions to compare Monthly $19 vs. Annual $12/mo across `15` grounded personas and output `comparison-report.md`.
 
 ## Supported sources
 
@@ -104,7 +104,7 @@ Paste any of these into Antigravity, Cursor, or Claude Code after installing the
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Portuguese, Spanish, and French consumer reviews | Host web/browser tool |
 | **Google Forms (Mode B)** | `optional` | Sequential 1-by-1 live form filling with resume log | Antigravity Browser or Playwright |
 
-> By default, the skill replies in the language you ask in and runs research on `default` sources plus the matching `locale` row only. Broad cross-platform sweeps across additional apps in this table run **only when you explicitly ask** to search multiple platforms.
+> By default, the skill replies in the language you ask in and runs research on `default` sources plus the matching `locale` row only. Broad cross-platform sweeps across additional apps in this table run only when you explicitly ask to search multiple platforms.
 
 ## Helper scripts
 
@@ -155,3 +155,7 @@ Full guides live in [docs/README.md](./docs/README.md) (installation, usage, arc
 ## Ethical use and disclosure
 
 This skill generates synthetic respondent panels grounded in public web discussions. Use it for questionnaire pre-testing, UX prototyping, and early product validation. Label exported files as synthetic respondents, do not bypass CAPTCHA or login walls, and do not submit synthetic data as human responses in academic, clinical, or IRB-regulated studies.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.

@@ -2,9 +2,9 @@
 
 # Persona Panel Builder
 
-**Crea perfiles de encuestados basados en conversaciones públicas reales, sintetiza datos de encuestas sin repeticiones y exporta CSV, JSON, Excel o perfiles de personas.**
+Crea perfiles de encuestados basados en conversaciones públicas reales, sintetiza datos de encuestas sin repeticiones y exporta CSV, JSON, Excel o perfiles de personas.
 
-**Funciona con Antigravity, Cursor y Claude Code (`SKILL.md`), con rellenado secuencial opcional de Google Forms mediante automatización del navegador.**
+Funciona con Antigravity, Cursor y Claude Code (`SKILL.md`), con rellenado secuencial opcional de Google Forms mediante automatización del navegador.
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
@@ -14,15 +14,13 @@
 
 </div>
 
-## Capacidades clave
+## ¿Qué hace?
 
-Convierte un enlace de encuesta o una lista de preguntas en respuestas realistas y respaldadas por datos reales en minutos:
-
-- **Lectura completa del formulario**: Escanea todas las páginas, secciones y filas de cuadrícula de un Google Form antes de generar respuestas.
-- **Investigación real en línea**: Reúne reseñas, quejas y opiniones de Reddit, YouTube, noticias y plataformas locales en tu idioma objetivo, con enlaces a las fuentes.
-- **Personas equilibradas y variadas**: Crea perfiles de encuestados con actitudes y hábitos distintos para evitar puntuaciones repetitivas.
-- **Exportaciones listas para usar**: Guarda las respuestas y fuentes en CSV, JSON, libros de Excel con varias hojas, perfiles legibles (`.md`, `.txt`, `.docx`, `.pdf`) e informes comparativos A/B.
-- **Rellenado en vivo opcional**: Completa y envía Google Forms públicos una persona a la vez en el navegador, manteniendo un registro para reanudar y deteniéndose ante CAPTCHAs o pantallas de acceso.
+- Escanea todas las páginas, secciones y filas de cuadrícula de un Google Form antes de generar respuestas.
+- Reúne reseñas, quejas y opiniones de Reddit, YouTube, noticias y plataformas locales en tu idioma objetivo, con enlaces a las fuentes.
+- Crea perfiles de encuestados con actitudes y hábitos distintos para evitar puntuaciones repetitivas.
+- Guarda las respuestas y fuentes en CSV, JSON, libros de Excel con varias hojas, perfiles legibles (`.md`, `.txt`, `.docx`, `.pdf`) e informes comparativos A/B.
+- Completa y envía Google Forms públicos una persona a la vez en el navegador cuando se solicita, manteniendo un registro para reanudar y deteniéndose ante CAPTCHAs o pantallas de acceso.
 
 ## Estructura del repositorio
 
@@ -80,12 +78,14 @@ Copia `skills/persona-panel-builder/` en la carpeta `.agents/skills/` de tu proy
 
 Pega cualquiera de estos prompts en Antigravity, Cursor o Claude Code tras instalar la skill:
 
-- **Investigación + exportación a Excel:**
-  > Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Investiga reseñas reales de usuarios, crea `20` personas fundamentadas y exporta `survey-output.xlsx` junto con `personas-profile.md`.
-- **Rellenado secuencial en vivo (Mode B):**
-  > Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Escanea todas las preguntas primero, confirma el perfil objetivo conmigo y luego rellena y envía el formulario para `10` personas, una pestaña a la vez.
-- **Prueba A/B de precios:**
-  > Usa `persona-panel-builder` con estas preguntas para comparar el plan Mensual de $19 frente al Anual de $12/mes en `15` personas fundamentadas y generar `comparison-report.md`.
+Investigación y exportación a Excel:
+> Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Investiga reseñas reales de usuarios, crea `20` personas fundamentadas y exporta `survey-output.xlsx` junto con `personas-profile.md`.
+
+Rellenado secuencial en vivo (Mode B):
+> Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Escanea todas las preguntas primero, confirma el perfil objetivo conmigo y luego rellena y envía el formulario para `10` personas, una pestaña a la vez.
+
+Prueba A/B de precios:
+> Usa `persona-panel-builder` con estas preguntas para comparar el plan Mensual de $19 frente al Anual de $12/mes en `15` personas fundamentadas y generar `comparison-report.md`.
 
 ## Fuentes compatibles
 
@@ -104,7 +104,7 @@ Pega cualquiera de estos prompts en Antigravity, Cursor o Claude Code tras insta
 | **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Reseñas de consumidores en portugués, español y francés | Herramienta web/navegador del host |
 | **Google Forms (Mode B)** | `optional` | Rellenado secuencial 1 a 1 con registro de reanudación | Antigravity Browser o Playwright |
 
-> Por defecto, la skill responde en el mismo idioma de tu consulta y busca solo en las fuentes `default` más la fila `locale` correspondiente. Las búsquedas amplias en otras aplicaciones de esta tabla se ejecutan **solo cuando solicitas explícitamente** consultar varias plataformas.
+> Por defecto, la skill responde en el mismo idioma de tu consulta y busca solo en las fuentes `default` más la fila `locale` correspondiente. Las búsquedas amplias en otras aplicaciones de esta tabla se ejecutan solo cuando solicitas explícitamente consultar varias plataformas.
 
 ## Scripts auxiliares
 
@@ -155,3 +155,7 @@ Las guías completas están en [docs/README.md](../README.md) (instalación, uso
 ## Uso ético y divulgación
 
 Esta skill genera paneles sintéticos de encuestados basados en debates públicos de la web. Úsala para probar cuestionarios antes de publicarlos, prototipar UX y validar conceptos iniciales de producto. Etiqueta siempre los archivos exportados como encuestados sintéticos, no eludas CAPTCHA ni muros de inicio de sesión y no presentes datos sintéticos como respuestas humanas en estudios académicos, clínicos o regulados por comités de ética.
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia MIT. Consulta [LICENSE](../../LICENSE) para más detalles.
