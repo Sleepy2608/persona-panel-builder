@@ -37,6 +37,9 @@ Before asking, inspect the scanned questions in `survey-schema.json` to infer wh
 6. **How should open-ended answers sound?**
    - Ask whether text responses should be brief and casual (a few words to one sentence, like typical form takers) or more detailed, and confirm the response language.
 
-7. **Email and delivery checks (only when relevant to the scanned form)**
+7. **Delivery mode and email checks**
+   - Ask which delivery mode the user wants if they did not state it upfront:
+     - **Mode A (Export files only)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `.xlsx`, `personas-profile.md`/`.txt`/`.docx`/`.pdf`, or A/B `--compare`.
+     - **Mode B (Live form filling)**: Fill and submit the Google Form sequentially (`1..N`) through the browser after approval.
+     - **Both (Mode A + Mode B)**: Export the full dataset/profiles and run sequential live form filling.
    - If the form has a required plain Email text field (no Google OAuth), ask whether the user will provide `N` secondary emails or prefers auto-generated synthetic persona emails (`fullname{suffix}@gmail.com`).
-   - Confirm the desired outputs (`responses.csv`, `survey-output.xlsx`, `personas-profile.md`/`.txt`, A/B `--compare`) and whether to run sequential live submission after approval.

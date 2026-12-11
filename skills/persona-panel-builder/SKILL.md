@@ -58,12 +58,16 @@ After completing the full question scan in Phase 1, read [intake-interview.md](.
    - **Top-Comment & Citation Rule**: When a percentage split is chosen, collect from the top comments first and work downward until each bucket reaches its target share. Always attach the exact URL where each selected comment was read (`grounding_refs` and `evidence_snippets`).
 3. **Target Audience & Demographic Quotas**: Ask who the primary respondents are (age bands, occupations, gender split, city/country) and whether any group needs an explicit `%` quota.
 4. **Familiarity, Recency & Tone**: Clarify how many respondents should be active users vs. occasional/skeptical users, whether to prioritize recent discussions (e.g., last 6-12 months) or specific links, and how brief or detailed open-ended replies should be.
-5. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
+5. **Delivery Mode (Mode A vs. Mode B vs. Both)**: If not stated upfront, ask clearly whether the user wants:
+   - **Mode A (Export Files Only)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `.xlsx` / persona profile files (`.md`, `.txt`, `.docx`, `.pdf`).
+   - **Mode B (Live Form Filling)**: Sequential `1..N` auto-fill and auto-submit on the Google Form via browser after final approval.
+   - **Both (Mode A + Mode B)**: Export all datasets/profiles AND fill the live form sequentially.
+6. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
    - If the form has a required **Email text input** (without mandatory Google OAuth login), ask whether the user wants to:
      - Supply `N` secondary Gmail addresses of their own, OR
      - Have the agent auto-generate synthetic, non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam{suffix}@gmail.com`, where `{suffix}` is birth year, birth date/month, or a random number).
    - If the form enforces **Google Account Sign-in**, inform the user that `N` secondary Gmail accounts will be needed (and never harvest or reuse third-party emails from the web).
-6. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
+7. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
 
 ### Phase 2: Real-World Grounding (`search_web` + `social-pulse-researcher`)
 
