@@ -35,6 +35,7 @@ outputs/
 survey-schema.json
 evidence-brief.json
 persona-panel.json
+panel-quotas.json
 *.jsonl
 responses.csv
 responses.json

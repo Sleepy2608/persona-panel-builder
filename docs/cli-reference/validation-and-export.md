@@ -79,3 +79,21 @@ python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
 | `--delay` | Seconds between sequential submissions | `2.0` |
 
 The helper does not rewrite schema, panel, or response files. Read final statuses from `submission-log.json` before exporting. It refuses changed inputs, concurrent invocations, already-submitted input personas missing from its log, and unresolved `submitting`/`uncertain` attempts. See [browser-form-filling.md](../../skills/persona-panel-builder/references/browser-form-filling.md).
+
+---
+
+## 4. `plan_panel_quotas.py`
+
+Computes exact integer temperament (`agreeable`, `neutral_pragmatic`, `demanding`) and segment quotas summing to `N` from `evidence-brief.json` using the Largest Remainder Method, plus reports the capped evidence post budget `min(max(N * 2, 12), 40)`.
+
+```bash
+python skills/persona-panel-builder/scripts/plan_panel_quotas.py \
+  --evidence evidence-brief.json --count 20 --output panel-quotas.json
+```
+
+| Flag | Description | Default |
+| :--- | :--- | :--- |
+| `--evidence` | Path to `evidence-brief.json` (required) | - |
+| `--count` | Target respondent count `N` (required) | - |
+| `--min-demanding-ratio` | Minimum critical/demanding share when `N >= 5` | `0.1` |
+| `--output` | Output JSON quota plan path | `panel-quotas.json` |

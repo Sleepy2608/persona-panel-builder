@@ -34,6 +34,13 @@ When the survey targets a specific country or non-English audience, **translate 
 | **Indonesia (`id/ID`)** | `kaskus.co.id`, `femaledaily.com`, `reddit.com` | Local community, beauty, consumer services |
 | **US / Europe (`en/de/fr`)** | `reddit.com`, `trustpilot.com`, `g2.com`, `quora.com`, `news.ycombinator.com` | Product reviews, SaaS/B2B, broad public debate |
 
+### Evidence Sizing & Balanced Multi-Angle Rule
+Do **not** scale raw fetched posts linearly by `N * 5` or `N * 10` (for example, 500 posts for `N = 50`). Excess scraping triggers `429 rate_limited`/CAPTCHA blocks, pulls in low-relevance SEO noise that distorts ratios, and bloats context. Instead:
+- **Capped Post Budget**: Aim for `target_posts = min(max(N * 2, 12), 40)` independent posts/articles. Because Reddit/YouTube threads include 3-8 nested comments each, 20-40 posts already provide **80-200+ real user opinions**.
+- **Balanced Query Angles (`--extra-query` + `--merge`)**: Split collection across 3-4 balanced angles (general experience, complaints/friction, competitor switching, local habits) so sentiment percentages are not skewed by a single biased query.
+- **Macro Demographic Anchors (`--url --extract-tables`)**: For age, region, or income percentages, fetch 1-2 authoritative statistical or Wikipedia tables instead of guessing demographics from social threads alone.
+- **Deterministic Quotas**: Run `python scripts/plan_panel_quotas.py --evidence evidence-brief.json --count N --output panel-quotas.json` before Phase 3 to lock exact integer counts per temperament and segment.
+
 ## 3. Distilling Findings into `evidence-brief.json`
 
 Translate raw posts into quantified panel assumptions:
