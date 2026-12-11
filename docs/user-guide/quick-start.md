@@ -17,7 +17,7 @@ This guide walks through typical ways to use `persona-panel-builder` with your A
 
 ## 2. What Happens in Each Step
 
-1. **Full Survey Scan First**: All sections and questions of the Google Form are extracted into `survey-schema.json` before any web search or persona generation starts (checking for required Email fields or login rules upfront).
+1. **Full Survey Scan First**: All sections and questions of the Google Form are extracted into `outputs/<run-name>/survey-schema.json` before any web search or persona generation starts (checking for required Email fields or login rules upfront). All generated files for that survey are stored automatically inside `outputs/<run-name>/` (users never need to create folders manually).
 2. **Interactive Brainstorm (`/grill-me` Style)**: If you have not specified sample size `N`, dominant temperament (positive, critical, neutral, or full spectrum), or target customer demographics (age, occupation, gender, location), the agent interviews you concisely to lock in those parameters before researching.
 3. **Real-World Grounding**:
    - By default, the agent replies in the language of your question and searches sources matched to that locale (or the survey's target country when explicitly different).

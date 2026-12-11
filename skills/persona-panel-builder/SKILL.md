@@ -28,6 +28,12 @@ Gather or infer these inputs from the user request (or run Phase 1.5 Interactive
   - **Dataset Export (default when live filling is not requested)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `survey-output.xlsx` (Excel workbook).
   - **Live Form Filling (Mode B)**: Automatically fill and submit the web form sequentially (`1..N`) via the browser subagent once the user confirms all parameters.
 
+## Run Directory Convention
+
+Store every intermediate and final file for a survey run inside a single auto-created directory `outputs/<run-name>/` (for example `outputs/coffee-survey-2026-12-12/`, or a folder chosen by the user):
+- Users do not need to create folders manually; all helper scripts auto-create parent directories.
+- Keeping every artifact inside `outputs/<run-name>/` (and Mode B logs inside `outputs/<run-name>/browser-run/`) keeps the project root clean, prevents different surveys from overwriting each other, and stays excluded by `.gitignore`.
+
 ---
 
 ## Language Mirroring & Locale-Matched Sourcing
@@ -45,9 +51,9 @@ Always apply these rules automatically on every request:
 
 Always scan **every question across all sections/pages** of the form before running web research or generating personas:
 
-1. If the user provides a public Google Form URL, extract the complete structure first using:
+1. If the user provides a public Google Form URL, extract the complete structure first into `outputs/<run-name>/survey-schema.json`:
    ```bash
-   python scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
+   python scripts/parse_google_form.py "<FORM_URL>" --output outputs/<run-name>/survey-schema.json
    ```
 2. The parser reads section breaks from public Google Forms, including multi-page forms. If extraction fails, types are unsupported, or branching differs from the schema, inspect the entire form read-only with the connected browser and map every question to [survey-schema.template.json](./templates/survey-schema.template.json).
 3. If the user pastes questions directly in chat, normalize all of them into `survey-schema.json` with `question_id`, `section`, `text`, `type`, `required`, `polarity`, and `options`.
@@ -85,7 +91,7 @@ After completing the full question scan in Phase 1, read [intake-interview.md](.
 3. **Tier 1 - Fixed Global Baseline (Always Run First, Passing Matched Locale Flags)**:
    Run `fetch_social_pulse.py` and `search_web` across the three low-friction global sources first (`web`/`google`, `reddit`, and `youtube`) using the `--lang` and `--country` matched to the user's prompt or survey locale:
    ```bash
-   python scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang <LANG> --country <COUNTRY> --platforms reddit,youtube,news --out-json evidence-brief.json --out-md research-result.md
+   python scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang <LANG> --country <COUNTRY> --platforms reddit,youtube,news --out-json outputs/<run-name>/evidence-brief.json --out-md outputs/<run-name>/research-result.md
    ```
 4. **Tier 2 - Locale-Aware Social Expansion**: Infer the target language and country from the **user's prompt language** and the **survey text, currency, or place names**, then query the matching regional platforms and native-language sources via `search_web` (with `site:` filters) and the browser subagent (`facebook`, `threads`, `instagram`, `twitter`/`X`, and the regional hubs mapped in [social-pulse-researcher.md](./references/social-pulse-researcher.md)) so findings and answers are grounded in sources from that locale.
 5. **Opt-In Cross-Platform Sweep (Explicit User Request Only - OFF by Default)**: Do **not** search across all other apps/platforms in the supported list by default. Run this broad sweep **if and only if** the user explicitly asks to search across multiple different platforms or social networks (or names extra apps to include). When explicitly requested, expand across the remaining supported platforms in [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md) (including `--platforms reddit,youtube,news,hn` plus `search_web` `site:` queries or read-only browser fallback across global social apps, review aggregators, and additional regional platforms), while respecting rate-limit pacing, capped post budgets, and hard stops (`NEED_LOGIN`, `PLATFORM_BLOCKED`, `RATE_LIMITED`).
@@ -100,17 +106,17 @@ After completing the full question scan in Phase 1, read [intake-interview.md](.
 ### Phase 3: Personality Inference & Grounded Persona Panel (`N` Personas)
 
 1. Read [persona-schema.md](./references/persona-schema.md) and [persona-panel.template.json](./templates/persona-panel.template.json).
-2. Compute exact integer temperament and segment quotas from `evidence-brief.json` rather than guessing percentages:
+2. Compute exact integer temperament and segment quotas from `outputs/<run-name>/evidence-brief.json` rather than guessing percentages:
    ```bash
-   python scripts/plan_panel_quotas.py --evidence evidence-brief.json --count N --output panel-quotas.json
+   python scripts/plan_panel_quotas.py --evidence outputs/<run-name>/evidence-brief.json --count N --output outputs/<run-name>/panel-quotas.json
    ```
 3. Derive segment proportions, `age_band` distribution, and `temperament` mix (`demanding` vs. `agreeable` vs. `neutral_pragmatic`) following `panel-quotas.json` and `evidence-brief.json`.
-4. Generate `N` distinct persona records in `persona-panel.json` (or `.jsonl`), each containing:
+4. Generate `N` distinct persona records in `outputs/<run-name>/persona-panel.json` (or `.jsonl`), each containing:
    - Demographics: `id`, `display_name`, `secondary_display_name` (optional), `email` (optional), `age`, `age_band`, `age_group`, `gender`, `nationality`, `region`, `education`, `occupation`, `income_bracket`.
    - Grounded psychographics: `temperament`, `decision_driver`, `response_style`, `prior_experience`, `domain_context`, `behavioral_traits`, `answering_guidance`, `grounding_refs`, and `evidence_snippets`.
 5. Validate the generated panel before synthesizing answers:
    ```bash
-   python scripts/validate_panel.py --panel persona-panel.json --expected-count N
+   python scripts/validate_panel.py --panel outputs/<run-name>/persona-panel.json --expected-count N
    ```
 
 ### Phase 4: Consistent, Non-Repetitive Response Synthesis
@@ -127,21 +133,21 @@ Synthesize answers persona-by-persona against `survey-schema.json` using these c
 ### Phase 5: Output, Excel Workbook & Optional Live Form Submission
 
 #### Mode A: Dataset & Report Export (Default)
-Run the exporter script to produce structured deliverables:
+Run the exporter script to produce structured deliverables inside `outputs/<run-name>/`:
 ```bash
 python scripts/export_results.py \
-  --schema survey-schema.json \
-  --panel persona-panel.json \
-  --responses responses.json \
-  --evidence evidence-brief.json \
-  --out-dir ./outputs \
+  --schema outputs/<run-name>/survey-schema.json \
+  --panel outputs/<run-name>/persona-panel.json \
+  --responses outputs/<run-name>/responses.json \
+  --evidence outputs/<run-name>/evidence-brief.json \
+  --out-dir outputs/<run-name> \
   --xlsx \
   --persona-md \
   --persona-txt
 ```
 - Omit `--xlsx` if the user does not need an Excel workbook.
 - Use `--persona-md` (`personas-profile.md`) and `--persona-txt` (`personas-profile.txt`) to export readable persona personality profiles with grounding references; add `--persona-docx` (requires `python-docx`) or `--persona-pdf` (requires `reportlab`) when requested.
-- When exporting after a Mode B `fill_google_form.py` run, pass `--submission-log outputs/my-form-run/submission-log.json` to merge confirmed `submission_status` and `submitted_at` values automatically without modifying input files.
+- When exporting after a Mode B `fill_google_form.py` run, pass `--submission-log outputs/<run-name>/browser-run/submission-log.json` to merge confirmed `submission_status` and `submitted_at` values automatically without modifying input files.
 - For A/B concept or pricing tests on the same persona panel, pass `--compare responses-b.json --label-a "Concept A" --label-b "Concept B"` to generate `comparison-report.md` and an `AB_Comparison` sheet inside `survey-output.xlsx`.
 - When `--xlsx` is enabled, `survey-output.xlsx` includes 4 sheets: `Research_Findings`, `Personas`, `Survey_Responses`, and `Summary_Stats` (plus `AB_Comparison` when `--compare` is used).
 
@@ -165,7 +171,7 @@ python scripts/export_results.py \
 
 1. Run validation on the final response set:
    ```bash
-   python scripts/validate_panel.py --panel persona-panel.json --responses responses.json --schema survey-schema.json
+   python scripts/validate_panel.py --panel outputs/<run-name>/persona-panel.json --responses outputs/<run-name>/responses.json --schema outputs/<run-name>/survey-schema.json
    ```
 2. **Questionnaire Wording Audit**: Inspect items where opposing `temperament` groups (`demanding` vs. `agreeable`) converge abnormally on the exact same score; flag those items in the final summary as potentially leading or ambiguous.
 3. Verify all source URLs in `research-result.md` and present a clear **Synthetic Data Disclosure** note reminding the user of appropriate research/testing boundaries.
