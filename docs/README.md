@@ -23,3 +23,7 @@ Welcome to the documentation for **persona-panel-builder**, an open-standard AI 
 ### 5. FAQ & Ethics (`faq-and-ethics/`)
 - [FAQ & Troubleshooting](./faq-and-ethics/faq-and-troubleshooting.md) - Common errors, DevTools/Mode B questions, sequential tabs, and Gmail rules.
 - [Ethics & Disclosure](./faq-and-ethics/ethics-and-disclosure.md) - Synthetic data disclosure, PII redaction, and appropriate use boundaries.
+
+### 6. Localized READMEs (`i18n-readme/`)
+- [🇻🇳 Tiếng Việt](./i18n-readme/README.vi.md) • [🇨🇳 中文](./i18n-readme/README.zh-CN.md) • [🇧🇷 Português (Brasil)](./i18n-readme/README.pt-BR.md) • [🇯🇵 日本語](./i18n-readme/README.ja.md) • [🇷🇺 Русский](./i18n-readme/README.ru.md)
+- [🇹🇭 ไทย](./i18n-readme/README.th.md) • [🇮🇷 فارسی](./i18n-readme/README.fa.md) • [🇮🇩 Indonesia](./i18n-readme/README.id.md) • [🇪🇸 Español](./i18n-readme/README.es.md) • [🇫🇷 Français](./i18n-readme/README.fr.md)
