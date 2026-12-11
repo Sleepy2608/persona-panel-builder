@@ -30,6 +30,15 @@ Gather or infer these inputs from the user request (or run Phase 1.5 Interactive
 
 ---
 
+## Language Mirroring & Locale-Matched Sourcing
+
+Always apply these rules automatically on every request:
+1. **Reply in the User's Language**: Detect the language of the user's question/prompt and write all conversation replies, Phase 1.5 intake questions, `research-result.md`, and final summaries in that same language (unless the user explicitly asks for another output language). Note: synthesized answers inside the survey dataset or live form still follow the survey form's own language.
+2. **Ground Answers in That Locale's Platforms & Sources**: Use the user's prompt language (alongside any explicit country, currency, or place cues in the survey) to determine the active `--lang` and `--country`, search with native-language keywords, and prioritize the local platforms and sources mapped to that language/region in [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md). If the user asks in Language A about a survey targeting Country/Language B, reply to the user in Language A while sourcing evidence from Country/Language B's platforms.
+3. **Keep Scope Focused by Default**: Combine Tier 1 baseline sources with the matched locale's platforms/sources only; do not sweep unrelated apps across other regions unless the user explicitly asks to search across multiple platforms.
+
+---
+
 ## Workflow
 
 ### Phase 1: Full Survey Scan & Schema Extraction
@@ -58,28 +67,33 @@ After completing the full question scan in Phase 1, read [intake-interview.md](.
    - **Top-Comment & Citation Rule**: When a percentage split is chosen, collect from the top comments first and work downward until each bucket reaches its target share. Always attach the exact URL where each selected comment was read (`grounding_refs` and `evidence_snippets`).
 3. **Target Audience & Demographic Quotas**: Ask who the primary respondents are (age bands, occupations, gender split, city/country) and whether any group needs an explicit `%` quota.
 4. **Familiarity, Recency & Tone**: Clarify how many respondents should be active users vs. occasional/skeptical users, whether to prioritize recent discussions (e.g., last 6-12 months) or specific links, and how brief or detailed open-ended replies should be.
-5. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
+5. **Delivery Mode (Mode A vs. Mode B vs. Both)**: If not stated upfront, ask clearly whether the user wants:
+   - **Mode A (Export Files Only)**: `research-result.md`, `responses.csv`, `responses.json`, and optional `.xlsx` / persona profile files (`.md`, `.txt`, `.docx`, `.pdf`).
+   - **Mode B (Live Form Filling)**: Sequential `1..N` auto-fill and auto-submit on the Google Form via browser after final approval.
+   - **Both (Mode A + Mode B)**: Export all datasets/profiles AND fill the live form sequentially.
+6. **Email & Context-Specific Clarifications**: Ask any follow-up questions surfaced by the scanned form items:
    - If the form has a required **Email text input** (without mandatory Google OAuth login), ask whether the user wants to:
      - Supply `N` secondary Gmail addresses of their own, OR
      - Have the agent auto-generate synthetic, non-real Gmail addresses from each persona's name (for example: `Nguyen Le Huy Tam` -> `nguyenlehuytam{suffix}@gmail.com`, where `{suffix}` is birth year, birth date/month, or a random number).
    - If the form enforces **Google Account Sign-in**, inform the user that `N` secondary Gmail accounts will be needed (and never harvest or reuse third-party emails from the web).
-6. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
+7. Confirm missing parameters before proceeding; retain choices and submission authorization already given in this conversation. Routine recovery within the same approved URL, count and panel does not require asking again.
 
 ### Phase 2: Real-World Grounding (`search_web` + `social-pulse-researcher`)
 
 1. Derive 3 to 5 focused research angles from the survey title and questions (user pain points, pricing sensitivity, trust/safety concerns, competitor switching reasons, local habits).
 2. Read [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md) before querying platforms.
-3. **Tier 1 - Fixed Global Baseline (Always Run First, No Language Inference Needed)**:
-   Run `fetch_social_pulse.py` and `search_web` across the three low-friction global sources first (`web`/`google`, `reddit`, and `youtube`) to gather baseline reviews, discussions, and statistics:
+3. **Tier 1 - Fixed Global Baseline (Always Run First, Passing Matched Locale Flags)**:
+   Run `fetch_social_pulse.py` and `search_web` across the three low-friction global sources first (`web`/`google`, `reddit`, and `youtube`) using the `--lang` and `--country` matched to the user's prompt or survey locale:
    ```bash
-   python scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --platforms reddit,youtube,news --out-json evidence-brief.json --out-md research-result.md
+   python scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang <LANG> --country <COUNTRY> --platforms reddit,youtube,news --out-json evidence-brief.json --out-md research-result.md
    ```
-4. **Tier 2 - Locale-Aware Social Expansion**: Infer the target language and country from the survey text, currency, or place names, then expand to social and regional platforms via `search_web` (with `site:` filters) and the browser subagent (`facebook`, `threads`, `instagram`, `twitter`/`X`, or regional forums such as VOZ/TinhTe for Vietnam, Xiaohongshu/Bilibili/Zhihu for China, Naver/Kakao for South Korea) whenever Tier 1 needs deeper local context or lacks sufficient responses.
-5. **Insufficient / No-Data Decision Gate**: If both Tier 1 and Tier 2 searches return no usable real-world data or insufficient evidence to ground the survey, **do not silently fabricate personas or auto-fill the form**. Stop and ask the user to choose one of three options:
+4. **Tier 2 - Locale-Aware Social Expansion**: Infer the target language and country from the **user's prompt language** and the **survey text, currency, or place names**, then query the matching regional platforms and native-language sources via `search_web` (with `site:` filters) and the browser subagent (`facebook`, `threads`, `instagram`, `twitter`/`X`, and the regional hubs mapped in [social-pulse-researcher.md](./references/social-pulse-researcher.md)) so findings and answers are grounded in sources from that locale.
+5. **Opt-In Cross-Platform Sweep (Explicit User Request Only - OFF by Default)**: Do **not** search across all other apps/platforms in the supported list by default. Run this broad sweep **if and only if** the user explicitly asks to search across multiple different platforms or social networks (or names extra apps to include). When explicitly requested, expand across the remaining supported platforms in [social-pulse-researcher.md](./references/social-pulse-researcher.md) and [research-playbook.md](./references/research-playbook.md) (including `--platforms reddit,youtube,news,hn` plus `search_web` `site:` queries or read-only browser fallback across global social apps, review aggregators, and additional regional platforms), while respecting rate-limit pacing, capped post budgets, and hard stops (`NEED_LOGIN`, `PLATFORM_BLOCKED`, `RATE_LIMITED`).
+6. **Insufficient / No-Data Decision Gate**: If the executed searches return no usable real-world data or insufficient evidence to ground the survey, **do not silently fabricate personas or auto-fill the form**. Stop and ask the user to choose one of three options:
    - **Option A (Weighted Random %)**: Fill or generate answers using percentage weights across options specified by the user (or even distribution).
    - **Option B (Random Personas)**: Generate `N` diverse synthetic personas without web grounding and synthesize responses from them.
    - **Option C (Stop)**: Abort the run and return only the search summary gathered so far.
-6. Enrich and finalize the two outputs:
+7. Enrich and finalize the two outputs:
    - `evidence-brief.json`: Structured user segments, observed sentiment ratios, recurring themes, and source URLs.
    - `research-result.md`: Human-readable synthesis of findings, regional insights, cited links, and a **Recommended Follow-up Interview Questions** section built from the strongest objections of critical users.
 

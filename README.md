@@ -1,15 +1,30 @@
-# persona-panel-builder
+<div align="center">
 
-An open-standard AI Agent Skill (`SKILL.md`) for building **evidence-grounded respondent persona panels** from real online user discussions, synthesizing consistent non-repetitive survey responses, and exporting structured CSV/JSON/Excel datasets or filling public survey forms via browser automation.
+# Persona Panel Builder
 
-## Key Capabilities
+**Build respondent personas grounded in real public discussions, synthesize non-repetitive survey data, and export CSV, JSON, Excel, or persona profiles.**
 
-- **Survey Ingestion**: Parses public Google Forms (`parse_google_form.py`), retaining all sections and grid rows with their entry IDs, or inspects web forms into a normalized `survey-schema.json`.
-- **Real-World Grounding (`social-pulse-researcher`)**: Researches actual user reviews, complaints, and sentiment across global platforms (Reddit, YouTube, X/Twitter, Facebook, Google, Web, Instagram, Threads) with automatic country/language inference for regional forums. Exports a human-readable `research-result.md` with recommended follow-up interview questions.
-- **Personality Inference & Anti-Repetition**: Infers `temperament`, `domain_context`, `behavioral_traits`, and `answering_guidance` from research evidence, and enforces **Rationale-First Scale Calibration**, cross-section differentiation, and **Adjacent-Respondent Variance (`X` vs `X-1`)**.
-- **Flexible Export & Optional Browser Mode**: Exports `responses.csv`, `responses.json`, and optional multi-sheet Excel workbooks (`survey-output.xlsx`), or fills public forms through connected browser tools or `fill_google_form.py` (optional Playwright). Browser mode keeps a durable confirmation log, skips confirmed personas on resume, and stops on uncertain submissions, CAPTCHA or login/access gates.
+**Works with Antigravity, Cursor, and Claude Code (`SKILL.md`), with optional sequential Google Form filling via browser automation.**
 
-## Repository Layout
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](./skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](./LICENSE)
+
+[Installation](#installation) • [Quick Prompts](#quick-prompts) • [Supported Sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo Outputs](./examples/demo-run/README.md)
+
+[🇻🇳 Tiếng Việt](./docs/i18n-readme/README.vi.md) • [🇨🇳 中文](./docs/i18n-readme/README.zh-CN.md) • [🇧🇷 Português (Brasil)](./docs/i18n-readme/README.pt-BR.md) • [🇯🇵 日本語](./docs/i18n-readme/README.ja.md) • [🇷🇺 Русский](./docs/i18n-readme/README.ru.md) • [🇹🇭 ไทย](./docs/i18n-readme/README.th.md) • [🇮🇷 فارسی](./docs/i18n-readme/README.fa.md) • [🇮🇩 Indonesia](./docs/i18n-readme/README.id.md) • [🇪🇸 Español](./docs/i18n-readme/README.es.md) • [🇫🇷 Français](./docs/i18n-readme/README.fr.md)
+
+</div>
+
+## Key capabilities
+
+Turn a survey link or question list into realistic, evidence-backed responses in minutes:
+
+- **Full form reading**: Scans every page, section, and grid row of a Google Form before generating any answers.
+- **Real online research**: Collects user reviews, complaints, and sentiment from Reddit, YouTube, news, and local platforms in your target language, with source links attached.
+- **Balanced, varied personas**: Builds distinct respondent profiles with varied attitudes and habits, avoiding repetitive ratings.
+- **Ready-to-use exports**: Saves responses and cited research into CSV, JSON, multi-sheet Excel workbooks, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports.
+- **Optional live form filling**: Fills and submits public Google Forms one persona at a time in the browser, keeping a resume log and stopping at CAPTCHAs or login screens.
+
+## Repository layout
 
 ```text
 persona-panel-builder/
@@ -22,6 +37,7 @@ persona-panel-builder/
 │   ├── cli-reference/
 │   ├── faq-and-ethics/
 │   ├── how-to-install/
+│   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
 │   └── demo-run/
@@ -52,15 +68,45 @@ persona-panel-builder/
 
 ## Installation
 
-### Via Skills CLI
+### Skills CLI
 ```bash
 npx skills add Sleepy2608/persona-panel-builder
 ```
 
-### Manual Setup (Antigravity / Cursor / Claude Code)
-Copy `skills/persona-panel-builder/` into your project's `.agents/skills/` directory (or your global agent skills folder).
+### Manual setup
+Copy `skills/persona-panel-builder/` into your project's `.agents/skills/` folder or your global agent skills directory (works with Antigravity, Cursor, and Claude Code).
 
-## Helper Scripts Usage
+## Quick prompts
+
+Paste any of these into Antigravity, Cursor, or Claude Code after installing the skill:
+
+- **Research + Excel export:**
+  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Research real user reviews, build `20` grounded personas, and export `survey-output.xlsx` with `personas-profile.md`.
+- **Sequential live form filling (Mode B):**
+  > Use `persona-panel-builder` on `<GOOGLE_FORM_URL>`. Scan all questions first, confirm the target profile with me, then fill and submit for `10` personas one tab at a time.
+- **A/B pricing test:**
+  > Use `persona-panel-builder` on these survey questions to compare Monthly $19 vs. Annual $12/mo across `15` grounded personas and output `comparison-report.md`.
+
+## Supported sources
+
+| Source / Mode | Tier | What it provides | Requirements |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Public search threads and top comments | Nothing (Python stdlib) |
+| **YouTube** | `default` | Public video search and caption transcripts | Nothing (Python stdlib) |
+| **Google News RSS** | `default` | Localized news articles by `--lang` and `--country` | Nothing (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Tech discussions, page text, and HTML tables (`--extract-tables`) | Nothing (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Social sentiment via `search_web` and browser fallback | Host web/browser tool |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Vietnamese tech, consumer, and travel discussions | Host web/browser tool |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Chinese lifestyle, product reviews, and tech threads | Host web/browser tool |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Japanese product ratings, Q&A, and user reviews | Host web/browser tool |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Thai and Indonesian consumer forums and F&B reviews | Host web/browser tool |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Russian and Persian tech/consumer discussions | Host web/browser tool |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Portuguese, Spanish, and French consumer reviews | Host web/browser tool |
+| **Google Forms (Mode B)** | `optional` | Sequential 1-by-1 live form filling with resume log | Antigravity Browser or Playwright |
+
+> By default, the skill replies in the language you ask in and runs research on `default` sources plus the matching `locale` row only. Broad cross-platform sweeps across additional apps in this table run **only when you explicitly ask** to search multiple platforms.
+
+## Helper scripts
 
 ```bash
 # 1. Extract questions from a public Google Form
@@ -85,13 +131,13 @@ python skills/persona-panel-builder/scripts/export_results.py \
   --xlsx
 ```
 
-## Running Tests
+## Running tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Opt-in browser regression tests serve a local form fixture and make no live Google Form submissions:
+Opt-in browser regression tests run against a local form fixture and never touch a live Google Form:
 
 ```bash
 python -m pip install playwright
@@ -100,12 +146,12 @@ python -m playwright install chromium
 python -m unittest discover -s tests -p test_form_filling.py -v
 ```
 
-See [CLI reference](./docs/cli-reference/validation-and-export.md#3-fill_google_formpy) for the live browser helper and [browser recovery guide](./skills/persona-panel-builder/references/browser-form-filling.md) for Windows startup errors, Unicode controls and resume rules.
+Read the [CLI reference](./docs/cli-reference/validation-and-export.md#3-fill_google_formpy) for the Playwright helper, and the [browser recovery guide](./skills/persona-panel-builder/references/browser-form-filling.md) for Windows startup errors, Unicode labels, and resume rules.
 
 ## Documentation
 
-See [docs/README.md](./docs/README.md) for full installation options, user guide, architecture overview, CLI reference, and troubleshooting. Preview sample generated outputs in [examples/demo-run/README.md](./examples/demo-run/README.md).
+Full guides live in [docs/README.md](./docs/README.md) (installation, usage, architecture, CLI flags, and troubleshooting). Sample outputs are in [examples/demo-run/README.md](./examples/demo-run/README.md).
 
-## Ethical Use & Disclosure
+## Ethical use and disclosure
 
-This skill produces **synthetic, web-grounded respondent panels** intended for questionnaire pre-testing, UX prototyping, and exploratory product validation. Always label exported outputs as synthetic respondents, never bypass CAPTCHA or login walls, and do not submit synthetic data as human-collected evidence in formal academic, clinical, or IRB-regulated studies.
+This skill generates synthetic respondent panels grounded in public web discussions. Use it for questionnaire pre-testing, UX prototyping, and early product validation. Label exported files as synthetic respondents, do not bypass CAPTCHA or login walls, and do not submit synthetic data as human responses in academic, clinical, or IRB-regulated studies.

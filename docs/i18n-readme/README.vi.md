@@ -1,0 +1,157 @@
+<div align="center">
+
+# Persona Panel Builder
+
+**Xây dựng hồ sơ người trả lời khảo sát dựa trên thảo luận công khai thực tế, tổng hợp dữ liệu khảo sát không lặp lại và xuất CSV, JSON, Excel hoặc hồ sơ persona.**
+
+**Hoạt động với Antigravity, Cursor và Claude Code (`SKILL.md`), hỗ trợ tùy chọn tự động điền Google Form lần lượt qua trình duyệt.**
+
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[Cài đặt](#cài-đặt) • [Prompt nhanh](#prompt-nhanh) • [Nguồn dữ liệu hỗ trợ](#nguồn-dữ-liệu-hỗ-trợ) • [Tài liệu](../README.md) • [Đầu ra mẫu](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## Tính năng chính
+
+Biến đường link khảo sát hoặc danh sách câu hỏi thành bộ câu trả lời thực tế có dẫn chứng chỉ trong vài phút:
+
+- **Đọc trọn vẹn biểu mẫu**: Quét hết mọi trang, phần và câu hỏi dạng bảng của Google Form trước khi tạo câu trả lời.
+- **Tìm dữ liệu thật trên mạng**: Thu thập đánh giá, phàn nàn và sắc thái người dùng từ Reddit, YouTube, tin tức và nền tảng bản địa theo đúng ngôn ngữ, kèm link nguồn đối chiếu.
+- **Tạo persona đa dạng, cân bằng**: Xây dựng nhiều hồ sơ người trả lời với tính cách và thói quen khác nhau, tránh lặp lại cùng một mức điểm.
+- **Xuất file dùng ngay**: Lưu câu trả lời và nguồn nghiên cứu ra CSV, JSON, Excel nhiều sheet, hồ sơ persona dễ đọc (`.md`, `.txt`, `.docx`, `.pdf`) và báo cáo so sánh A/B.
+- **Tùy chọn điền form trực tiếp**: Tự động điền và gửi Google Form công khai lần lượt từng người trên trình duyệt, có log chạy tiếp và dừng khi gặp CAPTCHA hoặc màn hình đăng nhập.
+
+## Cấu trúc thư mục
+
+```text
+persona-panel-builder/
+├── .github/workflows/ci.yml
+├── .gitignore
+├── README.md
+├── docs/
+│   ├── README.md
+│   ├── architecture-and-workflow/
+│   ├── cli-reference/
+│   ├── faq-and-ethics/
+│   ├── how-to-install/
+│   ├── i18n-readme/
+│   └── user-guide/
+├── examples/
+│   └── demo-run/
+├── tests/
+│   ├── test_skill_scripts.py
+│   └── test_form_filling.py
+└── skills/
+    └── persona-panel-builder/
+        ├── SKILL.md
+        ├── scripts/
+        │   ├── fetch_social_pulse.py
+        │   ├── parse_google_form.py
+        │   ├── plan_panel_quotas.py
+        │   ├── fill_google_form.py
+        │   ├── validate_panel.py
+        │   └── export_results.py
+        ├── references/
+        │   ├── intake-interview.md
+        │   ├── social-pulse-researcher.md
+        │   ├── research-playbook.md
+        │   ├── persona-schema.md
+        │   ├── browser-form-filling.md
+        │   └── ethics-and-limits.md
+        └── templates/
+            ├── survey-schema.template.json
+            └── persona-panel.template.json
+```
+
+## Cài đặt
+
+### Qua Skills CLI
+```bash
+npx skills add Sleepy2608/persona-panel-builder
+```
+
+### Cài đặt thủ công
+Copy thư mục `skills/persona-panel-builder/` vào `.agents/skills/` trong dự án của bạn hoặc thư mục skill toàn cục của AI Agent (hỗ trợ Antigravity, Cursor và Claude Code).
+
+## Prompt nhanh
+
+Dán trực tiếp một trong các mẫu sau vào Antigravity, Cursor hoặc Claude Code sau khi cài skill:
+
+- **Nghiên cứu + xuất Excel:**
+  > Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Tìm đánh giá người dùng thật trên mạng, tạo `20` persona có dẫn chứng và xuất `survey-output.xlsx` kèm `personas-profile.md`.
+- **Điền form trực tiếp từng người (Mode B):**
+  > Dùng `persona-panel-builder` cho `<GOOGLE_FORM_URL>`. Quét toàn bộ câu hỏi trước, xác nhận chân dung đối tượng với tôi, rồi điền và gửi lần lượt từng tab cho `10` persona.
+- **Thử nghiệm giá A/B:**
+  > Dùng `persona-panel-builder` với bộ câu hỏi này để so sánh gói tháng $19 với gói năm $12/tháng trên `15` persona thực tế và xuất `comparison-report.md`.
+
+## Nguồn dữ liệu hỗ trợ
+
+| Nguồn / Chế độ | Nhóm | Nội dung thu thập | Yêu cầu |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Bài thảo luận công khai và bình luận nổi bật | Không cần gì thêm (Python stdlib) |
+| **YouTube** | `default` | Tìm kiếm video công khai và phụ đề (transcript) | Không cần gì thêm (Python stdlib) |
+| **Google News RSS** | `default` | Tin tức theo khu vực qua `--lang` và `--country` | Không cần gì thêm (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Thảo luận công nghệ, nội dung web và bảng HTML (`--extract-tables`) | Không cần gì thêm (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Sắc thái mạng xã hội qua `search_web` và trình duyệt | Công cụ web/trình duyệt của agent |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Thảo luận công nghệ, tiêu dùng và du lịch tại Việt Nam | Công cụ web/trình duyệt của agent |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Đánh giá sản phẩm, đời sống và công nghệ tiếng Trung | Công cụ web/trình duyệt của agent |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Đánh giá sản phẩm, hỏi đáp và review tiếng Nhật | Công cụ web/trình duyệt của agent |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Diễn đàn tiêu dùng và đánh giá F&B Thái Lan, Indonesia | Công cụ web/trình duyệt của agent |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Thảo luận công nghệ và tiêu dùng tiếng Nga, Ba Tư | Công cụ web/trình duyệt của agent |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Đánh giá người tiêu dùng tiếng Bồ Đào Nha, Tây Ban Nha, Pháp | Công cụ web/trình duyệt của agent |
+| **Google Forms (Mode B)** | `optional` | Điền và gửi form trực tiếp lần lượt 1-1 có nhật ký chạy tiếp | Trình duyệt Antigravity hoặc Playwright |
+
+> Mặc định, skill sẽ trả lời bằng đúng ngôn ngữ bạn đặt câu hỏi và chỉ tìm kiếm trên nhóm `default` cùng dòng `locale` tương ứng. Việc quét mở rộng sang nhiều nền tảng/ứng dụng khác trong bảng này **chỉ chạy khi bạn yêu cầu rõ ràng**.
+
+## Sử dụng các script hỗ trợ
+
+```bash
+# 1. Trích xuất câu hỏi từ Google Form công khai
+python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
+
+# 2. Thu thập đánh giá và tin tức công khai sang evidence-brief.json + research-result.md
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang vi --country VN
+
+#    Hoặc trích xuất bảng HTML (ví dụ bảng Wikipedia/thống kê) từ URL công khai
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py --url "<PUBLIC_STATS_URL>" --extract-tables
+
+# 3. Kiểm tra độ đa dạng persona và độ phân tán câu trả lời
+python skills/persona-panel-builder/scripts/validate_panel.py --panel persona-panel.json --expected-count 10
+
+# 4. Xuất CSV, JSON và file Excel tùy chọn (cần openpyxl cho .xlsx)
+python skills/persona-panel-builder/scripts/export_results.py \
+  --schema survey-schema.json \
+  --panel persona-panel.json \
+  --responses responses.json \
+  --evidence evidence-brief.json \
+  --out-dir ./outputs \
+  --xlsx
+```
+
+## Chạy kiểm thử
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Bài test hồi quy trình duyệt tùy chọn chạy trên form giả lập cục bộ và không gửi dữ liệu lên Google Form thật:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+# Đặt PERSONA_BROWSER_TESTS=1 và PERSONA_BROWSER_CHANNEL=chromium trong shell.
+python -m unittest discover -s tests -p test_form_filling.py -v
+```
+
+Xem [tài liệu CLI](../cli-reference/validation-and-export.md#3-fill_google_formpy) cho script Playwright và [hướng dẫn xử lý lỗi trình duyệt](../../skills/persona-panel-builder/references/browser-form-filling.md) cho lỗi khởi động Windows, nhãn Unicode và quy tắc chạy tiếp.
+
+## Tài liệu chi tiết
+
+Toàn bộ hướng dẫn nằm trong [docs/README.md](../README.md) (cài đặt, sử dụng, kiến trúc, tham số CLI và xử lý lỗi). Xem ví dụ đầu ra mẫu tại [examples/demo-run/README.md](../../examples/demo-run/README.md).
+
+## Đạo đức sử dụng và công bố dữ liệu
+
+Skill này tạo ra tập người trả lời tổng hợp dựa trên thảo luận công khai trên mạng. Hãy dùng cho mục đích kiểm thử trước bộ câu hỏi, thử nghiệm UX và kiểm chứng ý tưởng sản phẩm ban đầu. Luôn ghi rõ file xuất ra là dữ liệu người trả lời tổng hợp, không vượt qua CAPTCHA hay màn hình đăng nhập, và không nộp dữ liệu tổng hợp làm dữ liệu người thật trong nghiên cứu học thuật, lâm sàng hoặc nghiên cứu chịu sự quản lý của hội đồng đạo đức.

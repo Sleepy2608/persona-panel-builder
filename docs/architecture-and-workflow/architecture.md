@@ -2,14 +2,18 @@
 
 `persona-panel-builder` separates deterministic data processing (Python scripts) from qualitative research synthesis and persona reasoning (AI agent instructions).
 
-## 1. Two-Tier Platform Routing
+## 1. Two-Tier Platform Routing & Language Mirroring
 
-1. **Tier 1 - Fixed Global Baseline**:
-   - Always queries `web`/`google` (including localized Google News RSS and Wikipedia/census stats), `reddit`, and `youtube` first without waiting for language detection.
+1. **Language Mirroring & Locale Detection**:
+   - Replies to the user (conversation, intake questions, `research-result.md`, and summary reports) always mirror the language of the user's question unless another output language is requested.
+   - The prompt language, together with survey wording, currency, or place names, selects `--lang`, `--country`, and native-language search terms.
+2. **Tier 1 - Fixed Global Baseline**:
+   - Always queries `web`/`google` (including localized Google News RSS and Wikipedia/census stats), `reddit`, and `youtube` first using the matched `--lang` and `--country` flags.
    - Chosen for public availability, low login friction, and cross-regional coverage.
-2. **Tier 2 - Locale-Aware Social Expansion**:
-   - Infers target country and language from the survey wording, currency, or place names.
-   - Expands to `facebook`, `threads`, `instagram`, `twitter`/`X`, and regional forums (such as VOZ/TinhTe for Vietnam, Xiaohongshu/Bilibili/Zhihu for China, or Naver/Kakao for South Korea) when Tier 1 lacks local depth.
+3. **Tier 2 - Locale-Aware Social Expansion**:
+   - Expands to `facebook`, `threads`, `instagram`, `twitter`/`X`, and the regional forums matching the active locale (such as VOZ/TinhTe for Vietnam, Xiaohongshu/Bilibili/Zhihu for China, Kakaku/Yahoo! Chiebukuro for Japan, Naver/Kakao for South Korea, Pantip/Kaskus for SEA, Habr/Pikabu for Russia, or Reclame AQUI/Forocoches/Trustpilot for PT-BR/ES/FR).
+4. **Opt-In Cross-Platform Sweep (OFF by Default)**:
+   - Sweeping extra apps/platforms outside Tier 1 and the matched locale runs **only when the user explicitly asks** to search across multiple different platforms, while keeping capped post budgets and rate-limit stops.
 
 ## 2. Calibration & Anti-Repetition Design
 

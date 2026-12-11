@@ -1,0 +1,157 @@
+<div align="center">
+
+# Persona Panel Builder
+
+**Crea perfiles de encuestados basados en conversaciones públicas reales, sintetiza datos de encuestas sin repeticiones y exporta CSV, JSON, Excel o perfiles de personas.**
+
+**Funciona con Antigravity, Cursor y Claude Code (`SKILL.md`), con rellenado secuencial opcional de Google Forms mediante automatización del navegador.**
+
+[![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
+
+[Instalación](#instalación) • [Prompts rápidos](#prompts-rápidos) • [Fuentes compatibles](#fuentes-compatibles) • [Documentación](../README.md) • [Ejemplos de salida](../../examples/demo-run/README.md)
+
+[English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
+
+</div>
+
+## Capacidades clave
+
+Convierte un enlace de encuesta o una lista de preguntas en respuestas realistas y respaldadas por datos reales en minutos:
+
+- **Lectura completa del formulario**: Escanea todas las páginas, secciones y filas de cuadrícula de un Google Form antes de generar respuestas.
+- **Investigación real en línea**: Reúne reseñas, quejas y opiniones de Reddit, YouTube, noticias y plataformas locales en tu idioma objetivo, con enlaces a las fuentes.
+- **Personas equilibradas y variadas**: Crea perfiles de encuestados con actitudes y hábitos distintos para evitar puntuaciones repetitivas.
+- **Exportaciones listas para usar**: Guarda las respuestas y fuentes en CSV, JSON, libros de Excel con varias hojas, perfiles legibles (`.md`, `.txt`, `.docx`, `.pdf`) e informes comparativos A/B.
+- **Rellenado en vivo opcional**: Completa y envía Google Forms públicos una persona a la vez en el navegador, manteniendo un registro para reanudar y deteniéndose ante CAPTCHAs o pantallas de acceso.
+
+## Estructura del repositorio
+
+```text
+persona-panel-builder/
+├── .github/workflows/ci.yml
+├── .gitignore
+├── README.md
+├── docs/
+│   ├── README.md
+│   ├── architecture-and-workflow/
+│   ├── cli-reference/
+│   ├── faq-and-ethics/
+│   ├── how-to-install/
+│   ├── i18n-readme/
+│   └── user-guide/
+├── examples/
+│   └── demo-run/
+├── tests/
+│   ├── test_skill_scripts.py
+│   └── test_form_filling.py
+└── skills/
+    └── persona-panel-builder/
+        ├── SKILL.md
+        ├── scripts/
+        │   ├── fetch_social_pulse.py
+        │   ├── parse_google_form.py
+        │   ├── plan_panel_quotas.py
+        │   ├── fill_google_form.py
+        │   ├── validate_panel.py
+        │   └── export_results.py
+        ├── references/
+        │   ├── intake-interview.md
+        │   ├── social-pulse-researcher.md
+        │   ├── research-playbook.md
+        │   ├── persona-schema.md
+        │   ├── browser-form-filling.md
+        │   └── ethics-and-limits.md
+        └── templates/
+            ├── survey-schema.template.json
+            └── persona-panel.template.json
+```
+
+## Instalación
+
+### Con Skills CLI
+```bash
+npx skills add Sleepy2608/persona-panel-builder
+```
+
+### Configuración manual
+Copia `skills/persona-panel-builder/` en la carpeta `.agents/skills/` de tu proyecto o en tu directorio global de skills (compatible con Antigravity, Cursor y Claude Code).
+
+## Prompts rápidos
+
+Pega cualquiera de estos prompts en Antigravity, Cursor o Claude Code tras instalar la skill:
+
+- **Investigación + exportación a Excel:**
+  > Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Investiga reseñas reales de usuarios, crea `20` personas fundamentadas y exporta `survey-output.xlsx` junto con `personas-profile.md`.
+- **Rellenado secuencial en vivo (Mode B):**
+  > Usa `persona-panel-builder` en `<GOOGLE_FORM_URL>`. Escanea todas las preguntas primero, confirma el perfil objetivo conmigo y luego rellena y envía el formulario para `10` personas, una pestaña a la vez.
+- **Prueba A/B de precios:**
+  > Usa `persona-panel-builder` con estas preguntas para comparar el plan Mensual de $19 frente al Anual de $12/mes en `15` personas fundamentadas y generar `comparison-report.md`.
+
+## Fuentes compatibles
+
+| Fuente / Modo | Nivel | Qué aporta | Requisitos |
+| :--- | :--- | :--- | :--- |
+| **Reddit** | `default` | Hilos públicos de búsqueda y comentarios destacados | Ninguno (Python stdlib) |
+| **YouTube** | `default` | Búsqueda pública de vídeos y transcripciones de subtítulos | Ninguno (Python stdlib) |
+| **Google News RSS** | `default` | Noticias localizadas por `--lang` y `--country` | Ninguno (Python stdlib) |
+| **Hacker News & Web URLs** | `default` | Debates tecnológicos, texto web y tablas HTML (`--extract-tables`) | Ninguno (Python stdlib) |
+| **Facebook, Threads, Instagram, X** | `locale` | Opinión social vía `search_web` y respaldo de navegador | Herramienta web/navegador del host |
+| **VOZ, TinhTe, Reddit (`vi/VN`)** | `locale` | Debates vietnamitas de tecnología, consumo y viajes | Herramienta web/navegador del host |
+| **Xiaohongshu, Bilibili, Zhihu (`zh/CN`)** | `locale` | Reseñas chinas de estilo de vida, productos y tecnología | Herramienta web/navegador del host |
+| **Kakaku, Yahoo! Chiebukuro, note (`ja/JP`)** | `locale` | Valoraciones de productos, preguntas y reseñas japonesas | Herramienta web/navegador del host |
+| **Pantip, Wongnai, Kaskus (`th/TH`, `id/ID`)** | `locale` | Foros de consumo y reseñas gastronómicas de Tailandia e Indonesia | Herramienta web/navegador del host |
+| **Habr, Pikabu, local web (`ru/RU`, `fa/IR`)** | `locale` | Debates de tecnología y consumo en ruso y persa | Herramienta web/navegador del host |
+| **Reclame AQUI, Forocoches, Trustpilot (`pt-BR`, `es`, `fr`)** | `locale` | Reseñas de consumidores en portugués, español y francés | Herramienta web/navegador del host |
+| **Google Forms (Mode B)** | `optional` | Rellenado secuencial 1 a 1 con registro de reanudación | Antigravity Browser o Playwright |
+
+> Por defecto, la skill responde en el mismo idioma de tu consulta y busca solo en las fuentes `default` más la fila `locale` correspondiente. Las búsquedas amplias en otras aplicaciones de esta tabla se ejecutan **solo cuando solicitas explícitamente** consultar varias plataformas.
+
+## Scripts auxiliares
+
+```bash
+# 1. Extraer preguntas de un Google Form público
+python skills/persona-panel-builder/scripts/parse_google_form.py "<FORM_URL>" --output survey-schema.json
+
+# 2. Recopilar reseñas públicas y noticias en evidence-brief.json + research-result.md
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py "<TOPIC_QUERY>" --lang es --country ES
+
+#    O extraer tablas HTML estructuradas (p. ej., Wikipedia o estadísticas) de una URL pública
+python skills/persona-panel-builder/scripts/fetch_social_pulse.py --url "<PUBLIC_STATS_URL>" --extract-tables
+
+# 3. Validar la diversidad del panel de personas y la variación de respuestas
+python skills/persona-panel-builder/scripts/validate_panel.py --panel persona-panel.json --expected-count 10
+
+# 4. Exportar CSV, JSON y libro de Excel opcional (requiere openpyxl para .xlsx)
+python skills/persona-panel-builder/scripts/export_results.py \
+  --schema survey-schema.json \
+  --panel persona-panel.json \
+  --responses responses.json \
+  --evidence evidence-brief.json \
+  --out-dir ./outputs \
+  --xlsx
+```
+
+## Ejecutar pruebas
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Las pruebas opcionales de regresión en navegador usan un formulario local de prueba y nunca envían datos a un Google Form real:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+# Define PERSONA_BROWSER_TESTS=1 y PERSONA_BROWSER_CHANNEL=chromium en tu terminal.
+python -m unittest discover -s tests -p test_form_filling.py -v
+```
+
+Consulta la [referencia CLI](../cli-reference/validation-and-export.md#3-fill_google_formpy) para el auxiliar de Playwright y la [guía de recuperación del navegador](../../skills/persona-panel-builder/references/browser-form-filling.md) para errores de inicio en Windows, etiquetas Unicode y reglas de reanudación.
+
+## Documentación
+
+Las guías completas están en [docs/README.md](../README.md) (instalación, uso, arquitectura, opciones CLI y solución de problemas). Hay ejemplos de salida en [examples/demo-run/README.md](../../examples/demo-run/README.md).
+
+## Uso ético y divulgación
+
+Esta skill genera paneles sintéticos de encuestados basados en debates públicos de la web. Úsala para probar cuestionarios antes de publicarlos, prototipar UX y validar conceptos iniciales de producto. Etiqueta siempre los archivos exportados como encuestados sintéticos, no eludas CAPTCHA ni muros de inicio de sesión y no presentes datos sintéticos como respuestas humanas en estudios académicos, clínicos o regulados por comités de ética.
