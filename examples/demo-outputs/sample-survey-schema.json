@@ -1,0 +1,61 @@
+{
+  "demo_placeholder_notice": "Static format example only. source_url is an example.org placeholder and does not point to a live Google Form.",
+  "survey_title": "SaaS Pricing Concept Test",
+  "source_url": "https://example.org/demo/google-form-saas-pricing",
+  "language": "en",
+  "sections": [
+    {
+      "section_id": "S1",
+      "title": "Pricing Evaluation",
+      "questions": [
+        {
+          "question_id": "Q1",
+          "entry_id": "101",
+          "text": "The subscription price feels fair for daily use.",
+          "type": "scale",
+          "required": true,
+          "polarity": "positive",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "scale_labels": [
+            "Strongly Disagree",
+            "Strongly Agree"
+          ]
+        },
+        {
+          "question_id": "Q2",
+          "entry_id": "102",
+          "text": "I would likely subscribe within the next 30 days.",
+          "type": "scale",
+          "required": true,
+          "polarity": "positive",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "scale_labels": [
+            "Very Unlikely",
+            "Very Likely"
+          ]
+        },
+        {
+          "question_id": "Q3",
+          "entry_id": "103",
+          "text": "What would make you choose or skip this plan?",
+          "type": "paragraph",
+          "required": false,
+          "polarity": "neutral",
+          "options": []
+        }
+      ]
+    }
+  ]
+}

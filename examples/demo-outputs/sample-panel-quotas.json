@@ -1,0 +1,15 @@
+{
+  "target_count": 2,
+  "weight_source": "default_fallback",
+  "temperament_quotas": {
+    "agreeable": 1,
+    "neutral_pragmatic": 1,
+    "demanding": 0
+  },
+  "segment_quotas": [],
+  "evidence_audit": {
+    "collected_items": 3,
+    "recommended_post_budget": 12,
+    "coverage_status": "thin"
+  }
+}

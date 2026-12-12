@@ -10,7 +10,7 @@ Works with Antigravity, Cursor, and Claude Code (`SKILL.md`), with optional sequ
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](./skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](./LICENSE)
 
-[Installation](#installation) • [Quick prompts](#quick-prompts) • [Supported sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo outputs](./examples/demo-run/README.md)
+[Installation](#installation) • [Quick prompts](#quick-prompts) • [Supported sources](#supported-sources) • [Documentation](./docs/README.md) • [Demo outputs](./examples/demo-outputs/README.md)
 
 [🇻🇳 Tiếng Việt](./docs/i18n-readme/README.vi.md) • [🇨🇳 中文](./docs/i18n-readme/README.zh-CN.md) • [🇧🇷 Português (Brasil)](./docs/i18n-readme/README.pt-BR.md) • [🇯🇵 日本語](./docs/i18n-readme/README.ja.md) • [🇷🇺 Русский](./docs/i18n-readme/README.ru.md) • [🇹🇭 ไทย](./docs/i18n-readme/README.th.md) • [🇮🇷 فارسی](./docs/i18n-readme/README.fa.md) • [🇮🇩 Indonesia](./docs/i18n-readme/README.id.md) • [🇪🇸 Español](./docs/i18n-readme/README.es.md) • [🇫🇷 Français](./docs/i18n-readme/README.fr.md)
 
@@ -45,7 +45,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -163,7 +163,7 @@ Read the [CLI reference](./docs/cli-reference/validation-and-export.md#3-fill_go
 
 ## Documentation
 
-Full guides live in [docs/README.md](./docs/README.md) (installation, usage, architecture, CLI flags, and troubleshooting). Sample outputs are in [examples/demo-run/README.md](./examples/demo-run/README.md).
+Full guides live in [docs/README.md](./docs/README.md) (installation, usage, architecture, CLI flags, and troubleshooting). Sample outputs are in [examples/demo-outputs/README.md](./examples/demo-outputs/README.md).
 
 ## Ethical use and disclosure
 

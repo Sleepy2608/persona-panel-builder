@@ -10,7 +10,7 @@
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[نصب](#نصب) • [پرامپت‌های سریع](#پرامپت‌های-سریع) • [منابع پشتیبانی‌شده](#منابع-پشتیبانی‌شده) • [مستندات](../README.md) • [نمونه خروجی‌ها](../../examples/demo-run/README.md)
+[نصب](#نصب) • [پرامپت‌های سریع](#پرامپت‌های-سریع) • [منابع پشتیبانی‌شده](#منابع-پشتیبانی‌شده) • [مستندات](../README.md) • [نمونه خروجی‌ها](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 
 ## مستندات
 
-راهنماهای کامل در [docs/README.md](../README.md) (نصب، راهنمای کاربر، معماری، فلگ‌های CLI و عیب‌یابی) قرار دارند. نمونه خروجی‌ها در [examples/demo-run/README.md](../../examples/demo-run/README.md) قابل مشاهده است.
+راهنماهای کامل در [docs/README.md](../README.md) (نصب، راهنمای کاربر، معماری، فلگ‌های CLI و عیب‌یابی) قرار دارند. نمونه خروجی‌ها در [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md) قابل مشاهده است.
 
 ## استفاده اخلاقی و شفاف‌سازی
 

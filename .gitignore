@@ -40,6 +40,7 @@ panel-quotas.json
 responses.csv
 responses.json
 *.xlsx
+!examples/**/*.xlsx
 research-result.md
 personas-profile.*
 

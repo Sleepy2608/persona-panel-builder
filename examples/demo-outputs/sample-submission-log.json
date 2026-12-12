@@ -1,0 +1,24 @@
+{
+  "demo_placeholder_notice": "Static Mode B submission ledger example. No live Google Form was submitted.",
+  "version": 1,
+  "source_url": "https://example.org/demo/google-form-saas-pricing",
+  "input_sha256": "4918fc360be3c829258c44a1901ee4b7163ab8059dd0e40dc0c4b0b9936f87de",
+  "submissions": [
+    {
+      "persona_id": "p001",
+      "status": "submitted",
+      "started_at": "2026-12-11T14:05:10+00:00",
+      "finished_at": "2026-12-11T14:05:19+00:00",
+      "confirmation_text": "Your response has been recorded.",
+      "pages_completed": 1
+    },
+    {
+      "persona_id": "p002",
+      "status": "submitted",
+      "started_at": "2026-12-11T14:05:22+00:00",
+      "finished_at": "2026-12-11T14:05:31+00:00",
+      "confirmation_text": "Your response has been recorded.",
+      "pages_completed": 1
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Antigravity、Cursor、Claude Code（`SKILL.md`）に対応し、オプション
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[インストール](#インストール) • [クイックプロンプト](#クイックプロンプト) • [対応ソース](#対応ソース) • [ドキュメント](../README.md) • [サンプル出力](../../examples/demo-run/README.md)
+[インストール](#インストール) • [クイックプロンプト](#クイックプロンプト) • [対応ソース](#対応ソース) • [ドキュメント](../README.md) • [サンプル出力](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ Playwright ヘルパーの詳細は [CLI リファレンス](../cli-reference/va
 
 ## ドキュメント
 
-完全なガイドは [docs/README.md](../README.md)（インストール、利用方法、アーキテクチャ、CLI フラグ、トラブルシューティング）にあります。サンプル出力は [examples/demo-run/README.md](../../examples/demo-run/README.md) で確認できます。
+完全なガイドは [docs/README.md](../README.md)（インストール、利用方法、アーキテクチャ、CLI フラグ、トラブルシューティング）にあります。サンプル出力は [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md) で確認できます。
 
 ## 倫理的利用と開示
 

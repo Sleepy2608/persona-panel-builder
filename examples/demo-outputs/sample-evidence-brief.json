@@ -1,0 +1,80 @@
+{
+  "demo_placeholder_notice": "Static format example only. All URLs under example.org are non-existent placeholders.",
+  "topic_query": "SaaS productivity app pricing",
+  "fetched_at_utc": "2026-12-11T14:00:00+00:00",
+  "inferred_locale": {
+    "lang": "en",
+    "country": "US"
+  },
+  "platform_status": {
+    "reddit": "ok",
+    "youtube": "ok",
+    "web_page": "ok"
+  },
+  "sentiment_summary": {
+    "positive": 1,
+    "negative": 0,
+    "neutral_mixed": 2,
+    "positive_share": 0.333,
+    "negative_share": 0.0,
+    "neutral_mixed_share": 0.667
+  },
+  "items": [
+    {
+      "platform": "reddit",
+      "title": "Is $19/mo fair for a solo productivity app?",
+      "url": "https://example.org/demo/reddit-productivity-post-1",
+      "published_at": "2026-11-12",
+      "sentiment": "positive",
+      "excerpt": "Clean onboarding and fast sync, but $19/mo feels steep for students.",
+      "comments": [
+        "Love the speed, wish there was a $12/mo annual plan."
+      ]
+    },
+    {
+      "platform": "youtube",
+      "title": "Honest 30-day review of modern SaaS note apps",
+      "url": "https://example.org/demo/youtube-saas-review-2",
+      "published_at": "2 weeks ago",
+      "sentiment": "neutral_mixed",
+      "excerpt": "Great daily workflow once set up, though renewal reminders need better transparency.",
+      "comments": [
+        "Overpriced if you only use basic features."
+      ]
+    },
+    {
+      "platform": "web_page",
+      "title": "2026 SaaS Pricing Benchmark Summary",
+      "url": "https://example.org/demo/saas-pricing-2026",
+      "published_at": "2026-10-01",
+      "sentiment": "neutral_mixed",
+      "excerpt": "Survey of 1,200 knowledge workers comparing monthly vs. annual plans.",
+      "tables": [
+        {
+          "headers": [
+            "Segment",
+            "Share",
+            "Preferred Tier"
+          ],
+          "rows": [
+            [
+              "Students & Solo",
+              "35%",
+              "Annual $12/mo"
+            ],
+            [
+              "Mid-career Staff",
+              "45%",
+              "Flexible Monthly $19"
+            ],
+            [
+              "Team Leads",
+              "20%",
+              "Team Bundle"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

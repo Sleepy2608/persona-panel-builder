@@ -1,6 +1,7 @@
 # Research Result: SaaS productivity app pricing
 
-> **Demo Placeholder Notice:** This file illustrates the output layout of `fetch_social_pulse.py`. The sample source URLs below (`example.org`) are non-existent placeholders created for preview purposes only; live runs populate real public links from Reddit, YouTube, news, and local platforms.
+> [!IMPORTANT]
+> This file illustrates the output layout of `fetch_social_pulse.py`. The sample source URLs below (`example.org`) are non-existent placeholders created for preview purposes only; live runs populate real public links from Reddit, YouTube, news, and local platforms.
 
 - **Fetched At (UTC):** `2026-12-11T14:00:00+00:00`
 - **Inferred Locale:** `en` / `US`

@@ -1,6 +1,7 @@
 # Persona Profiles: SaaS Pricing Concept Test
 
-> **Demo Placeholder Notice:** This file illustrates the output layout of `export_results.py --persona-md`. These records represent synthetic demo personas; all sample emails (`@example.com`) and reference URLs (`example.org`) are non-existent placeholders for preview only. Use live runs for real web-grounded references, and never present synthetic data as human-collected clinical or IRB-certified data.
+> [!IMPORTANT]
+> This file illustrates the output layout of `export_results.py --persona-md`. These records represent synthetic demo personas; all sample emails (`@example.com`) and reference URLs (`example.org`) are non-existent placeholders for preview only. Use live runs for real web-grounded references, and never present synthetic data as human-collected clinical or IRB-certified data.
 
 - **Total Personas:** 2
 

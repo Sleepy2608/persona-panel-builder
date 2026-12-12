@@ -1,0 +1,3 @@
+﻿persona_id,display_name,email,age_band,gender,region,temperament,segment_label,grounding_refs,submission_status,Q1,Q2,Q3
+p001,Alex Rivera,alexrivera1998@example.com,26-35,Female,"Austin, TX",agreeable,,https://example.org/demo/reddit-productivity-post-1,submitted,3,3,"Fast sync is great, but $19/mo feels high compared to an annual option."
+p002,Marcus Chen,marcuschen1985@example.com,36-45,Male,"Seattle, WA",demanding,,https://example.org/demo/youtube-saas-review-2,submitted,2,2,Too expensive for basic daily notes unless renewal reminders are clear.
