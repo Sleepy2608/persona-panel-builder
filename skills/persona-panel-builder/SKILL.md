@@ -10,7 +10,7 @@ description: >-
 license: MIT
 metadata:
   author: persona-panel-builder
-  version: "1.1.0"
+  version: "1.2.1"
 ---
 
 # Persona Panel Builder
