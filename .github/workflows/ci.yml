@@ -87,7 +87,7 @@ jobs:
               'responses.csv', 'responses.json', 'research-result.md', 'submission-log.json',
               'comparison-report.md', 'accounts.json', '.env', 'cookies.json', 'auth.json',
           }
-          forbidden_suffixes = {'.xlsx', '.jsonl', '.pem', '.key'}
+          forbidden_suffixes = {'.xlsx', '.jsonl', '.pem', '.key', '.webm', '.mp4'}
           found = []
           for p in pathlib.Path('.').rglob('*'):
               if not p.is_file():
@@ -147,6 +147,7 @@ jobs:
               html_file.write_text(f'<script>var FB_PUBLIC_LOAD_DATA_ = {json.dumps(payload)};</script>', encoding='utf-8')
               schema_file = tmp_path / 'survey-schema.json'
               subprocess.run(['python', str(skill_dir / 'scripts/fetch_social_pulse.py'), '--help'], check=True)
+              subprocess.run(['python', str(skill_dir / 'scripts/fill_google_form.py'), '--help'], check=True)
               subprocess.run(['python', str(skill_dir / 'scripts/parse_google_form.py'), '--html-file', str(html_file), '--output', str(schema_file)], check=True)
               panel_file = skill_dir / 'templates/persona-panel.template.json'
               resp_file = tmp_path / 'responses.json'
