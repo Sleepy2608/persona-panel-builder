@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 基于真实公开讨论构建受访者画像，生成不雷同的问卷数据，并导出 CSV、JSON、Excel 或画像文档。
@@ -29,6 +31,7 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/
