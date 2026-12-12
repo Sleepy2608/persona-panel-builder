@@ -1,6 +1,6 @@
 # Persona Profiles: SaaS Pricing Concept Test
 
-> Synthetic Data Disclosure: These records represent AI-simulated personas grounded in public web discussions. Use for survey pre-testing, UX prototyping, and exploratory concept validation; do not present as human-collected clinical or IRB-certified data.
+> **Demo Placeholder Notice:** This file illustrates the output layout of `export_results.py --persona-md`. These records represent synthetic demo personas; all sample emails (`@example.com`) and reference URLs (`example.org`) are non-existent placeholders for preview only. Use live runs for real web-grounded references, and never present synthetic data as human-collected clinical or IRB-certified data.
 
 - **Total Personas:** 2
 
@@ -14,27 +14,27 @@
 ## Detailed Persona Cards
 
 ### p001: Alex Rivera (`agreeable`)
-- **Email:** alexrivera1998@gmail.com
-- **Demographics:** Age 28 (26-35), Female, Austin, TX, Bachelor, Product Analyst, Income: -/year
+- **Email (demo placeholder):** `alexrivera1998@example.com`
+- **Demographics:** Age 28 (26-35), Female, Austin, TX, Bachelor, Product Analyst, Income: $60k-$80k/year
 - **Segment:** Value-Conscious Regular User
 - **Domain Context:** Uses note apps daily; prefers predictable annual discounts.
 - **Behavioral Traits:** Likes clean UX, compares 2-3 tools before subscribing.
-- **Answering Guidance:** Rate usability 4-5, pricing fairness 3-4 on monthly and 4-5 on annual.
+- **Answering Guidance:** Rate usability 4-5, pricing fairness 3 on Monthly $19 and 5 on Annual $12/mo.
 - **Submission Status:** `submitted`
-- **Grounding References:**
-  - https://reddit.com/r/productivity/comments/demo1
+- **Grounding References (demo placeholders, not live links):**
+  - `https://example.org/demo/reddit-productivity-post-1`
 - **Evidence Snippets:**
-  - [reddit] "Love the speed, wish there was a  annual plan." (https://reddit.com/r/productivity/comments/demo1)
+  - [reddit] "Love the speed, wish there was a $12/mo annual plan." (`https://example.org/demo/reddit-productivity-post-1`)
 
 ### p002: Marcus Chen (`demanding`)
-- **Email:** marcuschen1985@gmail.com
-- **Demographics:** Age 41 (36-45), Male, Seattle, WA, Master, Operations Manager, Income: -/year
+- **Email (demo placeholder):** `marcuschen1985@example.com`
+- **Demographics:** Age 41 (36-45), Male, Seattle, WA, Master, Operations Manager, Income: $110k-$140k/year
 - **Segment:** Skeptical Power User
 - **Domain Context:** Cancelled a rival app after surprise renewal charges.
 - **Behavioral Traits:** Strict on billing clarity and support SLA.
-- **Answering Guidance:** Rate pricing strictly (2) unless transparent annual discount is offered.
+- **Answering Guidance:** Rate pricing strictly (2 on Monthly $19) unless a transparent annual discount (3 on Annual $12/mo) is offered.
 - **Submission Status:** `submitted`
-- **Grounding References:**
-  - https://www.youtube.com/watch?v=demo2
+- **Grounding References (demo placeholders, not live links):**
+  - `https://example.org/demo/youtube-saas-review-2`
 - **Evidence Snippets:**
-  - [youtube] "Renewal reminders need better transparency." (https://www.youtube.com/watch?v=demo2)
+  - [youtube] "Renewal reminders need better transparency." (`https://example.org/demo/youtube-saas-review-2`)

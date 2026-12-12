@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 Xây dựng hồ sơ người trả lời khảo sát dựa trên thảo luận công khai thực tế, tổng hợp dữ liệu khảo sát không lặp lại và xuất CSV, JSON, Excel hoặc hồ sơ persona.
@@ -29,6 +31,7 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/

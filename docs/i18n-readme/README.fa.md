@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 ساخت پرسوناهای پاسخ‌دهنده مبتنی بر گفتگوهای عمومی واقعی، تولید داده‌های پرسشنامه بدون تکرار، و خروجی CSV، JSON، Excel یا فایل‌های پروفایل پرسونا.
@@ -29,6 +31,7 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/
