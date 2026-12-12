@@ -60,6 +60,117 @@ def atomic_json(path: Path, data: Any) -> None:
     temporary.replace(path)
 
 
+def atomic_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        handle.write(content)
+        handle.flush()
+        os.fsync(handle.fileno())
+    temporary.replace(path)
+
+
+def parse_bool_flag(value: str) -> bool:
+    cleaned = str(value).strip().casefold()
+    if cleaned in {"true", "1", "yes", "on"}:
+        return True
+    if cleaned in {"false", "0", "no", "off"}:
+        return False
+    raise argparse.ArgumentTypeError("Expected true or false")
+
+
+def safe_slug(text: str, fallback: str = "run") -> str:
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", str(text).strip()).strip("-.")
+    return slug or fallback
+
+
+def derive_run_name(directory: Path) -> str:
+    if directory.name.casefold() in {"browser-run", "browser_run"} and directory.parent.name:
+        return safe_slug(directory.parent.name, fallback="default-run")
+    return safe_slug(directory.name, fallback="default-run")
+
+
+def format_size(num_bytes: int | None) -> str:
+    if num_bytes is None or num_bytes < 0:
+        return "-"
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.2f} MB"
+
+
+def update_media_readme(
+    media_root: Path,
+    *,
+    kind: str,
+    run_name: str,
+    source_url: str,
+    mode: str,
+    run_dir: Path,
+    submissions: list[dict],
+) -> Path:
+    """Maintain a human-readable README.md log so users can inspect and safely delete old media."""
+    media_root.mkdir(parents=True, exist_ok=True)
+    readme_path = media_root / "README.md"
+    is_video = kind == "videos"
+    title = "# Recorded Videos Log" if is_video else "# Captured Screenshots Log"
+    media_label = "videos" if is_video else "screenshots"
+    cleanup_note = (
+        f"> Safe cleanup: You can delete any old `<run-name>/` subfolder or this entire `{media_root.as_posix()}` "
+        f"folder at any time to free disk space. Deleting {media_label} does not affect `responses.csv`, "
+        f"`responses.json`, `survey-output.xlsx`, or `submission-log.json`."
+    )
+    field = "video" if is_video else "screenshot"
+    size_field = "video_bytes" if is_video else "screenshot_bytes"
+    rows = []
+    for entry in submissions:
+        artifact = entry.get(field)
+        if not artifact:
+            continue
+        ts = entry.get("confirmed_at") or entry.get("finished_at") or entry.get("started_at") or "-"
+        sec_count = len(entry.get("sections", []))
+        size_str = format_size(entry.get(size_field))
+        rows.append(
+            f"| {entry.get('attempt', '-')} | `{entry.get('persona_id', '-')}` | `{entry.get('status', '-')}` | "
+            f"{sec_count} | `{artifact}` | {size_str} | `{ts}` |"
+        )
+    if not rows:
+        return readme_path
+
+    start_marker = f"<!-- RUN_START:{run_name} -->"
+    end_marker = f"<!-- RUN_END:{run_name} -->"
+    section_lines = [
+        start_marker,
+        f"## Run: `{run_name}`",
+        "",
+        f"- **Updated (UTC):** `{timestamp()}`",
+        f"- **Mode:** `{mode}`",
+        f"- **Form URL:** `{source_url}`",
+        f"- **Run Dir:** `{run_dir.as_posix()}`",
+        f"- **Recorded Items:** {len(rows)}",
+        "",
+        "| Attempt | Persona | Status | Sections | Artifact | Size | Timestamp |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        *rows,
+        end_marker,
+    ]
+    section_block = "\n".join(section_lines)
+
+    if readme_path.exists():
+        existing = readme_path.read_text(encoding="utf-8")
+        pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.S)
+        if pattern.search(existing):
+            updated = pattern.sub(lambda _m: section_block, existing)
+        else:
+            updated = existing.rstrip() + "\n\n" + section_block + "\n"
+    else:
+        updated = f"{title}\n\n{cleanup_note}\n\n{section_block}\n"
+
+    atomic_text(readme_path, updated)
+    return readme_path
+
+
 @contextmanager
 def run_lock(directory: Path):
     """Avoid concurrent invocations duplicating the same run's submissions."""
@@ -175,7 +286,7 @@ def question_block(page, question: dict):
 
 
 def fill_question(page, question: dict, value: Any) -> None:
-    from playwright.sync_api import expect
+    from playwright.sync_api import expect  # type: ignore[import-not-found]
 
     block = question_block(page, question)
 
@@ -234,13 +345,22 @@ def wait_for_confirmation(page, timeout_ms: int = 30000) -> str:
 
 
 def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict], directory: Path,
-              *, submit: bool = False, limit: int | None = None, delay: float = 2.0) -> dict:
+              *, submit: bool = False, limit: int | None = None, delay: float = 2.0,
+              record_video: bool = True, video_dir: Path | None = None,
+              screenshot_dir: Path | None = None) -> dict:
     """Keep input artifacts immutable; submission-log.json is the status authority."""
     validate_inputs(schema, personas, responses)
     if limit is not None and limit < 1:
         raise ValueError("limit must be positive")
     if delay < 0:
         raise ValueError("delay must be nonnegative")
+    run_name = derive_run_name(directory)
+    video_root = video_dir if video_dir is not None else (directory / "videos")
+    screenshot_root = screenshot_dir if screenshot_dir is not None else (directory / "screenshots")
+    video_run_dir = video_root / run_name
+    screenshot_run_dir = screenshot_root / run_name
+    mode_label = "submit" if submit else "preview"
+
     with run_lock(directory):
         path = directory / "submission-log.json"
         ledger = load_ledger(path, input_fingerprint(schema, personas, responses), schema["source_url"])
@@ -251,17 +371,42 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
         if marked - done:
             raise ValueError("Inputs already contain submitted personas absent from this ledger; reconcile the existing run instead of resending.")
         pending = [r for r in responses if str(r["persona_id"]) not in done]
-        for response in pending[:limit]:
+        batch = pending[:limit]
+        if record_video and len(batch) >= 25:
+            print(
+                f"INFO: Video recording is enabled (--record-video true) for {len(batch)} pending persona(s) -> {video_run_dir}. "
+                f"For lighter disk usage on large batches, pass --record-video false to save screenshots only.",
+                flush=True,
+            )
+        for response in batch:
             pid = str(response["persona_id"])
-            entry = {"persona_id": pid, "attempt": len(ledger["submissions"]) + 1, "status": "filling", "started_at": timestamp(), "sections": []}
+            safe_pid = safe_slug(pid, fallback="persona")
+            entry = {
+                "persona_id": pid,
+                "attempt": len(ledger["submissions"]) + 1,
+                "status": "filling",
+                "started_at": timestamp(),
+                "record_video": bool(record_video),
+                "sections": [],
+            }
             ledger["submissions"].append(entry)
             atomic_json(path, ledger)
+            attempt_tag = f"attempt-{entry['attempt']:04d}-{safe_pid}"
             prefix = directory / f"attempt-{entry['attempt']:04d}"
-            context = browser.new_context(viewport={"width": 1400, "height": 1000}, locale="en-US")
+            context_kwargs: dict[str, Any] = {"viewport": {"width": 1400, "height": 1000}, "locale": "en-US"}
+            if record_video:
+                video_run_dir.mkdir(parents=True, exist_ok=True)
+                context_kwargs["record_video_dir"] = str(video_run_dir)
+                context_kwargs["record_video_size"] = {"width": 1280, "height": 720}
+            else:
+                screenshot_run_dir.mkdir(parents=True, exist_ok=True)
+            context = browser.new_context(**context_kwargs)
             page = context.new_page()
+            page_video = getattr(page, "video", None) if record_video else None
             page.set_default_timeout(12000)
             statuses = []
             page.on("response", lambda result: statuses.append(result.status) if result.request.is_navigation_request() else None)
+            screenshot_saved = False
             try:
                 result = page.goto(schema["source_url"], wait_until="domcontentloaded", timeout=60000)
                 check_gates(page, result.status if result else None)
@@ -284,9 +429,21 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
                         question_block(page, next_question)
                         check_gates(page, next((s for s in statuses if s in {401, 403, 429}), None))
                     print(f"{pid}: section {index + 1}/{len(schema['sections'])} checked", flush=True)
-                page.screenshot(path=str(prefix) + "-before-submit.png", full_page=True)
+                if not record_video:
+                    screenshot_run_dir.mkdir(parents=True, exist_ok=True)
+                    before_shot = screenshot_run_dir / f"{attempt_tag}-before-submit.png"
+                    page.screenshot(path=str(before_shot), full_page=True)
+                    if not submit:
+                        raw_bytes = before_shot.read_bytes()
+                        entry.update(
+                            screenshot=before_shot.relative_to(screenshot_root).as_posix(),
+                            screenshot_bytes=len(raw_bytes),
+                            screenshot_sha256=hashlib.sha256(raw_bytes).hexdigest(),
+                        )
+                        screenshot_saved = True
                 if not submit:
                     entry["status"] = "filled_not_submitted"
+                    entry["finished_at"] = timestamp()
                     atomic_json(path, ledger)
                     continue
                 control = button_named(page, {"Submit", "Gửi"})
@@ -298,10 +455,18 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
                 entry.update(status="submitted", confirmed_at=timestamp(), confirmation_text=body, confirmation_url=page.url)
                 atomic_json(path, ledger)  # Recording success precedes optional screenshot I/O.
                 try:
-                    screenshot = Path(str(prefix) + "-confirmation.png")
-                    page.screenshot(path=str(screenshot), full_page=True)
                     Path(str(prefix) + "-confirmation.txt").write_text(body, encoding="utf-8")
-                    entry.update(screenshot=screenshot.name, screenshot_sha256=hashlib.sha256(screenshot.read_bytes()).hexdigest())
+                    if not record_video:
+                        screenshot_run_dir.mkdir(parents=True, exist_ok=True)
+                        screenshot = screenshot_run_dir / f"{attempt_tag}-confirmation.png"
+                        page.screenshot(path=str(screenshot), full_page=True)
+                        raw_bytes = screenshot.read_bytes()
+                        entry.update(
+                            screenshot=screenshot.relative_to(screenshot_root).as_posix(),
+                            screenshot_bytes=len(raw_bytes),
+                            screenshot_sha256=hashlib.sha256(raw_bytes).hexdigest(),
+                        )
+                        screenshot_saved = True
                 except Exception as exc:
                     entry["evidence_warning"] = str(exc)
                 atomic_json(path, ledger)
@@ -309,6 +474,7 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
             except Exception as exc:
                 clicked = entry["status"] in {"submitting", "submitted"}
                 entry["error"] = str(exc)
+                entry["finished_at"] = timestamp()
                 if entry["status"] != "submitted":
                     entry["status"] = "uncertain" if clicked else ("blocked" if isinstance(exc, HardStop) else "failed_before_submit")
                 # Capture an already-loaded confirmation without clicking Submit again.
@@ -316,9 +482,16 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
                     body = check_gates(page, next((s for s in statuses if s in {401, 403, 429}), None))
                     entry["observed_url"] = page.url
                     Path(str(prefix) + "-stopped.txt").write_text(body, encoding="utf-8")
-                    screenshot = Path(str(prefix) + "-stopped.png")
+                    screenshot_run_dir.mkdir(parents=True, exist_ok=True)
+                    screenshot = screenshot_run_dir / f"{attempt_tag}-stopped.png"
                     page.screenshot(path=str(screenshot), full_page=True)
-                    entry["screenshot"] = screenshot.name
+                    raw_bytes = screenshot.read_bytes()
+                    entry.update(
+                        screenshot=screenshot.relative_to(screenshot_root).as_posix(),
+                        screenshot_bytes=len(raw_bytes),
+                        screenshot_sha256=hashlib.sha256(raw_bytes).hexdigest(),
+                    )
+                    screenshot_saved = True
                     if clicked and not isinstance(exc, HardStop) and confirmed_text(body):
                         entry.update(status="submitted", confirmed_at=timestamp(), confirmation_text=body, recovery_note="Confirmed from saved page after a post-click error; no resubmission.")
                 except Exception:
@@ -329,6 +502,42 @@ def run_panel(browser, schema: dict, personas: list[dict], responses: list[dict]
                 print(f"{pid}: confirmation recovered without resubmitting", flush=True)
             finally:
                 context.close()
+                if record_video and page_video is not None:
+                    try:
+                        raw_video = Path(page_video.path())
+                        if raw_video.exists():
+                            target_video = video_run_dir / f"{attempt_tag}.webm"
+                            if raw_video.resolve() != target_video.resolve():
+                                raw_video.replace(target_video)
+                            entry["video"] = target_video.relative_to(video_root).as_posix()
+                            entry["video_bytes"] = target_video.stat().st_size
+                            atomic_json(path, ledger)
+                            update_media_readme(
+                                video_root,
+                                kind="videos",
+                                run_name=run_name,
+                                source_url=schema["source_url"],
+                                mode=mode_label,
+                                run_dir=directory,
+                                submissions=ledger["submissions"],
+                            )
+                    except Exception as exc:
+                        entry["video_warning"] = str(exc)
+                        atomic_json(path, ledger)
+                if screenshot_saved:
+                    try:
+                        update_media_readme(
+                            screenshot_root,
+                            kind="screenshots",
+                            run_name=run_name,
+                            source_url=schema["source_url"],
+                            mode=mode_label,
+                            run_dir=directory,
+                            submissions=ledger["submissions"],
+                        )
+                    except Exception as exc:
+                        entry["evidence_warning"] = str(exc)
+                        atomic_json(path, ledger)
             if submit:
                 time.sleep(delay)
         return ledger
@@ -348,6 +557,25 @@ def main() -> int:
     parser.add_argument("--submit", action="store_true", help="Send only after the user authorized this URL, panel and count")
     parser.add_argument("--limit", type=int, help="Maximum new personas this invocation")
     parser.add_argument("--delay", type=float, default=2.0, help="Seconds between sequential submissions")
+    parser.add_argument(
+        "--record-video",
+        type=parse_bool_flag,
+        default=True,
+        metavar="true|false",
+        help="Record session videos to --video-dir (true, default) or capture screenshots only to --screenshot-dir (false)",
+    )
+    parser.add_argument(
+        "--video-dir",
+        type=Path,
+        default=Path("outputs/videos"),
+        help="Directory for recorded .webm videos and README.md log (default: outputs/videos)",
+    )
+    parser.add_argument(
+        "--screenshot-dir",
+        type=Path,
+        default=Path("outputs/screenshots"),
+        help="Directory for .png screenshots and README.md log (default: outputs/screenshots)",
+    )
     args = parser.parse_args()
     try:
         schema = json.loads(args.schema.read_text(encoding="utf-8"))
@@ -361,14 +589,26 @@ def main() -> int:
         validate_inputs(schema, personas, responses)
         # Check an existing run before launching a browser or opening the form.
         load_ledger(args.run_dir / "submission-log.json", input_fingerprint(schema, personas, responses), schema["source_url"])
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import sync_playwright  # type: ignore[import-not-found]
         with sync_playwright() as p:
             options = {"headless": args.headless}
             if args.channel != "chromium":
                 options["channel"] = args.channel
             browser = p.chromium.launch(**options)
             try:
-                ledger = run_panel(browser, schema, personas, responses, args.run_dir, submit=args.submit, limit=args.limit, delay=args.delay)
+                ledger = run_panel(
+                    browser,
+                    schema,
+                    personas,
+                    responses,
+                    args.run_dir,
+                    submit=args.submit,
+                    limit=args.limit,
+                    delay=args.delay,
+                    record_video=args.record_video,
+                    video_dir=args.video_dir,
+                    screenshot_dir=args.screenshot_dir,
+                )
             finally:
                 browser.close()
         print(f"Confirmed submissions: {sum(e['status'] == 'submitted' for e in ledger['submissions'])}/{len(personas)}")

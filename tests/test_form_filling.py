@@ -143,6 +143,235 @@ class TestRunState(unittest.TestCase):
             runner.run_panel(None, schema, personas, responses, Path(tmp), submit=True)
 
 
+class FakeVideo:
+    def __init__(self, target: Path):
+        self._target = target
+
+    def path(self) -> str:
+        return str(self._target)
+
+
+class FakeLocator:
+    def __init__(self, count_value: int = 1):
+        self._count = count_value
+
+    def filter(self, **_kwargs):
+        return self
+
+    def count(self) -> int:
+        return self._count
+
+    def wait_for(self, **_kwargs):
+        return None
+
+    def click(self):
+        return None
+
+
+class FakePage:
+    def __init__(self, question_counts: list[int], video_path: Path | None = None, fail_on_submit: bool = False):
+        self.url = 'https://docs.google.com/forms/d/e/test/viewform'
+        self._counts = list(question_counts)
+        self._section_idx = 0
+        self.screenshots: list[Path] = []
+        self.video = FakeVideo(video_path) if video_path is not None else None
+        self._fail_on_submit = fail_on_submit
+
+    def set_default_timeout(self, _ms: int):
+        return None
+
+    def on(self, _event: str, _cb):
+        return None
+
+    def goto(self, url: str, **_kwargs):
+        self.url = url
+        return type('Resp', (), {'status': 200})()
+
+    def locator(self, selector: str):
+        if selector == '[role="listitem"]:visible':
+            cnt = self._counts[min(self._section_idx, len(self._counts) - 1)]
+            return FakeLocator(cnt)
+        return FakeLocator(1)
+
+    def screenshot(self, path: str, **_kwargs):
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b'\x89PNG\r\n\x1a\nfake-png-bytes')
+        self.screenshots.append(p)
+
+
+class FakeContext:
+    def __init__(self, question_counts: list[int], record_video_dir: str | None = None, fail_on_submit: bool = False):
+        self._counts = question_counts
+        self._video_dir = Path(record_video_dir) if record_video_dir else None
+        self._fail_on_submit = fail_on_submit
+        self.page: FakePage | None = None
+        self.closed = False
+
+    def new_page(self) -> FakePage:
+        raw_video = None
+        if self._video_dir is not None:
+            self._video_dir.mkdir(parents=True, exist_ok=True)
+            raw_video = self._video_dir / 'playwright-raw-temp.webm'
+        self.page = FakePage(self._counts, video_path=raw_video, fail_on_submit=self._fail_on_submit)
+        return self.page
+
+    def close(self):
+        self.closed = True
+        if self.page and self.page.video is not None:
+            Path(self.page.video.path()).write_bytes(b'WEBM-fake-video-payload')
+
+
+class FakeBrowser:
+    def __init__(self, question_counts: list[int], fail_on_submit: bool = False):
+        self._counts = question_counts
+        self._fail_on_submit = fail_on_submit
+        self.context_kwargs_log: list[dict] = []
+        self.contexts: list[FakeContext] = []
+
+    def new_context(self, **kwargs) -> FakeContext:
+        self.context_kwargs_log.append(dict(kwargs))
+        ctx = FakeContext(
+            self._counts,
+            record_video_dir=kwargs.get('record_video_dir'),
+            fail_on_submit=self._fail_on_submit,
+        )
+        self.contexts.append(ctx)
+        return ctx
+
+
+class TestMediaRecording(unittest.TestCase):
+    def _single_section_sample(self):
+        schema, personas, responses = sample()
+        schema['sections'] = [schema['sections'][0]]
+        qids = {q['question_id'] for q in schema['sections'][0]['questions']}
+        for r in responses:
+            r['answers'] = {k: v for k, v in r['answers'].items() if k in qids}
+        return schema, personas, responses
+
+    def test_parse_bool_flag_and_run_name_derivation(self):
+        for truthy in ('true', 'TRUE', '1', 'yes', 'on'):
+            self.assertTrue(runner.parse_bool_flag(truthy))
+        for falsy in ('false', 'False', '0', 'no', 'off'):
+            self.assertFalse(runner.parse_bool_flag(falsy))
+        with self.assertRaises(Exception):
+            runner.parse_bool_flag('maybe')
+        self.assertEqual(runner.derive_run_name(Path('outputs/coffee-survey/browser-run')), 'coffee-survey')
+        self.assertEqual(runner.derive_run_name(Path('outputs/my-custom-run')), 'my-custom-run')
+
+    def test_record_video_true_writes_video_and_readme_without_normal_screenshots(self):
+        schema, personas, responses = self._single_section_sample()
+        browser = FakeBrowser([len(schema['sections'][0]['questions'])])
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            run_dir = base / 'outputs' / 'coffee-survey' / 'browser-run'
+            video_dir = base / 'outputs' / 'videos'
+            shot_dir = base / 'outputs' / 'screenshots'
+            with patch.object(runner, 'check_gates', return_value='ok'), \
+                 patch.object(runner, 'fill_question'), \
+                 patch.object(runner, 'button_named', return_value=FakeLocator()), \
+                 patch.object(runner, 'wait_for_confirmation', return_value='Your response has been recorded.'):
+                ledger = runner.run_panel(
+                    browser, schema, personas, responses, run_dir,
+                    submit=True, limit=1, delay=0,
+                    record_video=True, video_dir=video_dir, screenshot_dir=shot_dir,
+                )
+            self.assertIn('record_video_dir', browser.context_kwargs_log[0])
+            entry = ledger['submissions'][0]
+            self.assertEqual(entry['status'], 'submitted')
+            self.assertTrue(entry['record_video'])
+            self.assertEqual(entry['video'], 'coffee-survey/attempt-0001-p001.webm')
+            self.assertGreater(entry['video_bytes'], 0)
+            self.assertTrue((video_dir / entry['video']).exists())
+            self.assertNotIn('screenshot', entry)
+            self.assertFalse((shot_dir / 'README.md').exists())
+            readme = (video_dir / 'README.md').read_text(encoding='utf-8')
+            self.assertIn('# Recorded Videos Log', readme)
+            self.assertIn('coffee-survey/attempt-0001-p001.webm', readme)
+            self.assertIn('Safe cleanup:', readme)
+
+    def test_record_video_false_writes_screenshots_and_readme_without_video(self):
+        schema, personas, responses = self._single_section_sample()
+        browser = FakeBrowser([len(schema['sections'][0]['questions'])])
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            run_dir = base / 'outputs' / 'pricing-test' / 'browser-run'
+            video_dir = base / 'outputs' / 'videos'
+            shot_dir = base / 'outputs' / 'screenshots'
+            with patch.object(runner, 'check_gates', return_value='ok'), \
+                 patch.object(runner, 'fill_question'), \
+                 patch.object(runner, 'button_named', return_value=FakeLocator()), \
+                 patch.object(runner, 'wait_for_confirmation', return_value='Your response has been recorded.'):
+                ledger = runner.run_panel(
+                    browser, schema, personas, responses, run_dir,
+                    submit=True, limit=1, delay=0,
+                    record_video=False, video_dir=video_dir, screenshot_dir=shot_dir,
+                )
+            self.assertNotIn('record_video_dir', browser.context_kwargs_log[0])
+            entry = ledger['submissions'][0]
+            self.assertEqual(entry['status'], 'submitted')
+            self.assertFalse(entry['record_video'])
+            self.assertNotIn('video', entry)
+            self.assertEqual(entry['screenshot'], 'pricing-test/attempt-0001-p001-confirmation.png')
+            self.assertTrue((shot_dir / entry['screenshot']).exists())
+            self.assertFalse((video_dir / 'README.md').exists())
+            readme = (shot_dir / 'README.md').read_text(encoding='utf-8')
+            self.assertIn('# Captured Screenshots Log', readme)
+            self.assertIn('pricing-test/attempt-0001-p001-confirmation.png', readme)
+
+    def test_record_video_true_preserves_stopped_screenshot_and_video_on_error(self):
+        schema, personas, responses = self._single_section_sample()
+        browser = FakeBrowser([len(schema['sections'][0]['questions'])])
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            run_dir = base / 'outputs' / 'error-case' / 'browser-run'
+            video_dir = base / 'outputs' / 'videos'
+            shot_dir = base / 'outputs' / 'screenshots'
+            with patch.object(runner, 'check_gates', return_value='Some page text'), \
+                 patch.object(runner, 'fill_question'), \
+                 patch.object(runner, 'button_named', return_value=FakeLocator()), \
+                 patch.object(runner, 'wait_for_confirmation', side_effect=RuntimeError('Timeout waiting')):
+                with self.assertRaisesRegex(RuntimeError, 'Timeout waiting'):
+                    runner.run_panel(
+                        browser, schema, personas, responses, run_dir,
+                        submit=True, limit=1, delay=0,
+                        record_video=True, video_dir=video_dir, screenshot_dir=shot_dir,
+                    )
+            saved_log = json.loads((run_dir / 'submission-log.json').read_text(encoding='utf-8'))
+            entry = saved_log['submissions'][0]
+            self.assertEqual(entry['status'], 'uncertain')
+            self.assertTrue((video_dir / entry['video']).exists())
+            self.assertTrue((shot_dir / entry['screenshot']).exists())
+            self.assertTrue((video_dir / 'README.md').exists())
+            self.assertTrue((shot_dir / 'README.md').exists())
+
+    def test_media_readme_preserves_prior_runs_and_updates_same_run_in_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'videos'
+            runner.update_media_readme(
+                root, kind='videos', run_name='run-a', source_url='https://docs.google.com/forms/d/e/a/viewform',
+                mode='submit', run_dir=Path('outputs/run-a/browser-run'),
+                submissions=[{'attempt': 1, 'persona_id': 'p001', 'status': 'submitted', 'sections': [{}], 'video': 'run-a/attempt-0001-p001.webm', 'video_bytes': 2048, 'confirmed_at': '2026-12-13T00:00:00Z'}],
+            )
+            runner.update_media_readme(
+                root, kind='videos', run_name='run-b', source_url='https://docs.google.com/forms/d/e/b/viewform',
+                mode='preview', run_dir=Path('outputs/run-b/browser-run'),
+                submissions=[{'attempt': 1, 'persona_id': 'p001', 'status': 'filled_not_submitted', 'sections': [{}], 'video': 'run-b/attempt-0001-p001.webm', 'video_bytes': 4096, 'finished_at': '2026-12-13T00:05:00Z'}],
+            )
+            runner.update_media_readme(
+                root, kind='videos', run_name='run-a', source_url='https://docs.google.com/forms/d/e/a/viewform',
+                mode='submit', run_dir=Path('outputs/run-a/browser-run'),
+                submissions=[
+                    {'attempt': 1, 'persona_id': 'p001', 'status': 'submitted', 'sections': [{}], 'video': 'run-a/attempt-0001-p001.webm', 'video_bytes': 2048, 'confirmed_at': '2026-12-13T00:00:00Z'},
+                    {'attempt': 2, 'persona_id': 'p002', 'status': 'submitted', 'sections': [{}], 'video': 'run-a/attempt-0002-p002.webm', 'video_bytes': 3072, 'confirmed_at': '2026-12-13T00:01:00Z'},
+                ],
+            )
+            text = (root / 'README.md').read_text(encoding='utf-8')
+            self.assertEqual(text.count('## Run: `run-a`'), 1)
+            self.assertEqual(text.count('## Run: `run-b`'), 1)
+            self.assertIn('attempt-0002-p002.webm', text)
+
+
 def fixture_html(schema):
     """A local Google-Forms-shaped UI, with delayed updates and cloned menus."""
     return '''<!doctype html><meta charset="utf-8"><body><main></main><script>
@@ -186,7 +415,7 @@ class OfflineBrowser:
 class TestLocalBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import sync_playwright  # type: ignore[import-not-found]
         cls.playwright = sync_playwright().start()
         channel = os.environ.get('PERSONA_BROWSER_CHANNEL','chrome')
         cls.browser = cls.playwright.chromium.launch(headless=True, **({} if channel=='chromium' else {'channel':channel}))

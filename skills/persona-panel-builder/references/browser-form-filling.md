@@ -26,12 +26,19 @@ From the skill folder (or prefix `scripts/` with its repository path):
 
 ```bash
 python -X utf8 scripts/fill_google_form.py \
-  --schema survey-schema.json --panel persona-panel.json \
-  --responses responses.json --run-dir outputs/current-form-run \
-  --channel chrome --submit
+  --schema outputs/<run-name>/survey-schema.json --panel outputs/<run-name>/persona-panel.json \
+  --responses outputs/<run-name>/responses.json --run-dir outputs/<run-name>/browser-run \
+  --channel chrome --record-video true --submit
 ```
 
 Add `--headless` when a visible browser is unnecessary. `--limit 1` sends only the next unconfirmed persona; repeat with the same run directory to continue. Without `--submit`, the helper fills and checks the pages, saves a preview, and closes the context without sending. Do not replace an authorized live run with a preview as an extra approval step.
+
+### Video recording vs. screenshots (`--record-video true|false`)
+
+- **`--record-video true` (default):** Records each persona's browser session as `.webm` under `outputs/videos/<run-name>/` and updates `outputs/videos/README.md` with timestamps, form URL, statuses, file names, file sizes, and a safe-cleanup note. Normal per-persona screenshots are skipped; if an error or hard stop occurs, a `-stopped.png` diagnostic screenshot is still saved under `outputs/screenshots/<run-name>/`.
+- **`--record-video false`:** Disables video recording and captures PNG screenshots only (`-before-submit.png`, `-confirmation.png`, `-stopped.png`) under `outputs/screenshots/<run-name>/`, updating `outputs/screenshots/README.md`. Recommended for large batches (`N >= 25`) to keep disk usage low.
+- Override media roots with `--video-dir` or `--screenshot-dir` when needed. Deleting old folders inside `outputs/videos/` or `outputs/screenshots/` frees disk space safely without affecting `responses.csv`, `survey-output.xlsx`, or `submission-log.json`.
+- Note: `--record-video` controls the Playwright helper (`fill_google_form.py`); built-in host browser subagent recordings (such as Antigravity's internal playback log) are managed by the host application itself.
 
 Supported types: radio, checkbox, dropdown, scale, single-choice grid, short text and paragraph. Date/time, uploads, checkbox grids, custom validation, branching and additional email/account collection may need the connected browser. The helper checks visible question counts and stops on a schema mismatch; do not assume extraction proves a form has no login or additional fields.
 

@@ -62,9 +62,9 @@ Fills a public Google Form using optional Playwright and an installed browser. S
 
 ```bash
 python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
-  --schema survey-schema.json --panel persona-panel.json \
-  --responses responses.json --run-dir outputs/my-form-run \
-  --channel chrome --submit
+  --schema outputs/<run-name>/survey-schema.json --panel outputs/<run-name>/persona-panel.json \
+  --responses outputs/<run-name>/responses.json --run-dir outputs/<run-name>/browser-run \
+  --channel chrome --record-video true --submit
 ```
 
 | Flag | Description | Default |
@@ -72,12 +72,15 @@ python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
 | `--schema` | Schema including the public HTTPS Google Forms `/viewform` URL | Required |
 | `--panel` | JSON persona list or object with `personas` | Required |
 | `--responses` | JSON response list or object with `responses` | Required |
-| `--run-dir` | Durable log and screenshots; reuse on every resume | Required |
+| `--run-dir` | Durable `submission-log.json` directory; reuse on every resume | Required |
 | `--channel` | `chrome`, `msedge`, or an installed Playwright `chromium` | `chrome` |
 | `--headless` | Run without a visible browser window | `False` |
 | `--submit` | Submit the approved panel rather than previewing | `False` |
 | `--limit` | Maximum unconfirmed personas in this invocation | All remaining |
 | `--delay` | Seconds between sequential submissions | `2.0` |
+| `--record-video` | `true` records `.webm` videos to `--video-dir`; `false` saves screenshots only to `--screenshot-dir` | `true` |
+| `--video-dir` | Directory for recorded videos and auto-updated `README.md` cleanup log | `outputs/videos` |
+| `--screenshot-dir` | Directory for captured screenshots and auto-updated `README.md` cleanup log | `outputs/screenshots` |
 
 The helper does not rewrite schema, panel, or response files. Read final statuses from `submission-log.json` before exporting. It refuses changed inputs, concurrent invocations, already-submitted input personas missing from its log, and unresolved `submitting`/`uncertain` attempts. See [browser-form-filling.md](../../skills/persona-panel-builder/references/browser-form-filling.md).
 

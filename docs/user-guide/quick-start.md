@@ -37,10 +37,10 @@ python -m pip install playwright
 python -X utf8 skills/persona-panel-builder/scripts/fill_google_form.py \
   --schema outputs/<run-name>/survey-schema.json --panel outputs/<run-name>/persona-panel.json \
   --responses outputs/<run-name>/responses.json --run-dir outputs/<run-name>/browser-run \
-  --channel chrome --submit
+  --channel chrome --record-video true --submit
 ```
 
-Add `--headless` for background execution, or `--limit 1` to process the next persona only. Repeat the command with the same run directory to resume. Without `--submit`, it fills and saves a preview without sending. Inputs stay unchanged; `submission-log.json` is the authoritative status record, and you can pass `--submission-log` to `export_results.py` to merge confirmed statuses into exported copies.
+Add `--headless` for background execution, `--record-video false` to capture screenshots only into `outputs/screenshots/` instead of videos in `outputs/videos/` (recommended for `N >= 25`), or `--limit 1` to process the next persona only. Each media folder maintains an auto-updated `README.md` log so you can delete old videos or screenshots safely without affecting survey datasets or `submission-log.json`. Repeat the command with the same run directory to resume. Without `--submit`, it fills and saves a preview without sending. Inputs stay unchanged; `submission-log.json` is the authoritative status record, and you can pass `--submission-log` to `export_results.py` to merge confirmed statuses into exported copies.
 
 For grid questions, the parser retains each row's `text`, `entry_id`, `required` flag, and options. A grid answer maps row labels to option text, for example `{"Parser": "4 - Very Good", "Browser": "2 - Fair"}`. Re-parse older schemas that only contain the first row's entry ID.
 
