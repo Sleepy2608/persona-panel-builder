@@ -2,6 +2,12 @@
 
 ## Option 1: Install via Skills CLI (Recommended)
 
+Install globally for all supported agents (Antigravity, Cursor, Claude Code, Codex, Gemini CLI, GitHub Copilot, Windsurf):
+```bash
+npx skills add Sleepy2608/persona-panel-builder --global --agent '*'
+```
+
+Omit `--global` to install only into the current project:
 ```bash
 npx skills add Sleepy2608/persona-panel-builder
 ```
@@ -12,6 +18,7 @@ npx skills add Sleepy2608/persona-panel-builder
 2. Copy `skills/persona-panel-builder/` into either:
    - **Project-local skills**: `<your-project>/.agents/skills/persona-panel-builder/`
    - **Global user skills (Antigravity)**: `~/.gemini/config/skills/persona-panel-builder/`
+   - **Global user skills (Claude Code)**: `~/.claude/skills/persona-panel-builder/`
 3. Verify discovery by asking your agent to list or use the `persona-panel-builder` skill.
 
 ## Option 3: Install from GitHub Release Archive

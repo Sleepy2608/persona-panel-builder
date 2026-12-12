@@ -67,12 +67,18 @@ persona-panel-builder/
 ## 安装方式
 
 ### 使用 Skills CLI
+为所有受支持的 Agent（Antigravity、Cursor、Claude Code、Codex、Gemini CLI、GitHub Copilot、Windsurf）进行全局安装：
+```bash
+npx skills add Sleepy2608/persona-panel-builder --global --agent '*'
+```
+
+若仅安装在当前项目中，可省略 `--global`：
 ```bash
 npx skills add Sleepy2608/persona-panel-builder
 ```
 
 ### 手动安装
-将 `skills/persona-panel-builder/` 复制到项目的 `.agents/skills/` 目录或全局 Agent Skills 目录（兼容 Antigravity、Cursor 和 Claude Code）。
+将 `skills/persona-panel-builder/` 复制到项目的 `.agents/skills/` 目录或全局 Agent Skills 目录（Antigravity 为 `~/.gemini/config/skills/persona-panel-builder/`，Claude Code 为 `~/.claude/skills/persona-panel-builder/`）。
 
 ## 快捷提示词
 
