@@ -23,10 +23,10 @@ npx skills add Sleepy2608/persona-panel-builder
 
 ## Option 3: Install from GitHub Release Archive
 
-1. Download `persona-panel-builder-v1.2.1.tar.gz` from the repository's **Actions** or **Releases** page.
+1. Download `persona-panel-builder-v1.1.1.tar.gz` from the repository's **Actions** or **Releases** page.
 2. Extract it into your skills directory:
    ```bash
-   tar -xzf persona-panel-builder-v1.2.1.tar.gz -C ~/.gemini/config/skills/
+   tar -xzf persona-panel-builder-v1.1.1.tar.gz -C ~/.gemini/config/skills/
    ```
 
 ## Verify Local Installation
