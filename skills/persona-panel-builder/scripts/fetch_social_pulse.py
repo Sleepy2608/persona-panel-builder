@@ -20,7 +20,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-USER_AGENT = "persona-panel-builder/1.2.0 (read-only research helper)"
+USER_AGENT = "persona-panel-builder/1.2.1 (read-only research helper)"
 TAG_RE = re.compile(r"<[^>]+>")
 SCRIPT_STYLE_RE = re.compile(r"<(script|style|noscript)[^>]*>.*?</\1>", re.DOTALL | re.IGNORECASE)
 BOILERPLATE_BLOCK_RE = re.compile(

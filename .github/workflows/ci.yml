@@ -24,8 +24,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install optional Excel export dependency
-        run: python -m pip install --upgrade pip openpyxl
+      - name: Install optional export dependencies
+        run: python -m pip install --upgrade pip openpyxl python-docx reportlab
 
       - name: Compile Python helper scripts
         run: |
@@ -66,10 +66,13 @@ jobs:
                   target = (md_file.parent / rel).resolve()
                   assert target.exists(), f'Broken link in {md_file}: {rel}'
 
+          dash_targets = [
+              pathlib.Path('README.md'),
+              *[f for root in (skill_dir, pathlib.Path('docs')) for f in root.rglob('*') if f.is_file()],
+          ]
           bad = [
-              str(f) for root in (skill_dir, pathlib.Path('docs'))
-              for f in root.rglob('*')
-              if f.is_file() and ('\u2014' in f.read_text(encoding='utf-8', errors='ignore') or '\u2013' in f.read_text(encoding='utf-8', errors='ignore'))
+              str(f) for f in dash_targets
+              if '\u2014' in f.read_text(encoding='utf-8', errors='ignore') or '\u2013' in f.read_text(encoding='utf-8', errors='ignore')
           ]
           assert not bad, f'Disallowed em/en-dash characters found in: {bad}'
           print('SKILL.md frontmatter, README/docs links, and formatting validated.')
@@ -81,18 +84,20 @@ jobs:
           import pathlib
           forbidden_names = {
               'survey-schema.json', 'evidence-brief.json', 'persona-panel.json', 'panel-quotas.json',
-              'responses.csv', 'responses.json', 'research-result.md', 'accounts.json',
-              '.env', 'cookies.json', 'auth.json',
+              'responses.csv', 'responses.json', 'research-result.md', 'submission-log.json',
+              'comparison-report.md', 'accounts.json', '.env', 'cookies.json', 'auth.json',
           }
           forbidden_suffixes = {'.xlsx', '.jsonl', '.pem', '.key'}
           found = []
           for p in pathlib.Path('.').rglob('*'):
               if not p.is_file():
                   continue
-              if '.git' in p.parts or 'templates' in p.parts or 'tests' in p.parts:
+              if '.git' in p.parts or 'templates' in p.parts or 'tests' in p.parts or 'examples' in p.parts:
                   continue
               if (
                   '.personal' in p.parts
+                  or 'outputs' in p.parts
+                  or 'runs' in p.parts
                   or p.name in forbidden_names
                   or (p.name.startswith('.env.') and p.name != '.env.example')
                   or p.suffix.lower() in forbidden_suffixes
@@ -119,7 +124,7 @@ jobs:
           PERSONA_BROWSER_CHANNEL: chromium
         run: python -m unittest discover -s tests -p test_form_filling.py -v
 
-      - name: End-to-end script pipeline smoke test (including .xlsx)
+      - name: End-to-end script pipeline smoke test (including .xlsx, .docx, .pdf)
         run: |
           python - <<'EOF'
           import importlib.util
@@ -148,8 +153,8 @@ jobs:
               resp_file.write_text(json.dumps({'responses': [{'persona_id': 'p001', 'answers': {'Q1': 4, 'Q2': 'Good'}}, {'persona_id': 'p002', 'answers': {'Q1': 2, 'Q2': 'Too pricey'}}]}), encoding='utf-8')
               subprocess.run(['python', str(skill_dir / 'scripts/validate_panel.py'), '--panel', str(panel_file), '--expected-count', '2', '--responses', str(resp_file), '--schema', str(schema_file)], check=True)
               out_dir = tmp_path / 'out'
-              subprocess.run(['python', str(skill_dir / 'scripts/export_results.py'), '--schema', str(schema_file), '--panel', str(panel_file), '--responses', str(resp_file), '--out-dir', str(out_dir), '--xlsx', '--persona-md', '--persona-txt'], check=True)
-              for f in ['responses.csv', 'responses.json', 'survey-output.xlsx', 'personas-profile.md', 'personas-profile.txt']:
+              subprocess.run(['python', str(skill_dir / 'scripts/export_results.py'), '--schema', str(schema_file), '--panel', str(panel_file), '--responses', str(resp_file), '--out-dir', str(out_dir), '--xlsx', '--persona-md', '--persona-txt', '--persona-docx', '--persona-pdf'], check=True)
+              for f in ['responses.csv', 'responses.json', 'survey-output.xlsx', 'personas-profile.md', 'personas-profile.txt', 'personas-profile.docx', 'personas-profile.pdf']:
                   assert (out_dir / f).exists(), f'Missing output: {f}'
           print('End-to-end CI smoke test passed.')
           EOF
@@ -158,6 +163,8 @@ jobs:
     needs: validate-skill
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -172,3 +179,13 @@ jobs:
         with:
           name: persona-panel-builder-bundle
           path: dist/*.tar.gz
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/*.tar.gz --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz --title "${GITHUB_REF_NAME}" --generate-notes
+          fi

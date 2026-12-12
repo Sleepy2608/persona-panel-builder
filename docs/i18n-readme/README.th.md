@@ -67,12 +67,18 @@ persona-panel-builder/
 ## การติดตั้ง
 
 ### ผ่าน Skills CLI
+ติดตั้งแบบ global สำหรับทุกเอเจนต์ที่รองรับ (Antigravity, Cursor, Claude Code, Codex, Gemini CLI, GitHub Copilot, Windsurf):
+```bash
+npx skills add Sleepy2608/persona-panel-builder --global --agent '*'
+```
+
+หากต้องการติดตั้งเฉพาะในโปรเจกต์ปัจจุบัน ให้ตัด `--global` ออก:
 ```bash
 npx skills add Sleepy2608/persona-panel-builder
 ```
 
 ### ติดตั้งด้วยตนเอง
-คัดลอกโฟลเดอร์ `skills/persona-panel-builder/` ไปไว้ใน `.agents/skills/` ของโปรเจกต์ หรือโฟลเดอร์ skills ส่วนกลางของ AI Agent (รองรับ Antigravity, Cursor และ Claude Code)
+คัดลอกโฟลเดอร์ `skills/persona-panel-builder/` ไปไว้ใน `.agents/skills/` ของโปรเจกต์ หรือโฟลเดอร์ skills ส่วนกลางของเอเจนต์ (`~/.gemini/config/skills/persona-panel-builder/` สำหรับ Antigravity, `~/.claude/skills/persona-panel-builder/` สำหรับ Claude Code)
 
 ## พรอมต์ด่วน
 
