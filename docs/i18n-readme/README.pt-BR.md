@@ -10,7 +10,7 @@ Funciona com Antigravity, Cursor e Claude Code (`SKILL.md`), com preenchimento s
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[Instalação](#instalação) • [Prompts rápidos](#prompts-rápidos) • [Fontes suportadas](#fontes-suportadas) • [Documentação](../README.md) • [Exemplos de saída](../../examples/demo-run/README.md)
+[Instalação](#instalação) • [Prompts rápidos](#prompts-rápidos) • [Fontes suportadas](#fontes-suportadas) • [Documentação](../README.md) • [Exemplos de saída](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ Consulte a [referência CLI](../cli-reference/validation-and-export.md#3-fill_go
 
 ## Documentação
 
-Os guias completos estão em [docs/README.md](../README.md) (instalação, uso, arquitetura, flags CLI e solução de problemas). Exemplos de saída estão em [examples/demo-run/README.md](../../examples/demo-run/README.md).
+Os guias completos estão em [docs/README.md](../README.md) (instalação, uso, arquitetura, flags CLI e solução de problemas). Exemplos de saída estão em [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
 
 ## Uso ético e divulgação
 

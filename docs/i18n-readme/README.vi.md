@@ -10,7 +10,7 @@ Hoạt động với Antigravity, Cursor và Claude Code (`SKILL.md`), hỗ tr�
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[Cài đặt](#cài-đặt) • [Prompt nhanh](#prompt-nhanh) • [Nguồn dữ liệu hỗ trợ](#nguồn-dữ-liệu-hỗ-trợ) • [Tài liệu](../README.md) • [Đầu ra mẫu](../../examples/demo-run/README.md)
+[Cài đặt](#cài-đặt) • [Prompt nhanh](#prompt-nhanh) • [Nguồn dữ liệu hỗ trợ](#nguồn-dữ-liệu-hỗ-trợ) • [Tài liệu](../README.md) • [Đầu ra mẫu](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ Xem [tài liệu CLI](../cli-reference/validation-and-export.md#3-fill_google_fo
 
 ## Tài liệu chi tiết
 
-Toàn bộ hướng dẫn nằm trong [docs/README.md](../README.md) (cài đặt, sử dụng, kiến trúc, tham số CLI và xử lý lỗi). Xem ví dụ đầu ra mẫu tại [examples/demo-run/README.md](../../examples/demo-run/README.md).
+Toàn bộ hướng dẫn nằm trong [docs/README.md](../README.md) (cài đặt, sử dụng, kiến trúc, tham số CLI và xử lý lỗi). Xem ví dụ đầu ra mẫu tại [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
 
 ## Đạo đức sử dụng và công bố dữ liệu
 

@@ -10,7 +10,7 @@
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[การติดตั้ง](#การติดตั้ง) • [พรอมต์ด่วน](#พรอมต์ด่วน) • [แหล่งข้อมูลที่รองรับ](#แหล่งข้อมูลที่รองรับ) • [เอกสารประกอบ](../README.md) • [ตัวอย่างผลลัพธ์](../../examples/demo-run/README.md)
+[การติดตั้ง](#การติดตั้ง) • [พรอมต์ด่วน](#พรอมต์ด่วน) • [แหล่งข้อมูลที่รองรับ](#แหล่งข้อมูลที่รองรับ) • [เอกสารประกอบ](../README.md) • [ตัวอย่างผลลัพธ์](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 
 ## เอกสารประกอบ
 
-คู่มือฉบับเต็มอยู่ที่ [docs/README.md](../README.md) (การติดตั้ง การใช้งาน สถาปัตยกรรม พารามิเตอร์ CLI และการแก้ปัญหา) และดูตัวอย่างไฟล์ผลลัพธ์ได้ที่ [examples/demo-run/README.md](../../examples/demo-run/README.md)
+คู่มือฉบับเต็มอยู่ที่ [docs/README.md](../README.md) (การติดตั้ง การใช้งาน สถาปัตยกรรม พารามิเตอร์ CLI และการแก้ปัญหา) และดูตัวอย่างไฟล์ผลลัพธ์ได้ที่ [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md)
 
 ## จริยธรรมการใช้งานและการเปิดเผยข้อมูล
 

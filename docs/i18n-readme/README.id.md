@@ -10,7 +10,7 @@ Berjalan di Antigravity, Cursor, dan Claude Code (`SKILL.md`), dengan opsi pengi
 
 [![Release](https://img.shields.io/github/v/tag/Sleepy2608/persona-panel-builder?label=release)](https://github.com/Sleepy2608/persona-panel-builder/tags) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-6f42c1)](../../skills/persona-panel-builder/SKILL.md) [![License: MIT](https://img.shields.io/github/license/Sleepy2608/persona-panel-builder)](../../LICENSE)
 
-[Instalasi](#instalasi) • [Prompt Cepat](#prompt-cepat) • [Sumber yang Didukung](#sumber-yang-didukung) • [Dokumentasi](../README.md) • [Contoh Keluaran](../../examples/demo-run/README.md)
+[Instalasi](#instalasi) • [Prompt Cepat](#prompt-cepat) • [Sumber yang Didukung](#sumber-yang-didukung) • [Dokumentasi](../README.md) • [Contoh Keluaran](../../examples/demo-outputs/README.md)
 
 [English](../../README.md) • [🇻🇳 Tiếng Việt](./README.vi.md) • [🇨🇳 中文](./README.zh-CN.md) • [🇧🇷 Português (Brasil)](./README.pt-BR.md) • [🇯🇵 日本語](./README.ja.md) • [🇷🇺 Русский](./README.ru.md) • [🇹🇭 ไทย](./README.th.md) • [🇮🇷 فارسی](./README.fa.md) • [🇮🇩 Indonesia](./README.id.md) • [🇪🇸 Español](./README.es.md) • [🇫🇷 Français](./README.fr.md)
 
@@ -41,7 +41,7 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-run/
+│   └── demo-outputs/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -159,7 +159,7 @@ Baca [referensi CLI](../cli-reference/validation-and-export.md#3-fill_google_for
 
 ## Dokumentasi
 
-Panduan lengkap tersedia di [docs/README.md](../README.md) (instalasi, penggunaan, arsitektur, flag CLI, dan pemecahan masalah). Contoh hasil keluaran tersedia di [examples/demo-run/README.md](../../examples/demo-run/README.md).
+Panduan lengkap tersedia di [docs/README.md](../README.md) (instalasi, penggunaan, arsitektur, flag CLI, dan pemecahan masalah). Contoh hasil keluaran tersedia di [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
 
 ## Penggunaan etis dan pengungkapan
 

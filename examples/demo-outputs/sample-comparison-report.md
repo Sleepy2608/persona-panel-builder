@@ -1,6 +1,7 @@
 # A/B Comparison Report: SaaS Pricing Concept Test
 
-> **Demo Placeholder Notice:** This file illustrates the output layout of `export_results.py --compare` using the 2 synthetic demo personas in [sample-personas-profile.md](./sample-personas-profile.md). Use for survey pre-testing, UX prototyping, and exploratory concept validation; do not present synthetic results as human-collected clinical or IRB-certified data.
+> [!IMPORTANT]
+> This file illustrates the output layout of `export_results.py --compare` using the 2 synthetic demo personas in [sample-personas-profile.md](./sample-personas-profile.md). Use for survey pre-testing, UX prototyping, and exploratory concept validation; do not present synthetic results as human-collected clinical or IRB-certified data.
 
 - **Baseline:** `Monthly $19`
 - **Challenger:** `Annual $12/mo`

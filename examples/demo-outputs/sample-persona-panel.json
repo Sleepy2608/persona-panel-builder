@@ -1,0 +1,76 @@
+{
+  "demo_placeholder_notice": "Static format example only. Emails (@example.com) and grounding_refs (example.org) are non-existent placeholders.",
+  "survey_title": "SaaS Pricing Concept Test",
+  "personas": [
+    {
+      "id": "p001",
+      "display_name": "Alex Rivera",
+      "email": "alexrivera1998@example.com",
+      "age": 28,
+      "age_band": "26-35",
+      "age_group": "Young Adult",
+      "gender": "Female",
+      "nationality": "United States",
+      "region": "Austin, TX",
+      "education": "Bachelor",
+      "occupation": "Product Analyst",
+      "income_bracket": "$60k-$80k/year",
+      "segment": "Value-Conscious Regular User",
+      "temperament": "agreeable",
+      "decision_driver": "Predictable annual savings and fast cross-device sync",
+      "response_style": "Concise, practical, balanced",
+      "prior_experience": "Daily note-app user for 3 years",
+      "domain_context": "Uses note apps daily; prefers predictable annual discounts.",
+      "behavioral_traits": [
+        "Likes clean UX",
+        "Compares 2-3 tools before subscribing"
+      ],
+      "answering_guidance": "Rate usability 4-5, pricing fairness 3 on Monthly $19 and 5 on Annual $12/mo.",
+      "grounding_refs": [
+        "https://example.org/demo/reddit-productivity-post-1"
+      ],
+      "evidence_snippets": [
+        {
+          "platform": "reddit",
+          "quote": "Love the speed, wish there was a $12/mo annual plan.",
+          "url": "https://example.org/demo/reddit-productivity-post-1"
+        }
+      ]
+    },
+    {
+      "id": "p002",
+      "display_name": "Marcus Chen",
+      "email": "marcuschen1985@example.com",
+      "age": 41,
+      "age_band": "36-45",
+      "age_group": "Mid-Career",
+      "gender": "Male",
+      "nationality": "United States",
+      "region": "Seattle, WA",
+      "education": "Master",
+      "occupation": "Operations Manager",
+      "income_bracket": "$110k-$140k/year",
+      "segment": "Skeptical Power User",
+      "temperament": "demanding",
+      "decision_driver": "Transparent billing terms and reliable renewal alerts",
+      "response_style": "Direct, critical on hidden fees",
+      "prior_experience": "Cancelled a rival subscription over silent renewal",
+      "domain_context": "Cancelled a rival app after surprise renewal charges.",
+      "behavioral_traits": [
+        "Strict on billing clarity",
+        "Checks cancellation policy before paying"
+      ],
+      "answering_guidance": "Rate pricing strictly (2 on Monthly $19) unless a transparent annual discount (3 on Annual $12/mo) is offered.",
+      "grounding_refs": [
+        "https://example.org/demo/youtube-saas-review-2"
+      ],
+      "evidence_snippets": [
+        {
+          "platform": "youtube",
+          "quote": "Renewal reminders need better transparency.",
+          "url": "https://example.org/demo/youtube-saas-review-2"
+        }
+      ]
+    }
+  ]
+}

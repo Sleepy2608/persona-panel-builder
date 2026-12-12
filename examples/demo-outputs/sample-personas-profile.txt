@@ -1,0 +1,45 @@
+PERSONA PROFILES
+================
+
+Synthetic Data Disclosure: These records represent AI-simulated personas grounded in public web discussions. Use for survey pre-testing, UX prototyping, and exploratory concept validation; do not present as human-collected clinical or IRB-certified data.
+
+Total Personas: 2
+
+OVERVIEW
+--------
+ID   | Name        | Age Band | Gender | Occupation         | Segment | Temperament
+-----+-------------+----------+--------+--------------------+---------+------------
+p001 | Alex Rivera | 26-35    | Female | Product Analyst    |         | agreeable  
+p002 | Marcus Chen | 36-45    | Male   | Operations Manager |         | demanding  
+
+DETAILED PERSONA CARDS
+----------------------
+
+[p001] Alex Rivera (agreeable)
+  - Email: alexrivera1998@example.com
+  - Demographics: Age 28 (26-35), Female, Austin, TX, Bachelor, Product Analyst, Income: $60k-$80k/year
+  - Segment: 
+  - Behavioral Axes: Driver: Predictable annual savings and fast cross-device sync | Style: Concise, practical, balanced | Experience: Daily note-app user for 3 years
+  - Domain Context: Uses note apps daily; prefers predictable annual discounts.
+  - Behavioral Traits: Likes clean UX; Compares 2-3 tools before subscribing
+  - Answering Guidance: Rate usability 4-5, pricing fairness 3 on Monthly $19 and 5 on Annual $12/mo.
+  - Submission Status: submitted
+  - Grounding References:
+      * https://example.org/demo/reddit-productivity-post-1
+  - Evidence Snippets:
+      * [reddit] "Love the speed, wish there was a $12/mo annual plan." (https://example.org/demo/reddit-productivity-post-1)
+
+[p002] Marcus Chen (demanding)
+  - Email: marcuschen1985@example.com
+  - Demographics: Age 41 (36-45), Male, Seattle, WA, Master, Operations Manager, Income: $110k-$140k/year
+  - Segment: 
+  - Behavioral Axes: Driver: Transparent billing terms and reliable renewal alerts | Style: Direct, critical on hidden fees | Experience: Cancelled a rival subscription over silent renewal
+  - Domain Context: Cancelled a rival app after surprise renewal charges.
+  - Behavioral Traits: Strict on billing clarity; Checks cancellation policy before paying
+  - Answering Guidance: Rate pricing strictly (2 on Monthly $19) unless a transparent annual discount (3 on Annual $12/mo) is offered.
+  - Submission Status: submitted
+  - Grounding References:
+      * https://example.org/demo/youtube-saas-review-2
+  - Evidence Snippets:
+      * [youtube] "Renewal reminders need better transparency." (https://example.org/demo/youtube-saas-review-2)
+
