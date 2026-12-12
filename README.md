@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 Build respondent personas from real public discussions, generate non-repetitive survey data, and export CSV, JSON, Excel, or persona profiles.
@@ -29,6 +31,11 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
+│   ├── icon.png
+│   ├── icon-square.png
+│   ├── icon-180.png
+│   └── favicon.ico
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/

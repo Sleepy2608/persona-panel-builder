@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 Crea perfiles de encuestados basados en conversaciones públicas reales, sintetiza datos de encuestas sin repeticiones y exporta CSV, JSON, Excel o perfiles de personas.
@@ -29,6 +31,7 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/

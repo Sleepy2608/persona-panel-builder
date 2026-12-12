@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="../../assets/icon.png" alt="Persona Panel Builder icon" width="96" height="96" />
+
 # Persona Panel Builder
 
 สร้างกลุ่มตัวแทนผู้ตอบแบบสอบถามจากบทสนทนาสาธารณะจริง สังเคราะห์ข้อมูลแบบสอบถามที่ไม่ซ้ำซาก และส่งออก CSV, JSON, Excel หรือโปรไฟล์ Persona
@@ -29,6 +31,7 @@ persona-panel-builder/
 ├── .github/workflows/ci.yml
 ├── .gitignore
 ├── README.md
+├── assets/
 ├── docs/
 │   ├── README.md
 │   ├── architecture-and-workflow/
