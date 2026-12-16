@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 ## เอกสารประกอบ
 
 คู่มือฉบับเต็มอยู่ที่ [docs/README.md](../README.md) (การติดตั้ง การใช้งาน สถาปัตยกรรม พารามิเตอร์ CLI และการแก้ปัญหา) และดูตัวอย่างไฟล์ผลลัพธ์ได้ที่ [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md)
+
+## วิดีโอตัวอย่างและตำแหน่งจัดเก็บ (`demo-videos-readme`)
+
+ดูเอกสารต้นฉบับภาษาอังกฤษได้ที่ [examples/demo-videos/README.md](../../examples/demo-videos/README.md)
+
+### วิดีโอสาธิต
+
+> [!TIP]
+> มีวิดีโอสาธิตการทำงานของ skill แบบเต็มรูปแบบอยู่ในโฟลเดอร์เดียวกัน: [`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4)
+
+### ลิงก์ที่ทดสอบแล้ว
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> ใช้แบบฟอร์มนี้สำหรับการสาธิตผ่านวิดีโอเท่านั้น ห้ามส่งข้อมูลแบบสำรวจจริง
+
+### ตัวอย่างพรอมต์
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> ใช้ slash command เพื่อให้เอเจนต์ค้นหา skill ได้โดยตรง และแทนที่ `{survey link}` ด้วย URL แบบฟอร์มเป้าหมายของคุณ (Google Forms, Typeform ฯลฯ)
+
+### วิดีโอเอาต์พุตถูกบันทึกไว้ที่ไหน?
+
+#### 1. วิดีโอที่บันทึกโดย `persona-panel-builder` (`fill_google_form.py`)
+
+ไฟล์บันทึกจะถูกเก็บไว้ภายใต้ไดเรกทอรีที่คุณรันคำสั่ง:
+
+- เมื่อเปิด workspace อยู่: `<project-root>/outputs/videos/<run-name>/` (พร้อมบันทึกการล้างไฟล์ที่ `<project-root>/outputs/videos/README.md`)
+- เมื่อไม่ได้เปิด workspace (ไดเรกทอรี scratch ของ Antigravity):
+  - Windows: `C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux: `~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+ระบุ `--video-dir <path>` เพื่อบันทึกไปยังตำแหน่งอื่น หรือ `--record-video false` เพื่อบันทึกเฉพาะภาพหน้าจอ PNG ไว้ที่ `outputs/screenshots/<run-name>/`
+
+#### 2. เส้นทางบันทึกหน้าจอเริ่มต้น (ระบบปฏิบัติการและเครื่องมือทั่วไป)
+
+| เครื่องมือ | เส้นทางเริ่มต้น |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/` (หรือ `~/Movies/`) |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## จริยธรรมการใช้งานและการเปิดเผยข้อมูล
 

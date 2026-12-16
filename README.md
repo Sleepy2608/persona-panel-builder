@@ -24,6 +24,12 @@ Works with Antigravity, Cursor, and Claude Code (`SKILL.md`), with optional sequ
 - Saves responses and cited research into CSV, JSON, multi-sheet Excel workbooks, readable persona profiles (`.md`, `.txt`, `.docx`, `.pdf`), and A/B comparison reports.
 - Fills and submits public Google Forms one persona at a time in the browser when requested, keeping a resume log and stopping at CAPTCHAs or login screens.
 
+## Demo
+
+<video src="./examples/demo-videos/skill_demo.mp4" controls width="100%"></video>
+
+If the embedded player does not load in your viewer, open [`examples/demo-videos/skill_demo.mp4`](./examples/demo-videos/skill_demo.mp4) or see [examples/demo-videos/README.md](./examples/demo-videos/README.md).
+
 ## Repository layout
 
 ```text
@@ -45,7 +51,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -163,7 +170,7 @@ Read the [CLI reference](./docs/cli-reference/validation-and-export.md#3-fill_go
 
 ## Documentation
 
-Full guides live in [docs/README.md](./docs/README.md) (installation, usage, architecture, CLI flags, and troubleshooting). Sample outputs are in [examples/demo-outputs/README.md](./examples/demo-outputs/README.md).
+Full guides live in [docs/README.md](./docs/README.md) (installation, usage, architecture, CLI flags, and troubleshooting). Sample outputs are in [examples/demo-outputs/README.md](./examples/demo-outputs/README.md), and demo videos (including [skill_demo.mp4](./examples/demo-videos/skill_demo.mp4)) are in [examples/demo-videos/README.md](./examples/demo-videos/README.md).
 
 ## Ethical use and disclosure
 

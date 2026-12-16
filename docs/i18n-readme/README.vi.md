@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ Xem [tài liệu CLI](../cli-reference/validation-and-export.md#3-fill_google_fo
 ## Tài liệu chi tiết
 
 Toàn bộ hướng dẫn nằm trong [docs/README.md](../README.md) (cài đặt, sử dụng, kiến trúc, tham số CLI và xử lý lỗi). Xem ví dụ đầu ra mẫu tại [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
+
+## Video demo & đường dẫn lưu trữ (`demo-videos-readme`)
+
+Xem bản gốc tiếng Anh tại [examples/demo-videos/README.md](../../examples/demo-videos/README.md).
+
+### Video demo
+
+> [!TIP]
+> Đã có sẵn video hướng dẫn đầy đủ quy trình chạy skill trong thư mục này: [`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4).
+
+### Liên kết đã kiểm thử
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> Chỉ sử dụng biểu mẫu này cho mục đích quay video minh họa; không gửi dữ liệu khảo sát thật.
+
+### Prompt mẫu
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> Sử dụng slash command để agent tìm thấy skill trực tiếp, và thay `{survey link}` bằng URL biểu mẫu mục tiêu của bạn (Google Forms, Typeform, v.v.).
+
+### Video đầu ra được lưu ở đâu?
+
+#### 1. Video do `persona-panel-builder` quay (`fill_google_form.py`)
+
+Các bản ghi được lưu trong thư mục nơi bạn chạy lệnh:
+
+- Khi đang mở workspace: `<project-root>/outputs/videos/<run-name>/` (kèm nhật ký dọn dẹp tại `<project-root>/outputs/videos/README.md`)
+- Khi không mở workspace (thư mục scratch của Antigravity):
+  - Windows: `C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux: `~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+Truyền `--video-dir <path>` để lưu sang vị trí khác, hoặc `--record-video false` để chỉ lưu ảnh chụp màn hình PNG trong `outputs/screenshots/<run-name>/`.
+
+#### 2. Đường dẫn quay màn hình mặc định (hệ điều hành và công cụ phổ biến)
+
+| Công cụ | Đường dẫn mặc định |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/` (hoặc `~/Movies/`) |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## Đạo đức sử dụng và công bố dữ liệu
 

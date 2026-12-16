@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 ## 文档索引
 
 完整文档位于 [docs/README.md](../README.md)（安装、使用、架构、CLI 参数与故障排查）。示例输出可查看 [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md)。
+
+## 演示视频与保存路径（`demo-videos-readme`）
+
+查看英文原版：[examples/demo-videos/README.md](../../examples/demo-videos/README.md)。
+
+### 演示视频
+
+> [!TIP]
+> 该目录中已提供完整展示本技能运行过程的演示视频：[`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4)。
+
+### 已测试链接
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> 此表单仅用于视频演示；请勿提交真实调研数据。
+
+### 示例提示词
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> 使用斜杠命令让 Agent 直接定位该技能，并将 `{survey link}` 替换为你的目标表单 URL（Google Forms、Typeform 等）。
+
+### 视频输出保存在哪里？
+
+#### 1. 由 `persona-panel-builder` 录制的视频（`fill_google_form.py`）
+
+录制文件保存在你运行命令的目录下：
+
+- 已打开工作区时：`<project-root>/outputs/videos/<run-name>/`（附带清理日志 `<project-root>/outputs/videos/README.md`）
+- 未打开工作区时（Antigravity scratch 目录）：
+  - Windows：`C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux：`~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+传入 `--video-dir <path>` 可保存到其他位置，或传入 `--record-video false` 仅在 `outputs/screenshots/<run-name>/` 下保存 PNG 截图。
+
+#### 2. 默认录屏路径（操作系统与常用工具）
+
+| 工具 | 默认路径 |
+| :--- | :--- |
+| Windows 11 截图工具 (Snipping Tool) | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/`（或 `~/Movies/`） |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## 伦理规范与披露说明
 
