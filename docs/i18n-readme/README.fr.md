@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ Consultez la [référence CLI](../cli-reference/validation-and-export.md#3-fill_
 ## Documentation
 
 Les guides complets se trouvent dans [docs/README.md](../README.md) (installation, utilisation, architecture, options CLI et dépannage). Des exemples de sortie sont disponibles dans [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
+
+## Vidéos de démonstration et chemins de sortie (`demo-videos-readme`)
+
+Consultez la version originale en anglais dans [examples/demo-videos/README.md](../../examples/demo-videos/README.md).
+
+### Vidéo de démonstration
+
+> [!TIP]
+> Une vidéo complète présentant le fonctionnement de la skill est disponible dans ce même dossier : [`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4).
+
+### Lien testé
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> Utilisez ce formulaire uniquement pour des démonstrations vidéo ; n'envoyez pas de données d'enquête réelles.
+
+### Exemple de prompt
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> Utilisez une commande slash (`/`) afin que l'agent trouve directement la skill, et remplacez `{survey link}` par l'URL de votre formulaire cible (Google Forms, Typeform, etc.).
+
+### Où les sorties vidéo sont-elles enregistrées ?
+
+#### 1. Vidéos enregistrées par `persona-panel-builder` (`fill_google_form.py`)
+
+Les enregistrements sont sauvegardés dans le répertoire depuis lequel vous exécutez la commande :
+
+- Avec un workspace ouvert : `<project-root>/outputs/videos/<run-name>/` (avec un journal de nettoyage dans `<project-root>/outputs/videos/README.md`)
+- Sans workspace ouvert (répertoire scratch d'Antigravity) :
+  - Windows : `C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux : `~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+Passez `--video-dir <path>` pour enregistrer ailleurs, ou `--record-video false` pour enregistrer uniquement des captures d'écran PNG dans `outputs/screenshots/<run-name>/`.
+
+#### 2. Chemins d'enregistrement d'écran par défaut (OS et outils courants)
+
+| Outil | Chemin par défaut |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/` (ou `~/Movies/`) |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## Usage éthique et transparence
 

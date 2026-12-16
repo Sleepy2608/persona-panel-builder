@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ Playwright ヘルパーの詳細は [CLI リファレンス](../cli-reference/va
 ## ドキュメント
 
 完全なガイドは [docs/README.md](../README.md)（インストール、利用方法、アーキテクチャ、CLI フラグ、トラブルシューティング）にあります。サンプル出力は [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md) で確認できます。
+
+## デモ動画と出力保存先（`demo-videos-readme`）
+
+英語版ドキュメントは [examples/demo-videos/README.md](../../examples/demo-videos/README.md) を参照してください。
+
+### デモ動画
+
+> [!TIP]
+> このスキルの実際の動作をまとめたウォークスルー動画が同フォルダに用意されています：[`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4)。
+
+### テスト済みリンク
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> このフォームは動画デモ専用です。実際の調査データは送信しないでください。
+
+### プロンプト例
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> エージェントがスキルを直接見つけられるようスラッシュコマンドを使用し、`{survey link}` を対象のフォーム URL（Google Forms、Typeform など）に置き換えてください。
+
+### 動画の出力先はどこですか？
+
+#### 1. `persona-panel-builder`（`fill_google_form.py`）で録画された動画
+
+録画はコマンドを実行したディレクトリ配下に保存されます：
+
+- ワークスペースを開いている場合：`<project-root>/outputs/videos/<run-name>/`（`<project-root>/outputs/videos/README.md` にクリーンアップログあり）
+- ワークスペースを開いていない場合（Antigravity scratch ディレクトリ）：
+  - Windows：`C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux：`~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+別の場所に保存するには `--video-dir <path>` を指定し、`outputs/screenshots/<run-name>/` に PNG スクリーンショットのみを保存するには `--record-video false` を指定してください。
+
+#### 2. デフォルトの画面録画保存先（OS および主なツール）
+
+| ツール | デフォルトの保存先 |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/`（または `~/Movies/`） |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## 倫理的利用と開示
 

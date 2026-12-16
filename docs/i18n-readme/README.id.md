@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ Baca [referensi CLI](../cli-reference/validation-and-export.md#3-fill_google_for
 ## Dokumentasi
 
 Panduan lengkap tersedia di [docs/README.md](../README.md) (instalasi, penggunaan, arsitektur, flag CLI, dan pemecahan masalah). Contoh hasil keluaran tersedia di [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
+
+## Video demo & lokasi penyimpanan (`demo-videos-readme`)
+
+Lihat versi asli bahasa Inggris di [examples/demo-videos/README.md](../../examples/demo-videos/README.md).
+
+### Video demo
+
+> [!TIP]
+> Video panduan lengkap cara kerja skill ini tersedia di folder yang sama: [`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4).
+
+### Tautan yang diuji
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> Gunakan formulir ini hanya untuk demonstrasi video; jangan kirimkan data survei nyata.
+
+### Contoh prompt
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> Gunakan perintah garis miring (`/`) agar agen menemukan skill secara langsung, dan ganti `{survey link}` dengan URL formulir target Anda (Google Forms, Typeform, dll.).
+
+### Di mana output video disimpan?
+
+#### 1. Video yang direkam oleh `persona-panel-builder` (`fill_google_form.py`)
+
+Rekaman disimpan di bawah direktori tempat Anda menjalankan perintah:
+
+- Saat workspace terbuka: `<project-root>/outputs/videos/<run-name>/` (dengan log pembersihan di `<project-root>/outputs/videos/README.md`)
+- Tanpa workspace terbuka (direktori scratch Antigravity):
+  - Windows: `C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux: `~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+Berikan `--video-dir <path>` untuk menyimpan di tempat lain, atau `--record-video false` untuk hanya menyimpan tangkapan layar PNG di bawah `outputs/screenshots/<run-name>/`.
+
+#### 2. Lokasi perekaman layar bawaan (OS dan alat umum)
+
+| Alat | Lokasi bawaan |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/` (atau `~/Movies/`) |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## Penggunaan etis dan pengungkapan
 

@@ -41,7 +41,8 @@ persona-panel-builder/
 │   ├── i18n-readme/
 │   └── user-guide/
 ├── examples/
-│   └── demo-outputs/
+│   ├── demo-outputs/
+│   └── demo-videos/
 ├── tests/
 │   ├── test_skill_scripts.py
 │   └── test_form_filling.py
@@ -160,6 +161,57 @@ python -m unittest discover -s tests -p test_form_filling.py -v
 ## Документация
 
 Полные руководства находятся в [docs/README.md](../README.md) (установка, использование, архитектура, флаги CLI и устранение неполадок). Примеры результатов можно посмотреть в [examples/demo-outputs/README.md](../../examples/demo-outputs/README.md).
+
+## Демо-видео и пути сохранения (`demo-videos-readme`)
+
+Английский оригинал см. в [examples/demo-videos/README.md](../../examples/demo-videos/README.md).
+
+### Демо-видео
+
+> [!TIP]
+> Полное видео с демонстрацией работы этого навыка доступно в той же папке: [`examples/demo-videos/skill_demo.mp4`](../../examples/demo-videos/skill_demo.mp4).
+
+### Проверенная ссылка
+
+```text
+https://docs.google.com/forms/d/e/1FAIpQLSfxAlB0jLElECWVktdc6EEMx3WolrTxQtpy_ZUy3Zzyqpbzsw/viewform
+```
+
+> [!NOTE]
+> Используйте эту форму только для видеодемонстрации; не отправляйте реальные данные опросов.
+
+### Пример промпта
+
+```text
+Fill this survey {survey link} using [persona-panel-builder](slashCommand;persona-panel-builder)
+```
+
+> Используйте slash-команду, чтобы агент сразу нашёл нужный skill, и замените `{survey link}` на URL вашей целевой формы (Google Forms, Typeform и т. д.).
+
+### Куда сохраняются видеозаписи?
+
+#### 1. Видео, записанные через `persona-panel-builder` (`fill_google_form.py`)
+
+Записи сохраняются в каталоге, из которого вы запускаете команду:
+
+- При открытом workspace: `<project-root>/outputs/videos/<run-name>/` (с журналом очистки в `<project-root>/outputs/videos/README.md`)
+- Без открытого workspace (каталог scratch в Antigravity):
+  - Windows: `C:\Users\<Username>\.gemini\antigravity\scratch\<project-name>\outputs\videos\<run-name>\`
+  - macOS / Linux: `~/.gemini/antigravity/scratch/<project-name>/outputs/videos/<run-name>/`
+
+Передайте `--video-dir <path>` для сохранения в другое место или `--record-video false`, чтобы сохранять только PNG-скриншоты в `outputs/screenshots/<run-name>/`.
+
+#### 2. Пути записи экрана по умолчанию (ОС и популярные программы)
+
+| Инструмент | Путь по умолчанию |
+| :--- | :--- |
+| Windows 11 Snipping Tool | `C:\Users\<Username>\Videos\Screen Recordings\` |
+| Windows Xbox Game Bar (`Win + Alt + R`) | `C:\Users\<Username>\Videos\Captures\` |
+| OBS Studio (Windows) | `C:\Users\<Username>\Videos\` |
+| OBS Studio (macOS) | `~/Movies/` |
+| macOS (`Cmd + Shift + 5` / QuickTime) | `~/Desktop/` (или `~/Movies/`) |
+| Bandicam | `C:\Users\<Username>\Documents\Bandicam\` |
+| ShareX | `C:\Users\<Username>\Documents\ShareX\Screenshots\<YYYY-MM>\` |
 
 ## Этичное использование и раскрытие данных
 
